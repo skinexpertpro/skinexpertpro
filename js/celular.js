@@ -164,6 +164,12 @@
   celInicio.className = 'cel-inicio';
   celInicio.setAttribute('aria-label', 'Resumo de hoje');
   document.getElementById('view-dashboard').prepend(celInicio);
+  // No computador, os atendimentos de hoje entram no topo da coluna da esquerda do Dashboard
+  const dashHoje = document.createElement('section');
+  dashHoje.className = 'dash-hoje';
+  dashHoje.setAttribute('aria-label', 'Atendimentos de hoje');
+  const dashPrimeiraCol = document.querySelector('#view-dashboard .content-dash .col');
+  if(dashPrimeiraCol) dashPrimeiraCol.prepend(dashHoje);
 
   const CEL_DIAS = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
   function celAniversariosDoMes(){
@@ -173,6 +179,7 @@
     }catch(e){ return 0; }
   }
   function renderInicioCelular(){
+    document.body.classList.toggle('dash-computador', !ehCelular());
     const agora = new Date();
     const h = agora.getHours();
     const nome = primeiroNomeDe((typeof perfilProfissional !== 'undefined' && perfilProfissional && perfilProfissional.nome) || '');
@@ -198,16 +205,25 @@
             <span class="cel-atend-txt"><b>${celEsc(a.label || 'Cliente')}</b><small>${celEsc(a.servico || '')}</small></span>${tag}</button>`;
         }).join('')
       : `<div class="cel-vazio"><b>Nenhum atendimento hoje</b><span>Aproveite para responder mensagens ou montar planos de skincare.</span><button type="button" class="cel-vazio-btn">Agendar alguém</button></div>`;
-    celInicio.innerHTML = `<div class="cel-numeros">${numeros}</div>
-      <div class="cel-hoje-topo"><h2>Atendimentos de hoje</h2><button type="button" class="cel-link" data-ir="agenda">Ver agenda</button></div>
+    const blocoHoje = `<div class="cel-hoje-topo"><h2>Atendimentos de hoje</h2><button type="button" class="cel-link" data-ir="agenda">Ver agenda</button></div>
       <div class="cel-hoje-lista">${lista}</div>`;
-    celInicio.querySelectorAll('.cel-atend').forEach(b => b.addEventListener('click', () => {
-      try{ abrirDetalhesAtendimento(chaveHoje, deHoje[Number(b.dataset.i)], celRedesenharAgenda); }catch(e){ celIrPara('agenda'); }
-    }));
-    const ver = celInicio.querySelector('[data-ir="agenda"]');
-    ver.addEventListener('click', () => { selectedDate = new Date(today); viewMonth = today.getMonth(); viewYear = today.getFullYear(); celIrPara('agenda'); celRedesenharAgenda(); });
-    const vazio = celInicio.querySelector('.cel-vazio-btn');
-    if(vazio) vazio.addEventListener('click', celAbrirMais);
+    // Computador: saudação com o botão de agendar, os números e, na coluna da esquerda, os atendimentos de hoje
+    const ola = `<div class="dash-ola"><div><span class="dash-ola-data">${celEsc(celSaudacao.querySelector('.cel-saudacao-data').textContent)}</span>
+        <span class="dash-ola-texto">${celEsc(celSaudacao.querySelector('.cel-saudacao-ola').textContent)}</span></div>
+        <button type="button" class="dash-novo"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>Novo agendamento</button></div>`;
+    celInicio.innerHTML = `${ola}<div class="cel-numeros">${numeros}</div><div class="cel-hoje-celular">${blocoHoje}</div>`;
+    dashHoje.innerHTML = blocoHoje;
+    [celInicio, dashHoje].forEach(raiz => {
+      raiz.querySelectorAll('.cel-atend').forEach(b => b.addEventListener('click', () => {
+        try{ abrirDetalhesAtendimento(chaveHoje, deHoje[Number(b.dataset.i)], celRedesenharAgenda); }catch(e){ celIrPara('agenda'); }
+      }));
+      const ver = raiz.querySelector('[data-ir="agenda"]');
+      if(ver) ver.addEventListener('click', () => { selectedDate = new Date(today); viewMonth = today.getMonth(); viewYear = today.getFullYear(); celIrPara('agenda'); celRedesenharAgenda(); });
+      const vazio = raiz.querySelector('.cel-vazio-btn');
+      if(vazio) vazio.addEventListener('click', () => ehCelular() ? celAbrirMais() : celNovoAtendimento());
+    });
+    const novo = celInicio.querySelector('.dash-novo');
+    if(novo) novo.addEventListener('click', celNovoAtendimento);
   }
 
   /* ---------- Agenda: semana em cima, visão Mês e linha de "agora" ---------- */
@@ -395,6 +411,7 @@
   // Pacientes e perfil chegam depois do login: atualiza o Início quando a tela abre
   new MutationObserver(() => { if(document.getElementById('view-dashboard').classList.contains('active')) renderInicioCelular(); })
     .observe(document.getElementById('view-dashboard'), { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', () => { const c = !ehCelular(); if(c !== document.body.classList.contains('dash-computador')) try{ renderInicioCelular(); }catch(e){} });
   setInterval(() => { if(document.visibilityState === 'visible' && document.body.classList.contains('cel-tela-inicio')) renderInicioCelular(); }, 60000);
   celAplicarModoMes();
   celMarcarTela();

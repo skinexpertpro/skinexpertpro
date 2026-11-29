@@ -284,3 +284,46 @@
     .card-table{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .phone-cell, .date-cell{ white-space:nowrap; }
   }
+
+  /* ================= DASHBOARD NO COMPUTADOR — visual do celular (29/11/2026) =================
+     A saudação, os números e os atendimentos de hoje são desenhados por renderInicioCelular() (celular.js).
+     No celular eles ficam juntos no topo; no computador, os atendimentos de hoje vão para a coluna da esquerda. */
+  .dash-hoje, .dash-ola{ display:none; }
+  body.dash-computador #view-dashboard > .cel-inicio{ display:flex; flex-direction:column; gap:22px; padding:28px 36px 0; }
+  body.dash-computador .cel-hoje-celular{ display:none; }
+  body.dash-computador .dash-ola{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px; }
+  body.dash-computador .dash-ola > div{ display:flex; flex-direction:column; gap:4px; }
+  body.dash-computador .dash-ola-data{ font-size:15px; color: var(--text-muted); }
+  body.dash-computador .dash-ola-texto{ font-family:'Outfit', sans-serif; font-size:34px; font-weight:600; color: var(--sidebar-bg); line-height:1.1; }
+  body.dash-computador .dash-novo{ display:flex; align-items:center; gap:8px; height:46px; padding:0 22px; border:none; border-radius:999px; background: var(--pink); color:#fff; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  body.dash-computador .dash-novo:hover{ filter:brightness(1.08); }
+  body.dash-computador #view-dashboard .cel-numeros{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:16px; }
+  body.dash-computador #view-dashboard .cel-numero{ background:#fff; border:1px solid color-mix(in srgb, var(--border) 70%, #fff); border-radius:20px; padding:20px 24px; display:flex; flex-direction:column; gap:6px; }
+  body.dash-computador #view-dashboard .cel-numero b{ font-family:'Outfit', sans-serif; font-size:38px; font-weight:600; line-height:1; color: var(--text-dark); }
+  body.dash-computador #view-dashboard .cel-numero span{ font-size:15px; color: var(--text-muted); }
+  body.dash-computador .dash-hoje{ display:flex; flex-direction:column; gap:14px; }
+  body.dash-computador .dash-hoje .cel-hoje-topo{ display:flex; justify-content:space-between; align-items:baseline; }
+  body.dash-computador .dash-hoje .cel-hoje-topo h2{ margin:0; font-family:'Outfit', sans-serif; font-size:22px; font-weight:600; color: var(--text-dark); }
+  body.dash-computador .dash-hoje .cel-link{ background:none; border:none; padding:6px 0; font-family:'Outfit', sans-serif; font-size:16px; font-weight:500; color: var(--pink); cursor:pointer; }
+  body.dash-computador .dash-hoje .cel-hoje-lista{ display:flex; flex-direction:column; gap:10px; }
+  body.dash-computador .dash-hoje .cel-atend{ display:flex; align-items:center; gap:16px; width:100%; background:#fff; border:1px solid color-mix(in srgb, var(--border) 70%, #fff); border-radius:16px; padding:14px 18px; font-family:inherit; text-align:left; cursor:pointer; color: var(--text-dark); }
+  body.dash-computador .dash-hoje .cel-atend:hover{ border-color: var(--border); background:#fffdfa; }
+  body.dash-computador .dash-hoje .cel-atend-hora{ display:flex; flex-direction:column; align-items:center; min-width:52px; }
+  body.dash-computador .dash-hoje .cel-atend-hora b{ font-size:16px; color: var(--sidebar-bg); }
+  body.dash-computador .dash-hoje .cel-atend-hora small{ font-size:12px; color: var(--text-muted); }
+  body.dash-computador .dash-hoje .cel-atend-barra{ width:3px; align-self:stretch; border-radius:2px; background: var(--gold); }
+  body.dash-computador .dash-hoje .cel-atend:nth-child(even) .cel-atend-barra{ background: var(--pink); }
+  body.dash-computador .dash-hoje .cel-atend-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  body.dash-computador .dash-hoje .cel-atend-txt b{ font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.dash-computador .dash-hoje .cel-atend-txt small{ font-size:13px; color: var(--text-muted); }
+  body.dash-computador .dash-hoje .cel-agora{ font-size:12px; font-weight:700; color:#fff; background: var(--pink); border-radius:999px; padding:3px 10px; }
+  body.dash-computador .dash-hoje .cel-vazio{ border:1.5px dashed var(--border); border-radius:20px; padding:30px 24px; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+  body.dash-computador .dash-hoje .cel-vazio b{ font-family:'Outfit', sans-serif; font-size:19px; font-weight:600; color: var(--text-dark); }
+  body.dash-computador .dash-hoje .cel-vazio span{ font-size:15px; color: var(--text-muted); max-width:380px; }
+  body.dash-computador .dash-hoje .cel-vazio-btn{ margin-top:8px; height:46px; padding:0 26px; border:none; border-radius:999px; background: var(--pink); color:#fff; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; }
+  body.dash-computador #view-dashboard .content-dash{ padding-top:22px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap:20px; }
+  body.dash-computador #view-dashboard .col{ gap:20px; }
+  body.dash-computador #view-dashboard .card{ border-radius:20px; }
+  body.dash-computador #view-dashboard .card-title{ font-size:21px; }
+  body.dash-computador #view-dashboard .card-title .dot{ display:none; }
+  @media (max-width: 1100px){ body.dash-computador #view-dashboard .content-dash{ grid-template-columns: 1fr; } }
