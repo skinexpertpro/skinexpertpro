@@ -1,0 +1,36 @@
+/* Primeiros passos: ícone no canto e painel com o guia de configuração (js/primeiros-passos.js) */
+
+  .pp-botao{ position:fixed; right:28px; bottom:28px; z-index:900; display:flex; align-items:center; gap:12px; height:60px; padding:0 22px 0 10px; border:none; border-radius:999px; background: var(--pink); color:#fff; font-family:'Outfit', sans-serif; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 10px 28px rgba(74,21,36,.28); }
+  .pp-botao:hover{ filter:brightness(1.08); }
+  .pp-botao[hidden], .pp-painel[hidden]{ display:none; }
+  .pp-anel{ position:relative; width:40px; height:40px; flex:none; }
+  .pp-anel span{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:Inter, sans-serif; font-size:12px; font-weight:700; }
+
+  .pp-painel{ position:fixed; right:28px; bottom:104px; z-index:901; width:420px; max-width:calc(100vw - 56px); max-height:calc(100vh - 140px); overflow-y:auto; box-sizing:border-box; background:#fff; border:1px solid var(--border); border-radius:22px; box-shadow:0 24px 60px rgba(74,21,36,.22); padding:22px 22px 18px; display:flex; flex-direction:column; gap:14px; color: var(--text-dark); }
+  .pp-topo{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .pp-topo h2{ margin:0; font-family:'Outfit', sans-serif; font-size:21px; font-weight:600; }
+  .pp-topo p{ margin:4px 0 0; font-size:14px; color: var(--text-muted); }
+  .pp-fechar{ width:44px; height:44px; flex:none; border:none; border-radius:50%; background: var(--bg); color: var(--sidebar-bg); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+  .pp-progresso{ display:flex; align-items:center; gap:12px; }
+  .pp-progresso > div{ flex:1; height:8px; border-radius:999px; background: var(--gray-pill-bg, #f1eae0); overflow:hidden; }
+  .pp-progresso > div span{ display:block; height:100%; border-radius:999px; background: var(--pink); }
+  .pp-progresso b{ font-size:13px; font-weight:600; color: var(--sidebar-bg); }
+  .pp-lista{ display:flex; flex-direction:column; }
+  .pp-etapa{ display:flex; align-items:center; gap:12px; padding:10px 4px; font-family:inherit; font-size:15px; color: var(--text-dark); }
+  button.pp-etapa{ width:100%; background:none; border:none; text-align:left; cursor:pointer; border-radius:10px; }
+  button.pp-etapa:hover{ background: var(--bg); }
+  button.pp-etapa svg{ color: var(--text-muted); flex:none; }
+  .pp-tit{ flex:1; min-width:0; font-weight:500; }
+  .pp-tit small{ font-size:12px; font-weight:400; color: var(--text-muted); }
+  .pp-num{ width:28px; height:28px; flex:none; border-radius:50%; border:1.5px solid var(--border); color: var(--text-muted); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; box-sizing:border-box; }
+  .pp-feita .pp-num{ border:none; background:#e3efe1; color:#2f6b3a; }
+  .pp-feita .pp-tit{ color: var(--text-muted); text-decoration:line-through; }
+  .pp-proxima{ flex-direction:column; align-items:stretch; gap:10px; padding:14px; margin:4px 0; border:1px solid #d9a9b8; border-radius:14px; background:#fffafb; }
+  .pp-proxima .pp-linha{ display:flex; align-items:center; gap:12px; }
+  .pp-proxima .pp-num{ border:none; background: var(--pink); color:#fff; }
+  .pp-proxima .pp-tit{ font-weight:600; }
+  .pp-proxima p{ margin:0; padding-left:40px; font-size:13px; color: var(--text-muted); line-height:1.45; }
+  .pp-fazer{ margin-left:40px; align-self:flex-start; height:44px; padding:0 22px; border:none; border-radius:999px; background: var(--pink); color:#fff; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .pp-rodape{ border-top:1px solid var(--gray-pill-bg, #f1eae0); padding-top:12px; font-size:13px; color: var(--text-muted); }
+  .pp-rodape button{ background:none; border:none; padding:0; font:inherit; font-weight:600; color: var(--pink); text-decoration:underline; cursor:pointer; }
+  @media print{ .pp-botao, .pp-painel{ display:none !important; } }
