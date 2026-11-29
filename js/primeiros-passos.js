@@ -2,7 +2,8 @@
    - Só no computador, só em contas reais (não aparece na demonstração).
    - Cada etapa se marca sozinha, conferindo no banco o que a profissional já fez.
    - Abre sozinho na primeira vez que a profissional entra; depois, só quando ela clica no ícone.
-   - Quando as 6 etapas obrigatórias estão concluídas, o ícone some (a Google Agenda é opcional).
+   - Quando as 6 etapas obrigatórias estão concluídas, o painel abre mais uma vez só com a pergunta
+     da Google Agenda ("Conectar agora" / "Agora não"). O ícone some quando ela conecta ou escolhe "Agora não".
    Precisa vir antes do celular.js (que entra no app quando a sessão já existe). */
 
   const PP_ETAPAS = [
@@ -29,6 +30,9 @@
   let ppFeito = {};          // { perfil: true, ... }
   let ppUsuario = null;
   let ppUltimaConsulta = 0;
+
+  function ppChaveGoogle(){ return 'skinExpertPrimeirosPassosGoogle_' + ppUsuario.id; }
+  function ppGoogleDispensado(){ try{ return localStorage.getItem(ppChaveGoogle()) === 'agora-nao'; }catch(e){ return false; } }
 
   function ppObrigatorias(){ return PP_ETAPAS.filter(e => !e.opcional); }
   function ppConcluidas(){ return ppObrigatorias().filter(e => ppFeito[e.id]).length; }
@@ -114,6 +118,29 @@
     }));
   }
 
+  // Depois das 6 etapas: só a pergunta da Google Agenda
+  function ppDesenharGoogle(){
+    const total = ppObrigatorias().length, circ = 2 * Math.PI * 16;
+    ppBotao.setAttribute('aria-label', 'Primeiros passos: falta decidir sobre a Google Agenda');
+    ppBotao.setAttribute('aria-expanded', String(!ppPainel.hidden));
+    ppBotao.innerHTML = `<span class="pp-anel"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#f3d9a4" stroke-width="4"/></svg><span>${total}/${total}</span></span>Primeiros passos`;
+    ppPainel.innerHTML = `<div class="pp-topo"><div><h2>Tudo pronto!</h2>
+        <p>Você concluiu as ${total} etapas. Só falta uma escolha.</p></div>
+        <button type="button" class="pp-fechar" aria-label="Fechar"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="pp-etapa pp-proxima"><div class="pp-linha"><span class="pp-num"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="pp-tit">Quer conectar a Google Agenda?</span></div>
+        <p>Seus atendimentos aparecem também na sua Google Agenda, no celular e no computador. É opcional.</p>
+        <div class="pp-escolha"><button type="button" class="pp-fazer" data-google="conectar">Conectar agora</button><button type="button" class="pp-agora-nao" data-google="agora-nao">Agora não</button></div></div>
+      <div class="pp-rodape">Se mudar de ideia, pode conectar depois em Configurações.</div>`;
+    ppPainel.querySelector('.pp-fechar').addEventListener('click', ppFechar);
+    ppPainel.querySelectorAll('[data-google]').forEach(b => b.addEventListener('click', () => {
+      ppFechar();
+      if(b.dataset.google === 'agora-nao'){
+        try{ localStorage.setItem(ppChaveGoogle(), 'agora-nao'); }catch(e){}
+        ppBotao.hidden = true;
+      } else PP_ACOES.google();
+    }));
+  }
+
   function ppAbrir(){ ppPainel.hidden = false; ppBotao.setAttribute('aria-expanded', 'true'); }
   function ppFechar(){ ppPainel.hidden = true; ppBotao.setAttribute('aria-expanded', 'false'); }
   ppBotao.addEventListener('click', async () => {
@@ -141,11 +168,13 @@
 
   function ppMostrarOuEsconder(){
     const completo = ppConcluidas() === ppObrigatorias().length;
-    if(completo || !ppPodeMostrar()){ ppBotao.hidden = true; ppFechar(); return; }
-    ppDesenhar();
+    const fim = completo && (ppFeito.google || ppGoogleDispensado());
+    if(fim || !ppPodeMostrar()){ ppBotao.hidden = true; ppFechar(); return; }
+    if(completo) ppDesenharGoogle(); else ppDesenhar();
     ppBotao.hidden = false;
-    // Na primeira vez que a profissional entra (neste navegador), o painel abre sozinho
-    const chave = 'skinExpertPrimeirosPassosVisto_' + ppUsuario.id;
+    // Na primeira vez que a profissional entra (neste navegador), o painel abre sozinho.
+    // Ao concluir as 6 etapas, abre sozinho mais uma vez, com a pergunta da Google Agenda.
+    const chave = (completo ? 'skinExpertPrimeirosPassosGoogleVisto_' : 'skinExpertPrimeirosPassosVisto_') + ppUsuario.id;
     let jaViu = false;
     try{ jaViu = localStorage.getItem(chave) === '1'; localStorage.setItem(chave, '1'); }catch(e){}
     if(!jaViu) ppAbrir();
