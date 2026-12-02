@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/pacientes.css?v=20261127b">
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
 <link rel="stylesheet" href="css/registro-paciente.css?v=20261127b">
+<link rel="stylesheet" href="css/avaliacao.css?v=20261202a">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
@@ -1264,13 +1265,11 @@
         <!-- ---------- AVALIAÇÃO CUTÂNEA PANEL ---------- -->
         <div class="registro-panel" id="panel-avaliacao">
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:8px;">
-              <img class="anamnese-icon-img" src="icones/estrutura-pele.webp" alt="" aria-hidden="true">
-              Classificação Estrutural da Pele
-            </div>
+          <div class="av-topo">
+            <div class="av-topo-esq">
 
-            <div class="toggle-subtitle" style="margin-top:18px;">Fototipo Cutâneo — Escala de Fitzpatrick</div>
+          <section class="anamnese-card av-card">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">1</span><div><h3 class="av-card-titulo">Fototipo</h3><p class="av-card-sub">Escala de Fitzpatrick</p></div></div>
             <div class="scale-row" id="fitzpatrickRow">
               <div class="scale-card" data-group="fitzpatrick" data-value="I"><div class="sc-swatch" style="background:#F6DFCF;"></div><div class="sc-title">Tipo I</div><div class="sc-sub">Sempre queima</div></div>
               <div class="scale-card" data-group="fitzpatrick" data-value="II"><div class="sc-swatch" style="background:#F0CDAE;"></div><div class="sc-title">Tipo II</div><div class="sc-sub">Queima fácil</div></div>
@@ -1279,8 +1278,11 @@
               <div class="scale-card" data-group="fitzpatrick" data-value="V"><div class="sc-swatch" style="background:#7C5232;"></div><div class="sc-title">Tipo V</div><div class="sc-sub">Queima raro</div></div>
               <div class="scale-card" data-group="fitzpatrick" data-value="VI"><div class="sc-swatch" style="background:#4A2E1E;"></div><div class="sc-title">Tipo VI</div><div class="sc-sub">Nunca queima</div></div>
             </div>
+          </section>
 
-            <div class="toggle-subtitle">Classificação Funcional da Pele — Sistema Baumann</div>
+
+          <section class="anamnese-card av-card">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">2</span><div><h3 class="av-card-titulo">Tipo de pele</h3><p class="av-card-sub">Sistema Baumann</p></div></div>
             <div class="baumann-grid" id="baumannGrid">
               <div>
                 <div class="baumann-col-label">Oleosidade</div>
@@ -1304,36 +1306,29 @@
               </div>
             </div>
             <div class="baumann-result">Resultado Automático: <span class="code" id="baumannResult">—</span></div>
+          </section>
 
-            <div class="toggle-subtitle">Envelhecimento Cutâneo — Escala de Glogau <span id="glogauTomAviso" style="text-transform:none; letter-spacing:0; font-weight:600;"></span></div>
-            <div class="scale-row" id="glogauRow">
-              <div class="scale-card rosacea-card" data-group="glogau" data-value="I"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-1.jpg" alt="Escala de Glogau, grau I" loading="lazy"><div class="sc-title">Grau I</div><div class="sc-sub">25–35 anos</div><div class="sc-desc">Sinais mínimos de envelhecimento. Pele lisa, sem rugas visíveis, apenas alterações sutis de textura e luminosidade.</div></div>
-              <div class="scale-card rosacea-card" data-group="glogau" data-value="II"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-2.jpg" alt="Escala de Glogau, grau II" loading="lazy"><div class="sc-title">Grau II</div><div class="sc-sub">35–50 anos</div><div class="sc-desc">Linhas finas iniciais, especialmente na região periorbicular. Leve irregularidade na textura da pele, com pequenas alterações de pigmentação e perda discreta de firmeza.</div></div>
-              <div class="scale-card rosacea-card" data-group="glogau" data-value="III"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-3.jpg" alt="Escala de Glogau, grau III" loading="lazy"><div class="sc-title">Grau III</div><div class="sc-sub">50–60 anos</div><div class="sc-desc">Rugas mais evidentes, perda de elasticidade e início de flacidez. Manchas senis mais frequentes e textura menos uniforme.</div></div>
-              <div class="scale-card rosacea-card" data-group="glogau" data-value="IV"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-4.jpg" alt="Escala de Glogau, grau IV" loading="lazy"><div class="sc-title">Grau IV</div><div class="sc-sub">60–70 anos</div><div class="sc-desc">Rugas profundas, flacidez moderada a acentuada, manchas pigmentares mais visíveis e alterações estruturais significativas da pele.</div></div>
-              <div class="scale-card rosacea-card" data-group="glogau" data-value="V"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-5.jpg" alt="Escala de Glogau, grau V" loading="lazy"><div class="sc-title">Grau V</div><div class="sc-sub">70+ anos</div><div class="sc-desc">Rugas profundas e generalizadas, flacidez acentuada, lentigos e alterações pigmentares extensas, com perda significativa da estrutura e densidade da pele.</div></div>
             </div>
+            <aside class="av-resumo" aria-labelledby="avResumoTitulo">
+              <div class="av-resumo-topo"><h3 id="avResumoTitulo">Resumo da pele</h3></div>
+              <div class="av-resumo-prog"><div class="av-resumo-barra"><span id="avResumoBarra"></span></div><span id="avResumoConta">0 de 6</span></div>
+              <div class="av-resumo-grade" id="avResumoGrade"></div>
+              <div class="av-resumo-item av-resumo-cond" id="avResumoCond"></div>
+              <p class="av-resumo-falta" id="avResumoFalta"></p>
+              <button class="btn-save" id="btnSalvarAvaliacao">Salvar avaliação</button>
+            </aside>
           </div>
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:16px;">
-              <img class="anamnese-icon-img" src="icones/hidratacao.webp" alt="" aria-hidden="true">
-              Hidratação e Barreira Cutânea
-            </div>
-            <div class="toggle-subtitle">Nível de Hidratação</div>
+          <section class="anamnese-card av-card av-card-barreira">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">3</span><div><h3 class="av-card-titulo">Hidratação e barreira</h3></div></div>
+            <div class="toggle-subtitle">Nível de hidratação</div>
             <div class="scale-row" id="hidratacaoRow">
               <div class="scale-card" data-group="hidratacao" data-value="hidratada"><div class="sc-title">Hidratada</div></div>
               <div class="scale-card" data-group="hidratacao" data-value="leve"><div class="sc-title">Levemente Desidratada</div></div>
               <div class="scale-card" data-group="hidratacao" data-value="moderada"><div class="sc-title">Moderadamente Desidratada</div></div>
               <div class="scale-card" data-group="hidratacao" data-value="intensa"><div class="sc-title">Intensamente Desidratada</div></div>
             </div>
-          </div>
-
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:16px;">
-              <img class="anamnese-icon-img" src="icones/integridade.webp" alt="" aria-hidden="true">
-              Integridade, Sensibilidade e Reatividade Cutânea
-            </div>
+            <div class="toggle-subtitle av-sub-espaco">Integridade, sensibilidade e reatividade <span class="av-sub-dica">· pode marcar várias</span></div>
             <div class="checkbox-columns">
               <div>
                 <label class="checkbox-item"><input type="checkbox" class="av-integridade"> Barreira comprometida</label>
@@ -1348,13 +1343,25 @@
                 <label class="checkbox-item"><input type="checkbox" class="av-integridade"> Prurido (coceira)</label>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:16px;">
-              <img class="anamnese-icon-img" src="icones/textura-poros.webp" alt="" aria-hidden="true">
-              Textura e Poros
+
+          <section class="anamnese-card av-card">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">4</span><div><h3 class="av-card-titulo">Envelhecimento</h3><p class="av-card-sub">Escala de Glogau</p></div></div>
+            <div class="av-glogau-aviso"><span id="glogauTomAviso" style="text-transform:none; letter-spacing:0; font-weight:600;"></span></div>
+            <div class="scale-row" id="glogauRow">
+              <div class="scale-card rosacea-card" data-group="glogau" data-value="I"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-1.jpg" alt="Escala de Glogau, grau I" loading="lazy"><div class="sc-title">Grau I</div><div class="sc-sub">25–35 anos</div><div class="sc-desc">Sinais mínimos de envelhecimento. Pele lisa, sem rugas visíveis, apenas alterações sutis de textura e luminosidade.</div></div>
+              <div class="scale-card rosacea-card" data-group="glogau" data-value="II"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-2.jpg" alt="Escala de Glogau, grau II" loading="lazy"><div class="sc-title">Grau II</div><div class="sc-sub">35–50 anos</div><div class="sc-desc">Linhas finas iniciais, especialmente na região periorbicular. Leve irregularidade na textura da pele, com pequenas alterações de pigmentação e perda discreta de firmeza.</div></div>
+              <div class="scale-card rosacea-card" data-group="glogau" data-value="III"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-3.jpg" alt="Escala de Glogau, grau III" loading="lazy"><div class="sc-title">Grau III</div><div class="sc-sub">50–60 anos</div><div class="sc-desc">Rugas mais evidentes, perda de elasticidade e início de flacidez. Manchas senis mais frequentes e textura menos uniforme.</div></div>
+              <div class="scale-card rosacea-card" data-group="glogau" data-value="IV"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-4.jpg" alt="Escala de Glogau, grau IV" loading="lazy"><div class="sc-title">Grau IV</div><div class="sc-sub">60–70 anos</div><div class="sc-desc">Rugas profundas, flacidez moderada a acentuada, manchas pigmentares mais visíveis e alterações estruturais significativas da pele.</div></div>
+              <div class="scale-card rosacea-card" data-group="glogau" data-value="V"><img class="rosacea-foto glogau-foto" src="avaliacao/glogau-clara-5.jpg" alt="Escala de Glogau, grau V" loading="lazy"><div class="sc-title">Grau V</div><div class="sc-sub">70+ anos</div><div class="sc-desc">Rugas profundas e generalizadas, flacidez acentuada, lentigos e alterações pigmentares extensas, com perda significativa da estrutura e densidade da pele.</div></div>
             </div>
+            <div class="av-explica" data-explica="glogau" hidden></div>
+          </section>
+
+
+          <section class="anamnese-card av-card av-card-textura">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">5</span><div><h3 class="av-card-titulo">Textura e poros</h3></div></div>
             <div class="checkbox-columns">
               <div>
                 <div class="category-label">Textura</div>
@@ -1369,20 +1376,22 @@
                 <label class="checkbox-item"><input type="radio" name="poros"> Difusos</label>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div class="anamnese-card">
-            <div class="anamnese-card-head" style="margin-bottom:0;">
-              <div class="anamnese-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>
-                Oleosidade e Brilho Cutâneo
-              </div>
-              <div class="toggle-row-header">
-                <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Presença de Oleosidade/Brilho:</span>
+
+          <section class="anamnese-card av-card">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">6</span><div><h3 class="av-card-titulo">Condições presentes</h3><p class="av-card-sub">Marque “Sim” para abrir os detalhes de cada uma.</p></div></div>
+            <div class="av-conds">
+            <div class="av-cond" data-cond="oleosidadeBody">
+              <div class="av-cond-head">
+                <span class="av-cond-nome">Oleosidade e brilho</span>
+                <div class="av-simnao" role="group" aria-label="Oleosidade e brilho: presente?">
+                  <button type="button" class="av-nao" data-simnao="nao">Não</button>
+                  <button type="button" class="av-sim" data-simnao="sim">Sim</button>
+                </div>
                 <label class="switch"><input type="checkbox" data-toggle-target="oleosidadeBody"><span class="switch-slider"></span></label>
               </div>
-            </div>
-            <div class="toggle-section-body hidden" id="oleosidadeBody">
+              <div class="toggle-section-body hidden" id="oleosidadeBody">
               <div class="toggle-subtitle">Selecione as áreas oleosas</div>
               <div class="chip-select" style="margin-bottom:18px;">
                 <div class="chip" data-chip-group="areas-oleosas">Testa</div>
@@ -1397,20 +1406,17 @@
                 <div class="scale-card" data-group="intensidade-oleosidade" data-value="intensa"><div class="sc-title">Intensa</div></div>
               </div>
             </div>
-          </div>
-
-          <div class="anamnese-card">
-            <div class="anamnese-card-head" style="margin-bottom:0;">
-              <div class="anamnese-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1"/><circle cx="15" cy="10" r="1"/><circle cx="12" cy="14" r="1"/></svg>
-                Acne
-              </div>
-              <div class="toggle-row-header">
-                <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Presença de Acne Ativa:</span>
+            </div>
+            <div class="av-cond" data-cond="acneBody">
+              <div class="av-cond-head">
+                <span class="av-cond-nome">Acne ativa</span>
+                <div class="av-simnao" role="group" aria-label="Acne ativa: presente?">
+                  <button type="button" class="av-nao" data-simnao="nao">Não</button>
+                  <button type="button" class="av-sim" data-simnao="sim">Sim</button>
+                </div>
                 <label class="switch"><input type="checkbox" data-toggle-target="acneBody"><span class="switch-slider"></span></label>
               </div>
-            </div>
-            <div class="toggle-section-body hidden" id="acneBody">
+              <div class="toggle-section-body hidden" id="acneBody">
               <div class="toggle-subtitle">Grau da Acne</div>
               <div class="scale-row">
                 <div class="scale-card rosacea-card" data-group="grau-acne" data-value="I"><img class="rosacea-foto acne-foto" src="avaliacao/exemplo-de-acne-grau-i.jpg" alt="Exemplo de acne grau I" loading="lazy"><div class="sc-title">Grau I</div><div class="sc-sub">Comedônica</div><div class="sc-desc">Presença de comedões (fechados e/ou abertos), com pouco ou nenhum processo inflamatório.</div></div>
@@ -1419,21 +1425,19 @@
                 <div class="scale-card rosacea-card" data-group="grau-acne" data-value="IV"><img class="rosacea-foto acne-foto" src="avaliacao/exemplo-de-acne-grau-iv.jpg" alt="Exemplo de acne grau IV" loading="lazy"><div class="sc-title">Grau IV</div><div class="sc-sub">Nodular</div><div class="sc-desc">Presença de nódulos inflamatórios (lesões profundas e dolorosas) e muitas pápulas e pústulas. Maior risco de cicatrizes.</div></div>
                 <div class="scale-card rosacea-card" data-group="grau-acne" data-value="V"><img class="rosacea-foto acne-foto" src="avaliacao/exemplo-de-acne-grau-v.jpg" alt="Exemplo de acne grau V" loading="lazy"><div class="sc-title">Grau V</div><div class="sc-sub">Cística</div><div class="sc-desc">Lesões císticas profundas, com inflamação intensa, maior risco de cicatrizes permanentes e alterações na textura da pele.</div></div>
               </div>
+              <div class="av-explica" data-explica="grau-acne" hidden></div>
             </div>
-          </div>
-
-          <div class="anamnese-card">
-            <div class="anamnese-card-head" style="margin-bottom:0;">
-              <div class="anamnese-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z"/></svg>
-                Rosácea
-              </div>
-              <div class="toggle-row-header">
-                <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Presença de Rosácea Ativa:</span>
+            </div>
+            <div class="av-cond" data-cond="rosaceaBody">
+              <div class="av-cond-head">
+                <span class="av-cond-nome">Rosácea ativa</span>
+                <div class="av-simnao" role="group" aria-label="Rosácea ativa: presente?">
+                  <button type="button" class="av-nao" data-simnao="nao">Não</button>
+                  <button type="button" class="av-sim" data-simnao="sim">Sim</button>
+                </div>
                 <label class="switch"><input type="checkbox" data-toggle-target="rosaceaBody"><span class="switch-slider"></span></label>
               </div>
-            </div>
-            <div class="toggle-section-body hidden" id="rosaceaBody">
+              <div class="toggle-section-body hidden" id="rosaceaBody">
               <div class="toggle-subtitle">Subtipo</div>
               <div class="scale-row">
                 <div class="scale-card rosacea-card" data-group="rosacea-subtipo" data-value="1"><img class="rosacea-foto" src="avaliacao/exemplo-de-rosacea-eritemato-telangiectasica.jpg" alt="Exemplo de rosácea eritemato-telangiectásica" loading="lazy"><div class="sc-title">Subtipo 1</div><div class="sc-sub">Eritemato-telangiectásica</div><div class="sc-desc">Vermelhidão persistente no rosto, com vasos sanguíneos dilatados (telangiectasias).</div></div>
@@ -1441,21 +1445,19 @@
                 <div class="scale-card rosacea-card" data-group="rosacea-subtipo" data-value="3"><img class="rosacea-foto" src="avaliacao/exemplo-de-rosacea-fimatosa.jpg" alt="Exemplo de rosácea fimatosa" loading="lazy"><div class="sc-title">Subtipo 3</div><div class="sc-sub">Fimatosa</div><div class="sc-desc">Espessamento da pele, com aumento do volume do nariz (rinofima) e irregularidade na textura da pele.</div></div>
                 <div class="scale-card rosacea-card" data-group="rosacea-subtipo" data-value="4"><img class="rosacea-foto" src="avaliacao/exemplo-de-rosacea-ocular.jpg" alt="Exemplo de rosácea ocular" loading="lazy"><div class="sc-title">Subtipo 4</div><div class="sc-sub">Ocular</div><div class="sc-desc">Vermelhidão, irritação, sensação de areia nos olhos, lacrimejamento e, em alguns casos, pálpebras inchadas.</div></div>
               </div>
+              <div class="av-explica" data-explica="rosacea-subtipo" hidden></div>
             </div>
-          </div>
-
-          <div class="anamnese-card">
-            <div class="anamnese-card-head" style="margin-bottom:0;">
-              <div class="anamnese-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
-                Discromias
-              </div>
-              <div class="toggle-row-header">
-                <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Presença de Discromias:</span>
+            </div>
+            <div class="av-cond" data-cond="discromiasBody">
+              <div class="av-cond-head">
+                <span class="av-cond-nome">Discromias</span>
+                <div class="av-simnao" role="group" aria-label="Discromias: presente?">
+                  <button type="button" class="av-nao" data-simnao="nao">Não</button>
+                  <button type="button" class="av-sim" data-simnao="sim">Sim</button>
+                </div>
                 <label class="switch"><input type="checkbox" data-toggle-target="discromiasBody"><span class="switch-slider"></span></label>
               </div>
-            </div>
-            <div class="toggle-section-body hidden" id="discromiasBody">
+              <div class="toggle-section-body hidden" id="discromiasBody">
               <div class="foto-chip-grid">
                 <div class="chip foto-chip" data-chip-group="discromias" data-valor="Melasma"><img class="rosacea-foto disc-foto" src="avaliacao/exemplo-de-melasma.jpg" alt="Exemplo de melasma" loading="lazy"><div class="sc-title">Melasma</div><div class="sc-desc">Manchas acastanhadas irregulares, geralmente no rosto, causadas por fatores hormonais, exposição solar e predisposição genética.</div></div>
                 <div class="chip foto-chip" data-chip-group="discromias" data-valor="Hiperpigmentação Pós-Inflamatória"><img class="rosacea-foto disc-foto" src="avaliacao/exemplo-de-hiperpigmentacao-pos-inflamatoria.jpg" alt="Exemplo de hiperpigmentação pós-inflamatória" loading="lazy"><div class="sc-title">Hiperpigmentação Pós-Inflamatória</div><div class="sc-desc">Manchas escuras que surgem após processos inflamatórios, como acne, foliculite, dermatites ou traumas na pele.</div></div>
@@ -1465,41 +1467,37 @@
                 <div class="chip foto-chip" data-chip-group="discromias" data-valor="Hipocromia"><img class="rosacea-foto disc-foto" src="avaliacao/exemplo-de-hipocromia.jpg" alt="Exemplo de hipocromia" loading="lazy"><div class="sc-title">Hipocromia</div><div class="sc-desc">Áreas de pele mais claras que o tom da pele normal, podendo ser congênitas ou adquiridas, associadas a processos inflamatórios, traumas ou doenças.</div></div>
               </div>
               <div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Pode marcar mais de uma.</div>
+              <div class="av-explica" data-explica="discromias" hidden></div>
             </div>
-          </div>
-
-          <div class="anamnese-card">
-            <div class="anamnese-card-head" style="margin-bottom:0;">
-              <div class="anamnese-title">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                Olheiras
-              </div>
-              <div class="toggle-row-header">
-                <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Presença de Olheiras:</span>
+            </div>
+            <div class="av-cond" data-cond="olheirasBody">
+              <div class="av-cond-head">
+                <span class="av-cond-nome">Olheiras</span>
+                <div class="av-simnao" role="group" aria-label="Olheiras: presente?">
+                  <button type="button" class="av-nao" data-simnao="nao">Não</button>
+                  <button type="button" class="av-sim" data-simnao="sim">Sim</button>
+                </div>
                 <label class="switch"><input type="checkbox" data-toggle-target="olheirasBody"><span class="switch-slider"></span></label>
               </div>
-            </div>
-            <div class="toggle-section-body hidden" id="olheirasBody">
+              <div class="toggle-section-body hidden" id="olheirasBody">
               <div class="scale-row">
                 <div class="scale-card rosacea-card" data-group="olheiras-tipo" data-value="vascular"><img class="rosacea-foto olheira-foto" src="avaliacao/exemplo-de-olheira-vascular.jpg" alt="Exemplo de olheira vascular" loading="lazy"><div class="sc-title">Vascular</div><div class="sc-sub">Vasos visíveis</div><div class="sc-desc">Causadas pela transparência da pele, que evidencia os vasos sanguíneos da região. Aparecem como tons azulados ou arroxeados, principalmente em peles mais finas.</div></div>
                 <div class="scale-card rosacea-card" data-group="olheiras-tipo" data-value="pigmentar"><img class="rosacea-foto olheira-foto" src="avaliacao/exemplo-de-olheira-pigmentar.jpg" alt="Exemplo de olheira pigmentar" loading="lazy"><div class="sc-title">Pigmentar</div><div class="sc-sub">Hiperpigmentação</div><div class="sc-desc">Resultam do excesso de melanina na região. Aparecem como tons acastanhados e são mais comuns em peles morenas e em quem tem predisposição genética.</div></div>
                 <div class="scale-card rosacea-card" data-group="olheiras-tipo" data-value="bolsa"><img class="rosacea-foto olheira-foto" src="avaliacao/exemplo-de-olheira-edematosa.jpg" alt="Exemplo de olheira edematosa" loading="lazy"><div class="sc-title">Edematosa</div><div class="sc-sub">Bolsa / edema</div><div class="sc-desc">Causadas pelo acúmulo e retenção de líquidos na região. Podem estar associadas a fatores como alergias, má circulação e noites mal dormidas.</div></div>
                 <div class="scale-card rosacea-card" data-group="olheiras-tipo" data-value="estrutural"><img class="rosacea-foto olheira-foto" src="avaliacao/exemplo-de-olheira-estrutural.jpg" alt="Exemplo de olheira estrutural" loading="lazy"><div class="sc-title">Estrutural</div><div class="sc-sub">Perda de volume</div><div class="sc-desc">Provocadas pela perda de volume, afinamento da pele e menor sustentação dos tecidos. Dão um aspecto de cansaço e olhos mais fundos.</div></div>
               </div>
+              <div class="av-explica" data-explica="olheiras-tipo" hidden></div>
             </div>
-          </div>
+            </div>
+            </div>
+          </section>
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:16px;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              Observações Clínicas
-            </div>
+
+          <section class="anamnese-card av-card">
+            <div class="av-card-head"><span class="av-num" aria-hidden="true">7</span><div><h3 class="av-card-titulo">Observações clínicas</h3></div></div>
             <textarea class="anamnese-textarea" id="avObservacoes" placeholder="Digite aqui qualquer observação adicional, histórico relevante ou detalhes específicos sobre a avaliação."></textarea>
-          </div>
+          </section>
 
-          <div class="anamnese-footer">
-            <button class="btn-save" id="btnSalvarAvaliacao">Salvar Avaliação</button>
-          </div>
         </div>
 
         <!-- ---------- FOTOS DE EVOLUÇÃO PANEL ---------- -->
@@ -3241,7 +3239,8 @@
 <!-- Lógica do app: um arquivo por área. A ordem importa: não troque a sequência (nucleo.js sempre primeiro, celular.js sempre por último; primeiros-passos.js logo antes do celular.js). -->
 <script src="js/nucleo.js?v=20261127e"></script>
 <script src="js/pacientes.js?v=20261127c"></script>
-<script src="js/registro-paciente.js?v=20261126c"></script>
+<script src="js/registro-paciente.js?v=20261202a"></script>
+<script src="js/avaliacao.js?v=20261202a"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
 <script src="js/catalogo.js?v=20261123j"></script>
 <script src="js/planos.js?v=20261126c"></script>

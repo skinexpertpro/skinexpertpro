@@ -608,6 +608,7 @@
       code += sel.dataset.value;
     }
     document.getElementById('baumannResult').textContent = code || '—';
+    if(window.avAtualizarLayout) window.avAtualizarLayout(); // resumo e explicações do layout novo
   }
 
   // multi-select chips
