@@ -1,0 +1,81 @@
+/* =========================================================
+   ACOMPANHAMENTO E EVOLUÇÃO — comparação e linha do tempo
+   ========================================================= */
+#panel-fotos .evo-card{ border-radius:20px; padding:24px; margin-bottom:18px; }
+#panel-fotos .evo-card-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+#panel-fotos .evo-titulo{ margin:0; font-family:'Outfit', sans-serif; font-size:21px; font-weight:600; color: var(--text-dark); }
+#panel-fotos .evo-sub{ margin:2px 0 0; font-size:14px; color: var(--text-muted); }
+#panel-fotos .evo-btn-add{ height:48px; padding:0 22px; border-radius:999px; font-size:15px; background: var(--gold-dark); }
+#panel-fotos .evo-btn-add[hidden]{ display:none; }
+
+/* Seletores Antes → Depois */
+#panel-fotos .evo-seletores{ display:flex; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+#panel-fotos .evo-seletor{ flex:1 1 240px; display:flex; flex-direction:column; gap:6px; min-width:0; }
+#panel-fotos .evo-seletor span{ font-size:13px; font-weight:600; color: var(--text-muted); }
+#panel-fotos .evo-seletor select{
+  height:46px; border:1px solid #e3d3c0; border-radius:12px; padding:0 14px; background:#fff;
+  font-family:inherit; font-size:15px; font-weight:600; color: var(--text-dark); min-width:0;
+}
+#panel-fotos .evo-seta{ height:46px; display:flex; align-items:center; font-size:20px; color: var(--text-muted); }
+#panel-fotos .evo-aviso{ margin:16px 0 0; padding:12px 16px; background:#faf4ec; border-radius:12px; font-size:14px; line-height:1.5; color:#5a4a3f; }
+#panel-fotos .evo-aviso[hidden], #panel-fotos #evoCompCorpo[hidden]{ display:none; }
+
+/* Fotos lado a lado */
+#panel-fotos .evo-lados{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-top:20px; }
+#panel-fotos .evo-lado{ margin:0; display:flex; flex-direction:column; gap:10px; min-width:0; }
+#panel-fotos .evo-foto-grande{ display:block; width:100%; padding:0; border:0; border-radius:14px; overflow:hidden; background:#efe5d8; cursor:zoom-in; }
+#panel-fotos .evo-foto-grande img{ display:block; width:100%; aspect-ratio:4/5; max-height:520px; object-fit:cover; }
+#panel-fotos .evo-sem-foto{ aspect-ratio:4/5; max-height:520px; border-radius:14px; background:#efe5d8; color:#8a7560; display:flex; align-items:center; justify-content:center; font-size:14px; }
+#panel-fotos .evo-miniaturas{ display:flex; gap:8px; flex-wrap:wrap; }
+#panel-fotos .evo-mini{ width:56px; height:56px; padding:0; border-radius:10px; overflow:hidden; border:2px solid transparent; background:#efe5d8; cursor:pointer; }
+#panel-fotos .evo-mini img{ width:100%; height:100%; object-fit:cover; display:block; }
+#panel-fotos .evo-mini.ativa{ border-color: var(--gold-dark); }
+#panel-fotos .evo-lado figcaption{ font-size:14px; color: var(--text-muted); }
+#panel-fotos .evo-lado figcaption b{ color: var(--text-dark); }
+
+/* Tabela da avaliação */
+#panel-fotos .evo-aval-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:24px 0 12px; }
+#panel-fotos .evo-aval-head h4{ margin:0; font-family:'Outfit', sans-serif; font-size:18px; font-weight:600; color: var(--text-dark); }
+#panel-fotos .evo-contagem{ display:flex; gap:8px; flex-wrap:wrap; }
+#panel-fotos .evo-tabela-caixa{ border:1px solid var(--border); border-radius:16px; overflow-x:auto; }
+#panel-fotos .evo-tabela{ width:100%; border-collapse:collapse; min-width:560px; }
+#panel-fotos .evo-tabela thead tr{ background:#faf6f0; }
+#panel-fotos .evo-tabela th, #panel-fotos .evo-tabela td{ text-align:left; padding:12px 16px; vertical-align:top; }
+#panel-fotos .evo-tabela thead th{ font-size:12px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color: var(--text-muted); }
+#panel-fotos .evo-tabela tbody tr{ border-top:1px solid #f3ebe1; }
+#panel-fotos .evo-tabela tbody th{ font-size:14px; font-weight:600; color: var(--text-muted); white-space:nowrap; }
+#panel-fotos .evo-tabela td{ font-size:15px; }
+#panel-fotos .evo-tabela td.evo-antes{ color:#6b5a4e; }
+#panel-fotos .evo-tabela td.evo-depois{ color: var(--text-dark); font-weight:600; }
+#panel-fotos .evo-det{ display:block; margin-top:2px; font-size:12.5px; font-weight:400; color: var(--text-muted); }
+#panel-fotos .evo-chip{ display:inline-flex; align-items:center; height:28px; padding:0 12px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+#panel-fotos .evo-chip.melhor{ background:#e3efe1; color:#2f6b3a; }
+#panel-fotos .evo-chip.igual{ background: var(--gray-pill-bg); color:#6b5a4e; }
+#panel-fotos .evo-chip.mudou{ background: var(--gold-light); color: var(--gold-dark); }
+#panel-fotos .evo-chip.atencao{ background:#f8e3e8; color:#8c2440; }
+
+/* Formulário de adicionar fotos (abre pelo botão) */
+#panel-fotos .evo-form{ border:1px solid var(--border); border-radius:16px; padding:18px; margin-bottom:18px; background:#fffcf8; }
+#panel-fotos .evo-form[hidden]{ display:none; }
+#panel-fotos .evo-btn-cancelar{ height:44px; padding:0 18px; margin-right:10px; border:1px solid #e3d3c0; border-radius:999px; background:#fff; color: var(--sidebar-bg); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+
+/* Linha do tempo agrupada por data */
+#panel-fotos .evo-linha{ display:flex; flex-direction:column; gap:12px; }
+#panel-fotos .evo-dia{ border:1px solid var(--border); border-radius:16px; padding:16px; display:flex; flex-direction:column; gap:12px; }
+#panel-fotos .evo-dia-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+#panel-fotos .evo-dia-data{ font-family:'Outfit', sans-serif; font-size:18px; font-weight:600; color: var(--text-dark); }
+#panel-fotos .evo-dia-etiqueta{ font-size:14px; color: var(--text-muted); }
+#panel-fotos .evo-dia-aval{ display:inline-flex; align-items:center; height:28px; padding:0 12px; border-radius:999px; background: var(--gray-pill-bg); color:#6b5a4e; font-size:13px; font-weight:600; }
+#panel-fotos .evo-dia-aval[hidden]{ display:none; }
+#panel-fotos .evo-dia .foto-evolucao-card img{ height:200px; }
+
+@media (max-width: 720px){
+  #panel-fotos .evo-card{ padding:18px; }
+  #panel-fotos .evo-seta{ display:none; }
+  #panel-fotos .evo-lados{ gap:10px; }
+  #panel-fotos .evo-dia .fotos-evolucao-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  #panel-fotos .evo-dia .foto-evolucao-card img{ height:150px; }
+}
+@media print{
+  #panel-fotos .evo-btn-add, #panel-fotos .evo-form, #panel-fotos .foto-evolucao-remove{ display:none; }
+}

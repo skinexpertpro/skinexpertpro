@@ -964,37 +964,53 @@
 
     vazio.style.display = fotos.length === 0 ? 'block' : 'none';
 
-    fotos.forEach(f => {
-      const dt = new Date(f.data_foto + 'T00:00:00');
+    // Agrupa por data (cada atendimento numa linha da linha do tempo)
+    const porData = new Map();
+    fotos.forEach(f => { if(!porData.has(f.data_foto)) porData.set(f.data_foto, []); porData.get(f.data_foto).push(f); });
+    porData.forEach((lista, dataFoto) => {
+      const dt = new Date(dataFoto + 'T00:00:00');
       const dataFormatada = `${dt.getDate()} de ${monthNames[dt.getMonth()]}, ${dt.getFullYear()}`;
-      const card = document.createElement('div');
-      card.className = 'foto-evolucao-card';
-      card.innerHTML = `
-        <button class="foto-evolucao-remove" title="Remover">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
-        <img src="${f.foto_url}" alt="Foto de evolução">
-        <div class="foto-evolucao-card-info">
-          <div class="foto-evolucao-card-data">${dataFormatada}</div>
-          ${f.etiqueta ? `<div class="foto-evolucao-card-etiqueta">${f.etiqueta}</div>` : ''}
+      const etiquetas = [...new Set(lista.map(f => f.etiqueta).filter(Boolean))];
+      const dia = document.createElement('div');
+      dia.className = 'evo-dia';
+      dia.dataset.data = dataFoto;
+      dia.innerHTML = `
+        <div class="evo-dia-head">
+          <div><span class="evo-dia-data">${escHTML(dataFormatada)}</span>${etiquetas.length ? ` <span class="evo-dia-etiqueta">· ${escHTML(etiquetas.join(' · '))}</span>` : ''}</div>
+          <span class="evo-dia-aval" hidden>Avaliação feita</span>
         </div>
-      `;
-      card.querySelector('img').addEventListener('click', () => openFotoEvolucaoLightbox(f, dataFormatada));
-      card.querySelector('.foto-evolucao-remove').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        if(isPacienteReal(currentPatient)){
-          if(f.foto_path){
-            await supabaseClient.storage.from('fotos-evolucao').remove([f.foto_path]);
+        <div class="fotos-evolucao-grid"></div>`;
+      const gradeDia = dia.querySelector('.fotos-evolucao-grid');
+      lista.forEach(f => {
+        const card = document.createElement('div');
+        card.className = 'foto-evolucao-card';
+        card.innerHTML = `
+          <button class="foto-evolucao-remove" title="Remover">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <img alt="Foto de evolução">
+          ${f.observacoes ? `<div class="foto-evolucao-card-info"><div class="foto-evolucao-card-etiqueta">${escHTML(f.observacoes)}</div></div>` : ''}
+        `;
+        card.querySelector('img').src = f.foto_url || '';
+        card.querySelector('img').addEventListener('click', () => openFotoEvolucaoLightbox(f, dataFormatada));
+        card.querySelector('.foto-evolucao-remove').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          if(isPacienteReal(currentPatient)){
+            if(f.foto_path){
+              await supabaseClient.storage.from('fotos-evolucao').remove([f.foto_path]);
+            }
+            await supabaseClient.from('fotos_evolucao').delete().eq('id', f.id);
+          } else {
+            const idx = fotosEvolucaoDemo.findIndex(x => x.id === f.id);
+            if(idx > -1) fotosEvolucaoDemo.splice(idx, 1);
           }
-          await supabaseClient.from('fotos_evolucao').delete().eq('id', f.id);
-        } else {
-          const idx = fotosEvolucaoDemo.findIndex(x => x.id === f.id);
-          if(idx > -1) fotosEvolucaoDemo.splice(idx, 1);
-        }
-        renderFotosEvolucao();
+          renderFotosEvolucao();
+        });
+        gradeDia.appendChild(card);
       });
-      grid.appendChild(card);
+      grid.appendChild(dia);
     });
+    if(window.evoAoCarregarFotos) window.evoAoCarregarFotos(fotos); // comparação e "Avaliação feita"
   }
 
   function openFotoEvolucaoLightbox(f, dataFormatada){

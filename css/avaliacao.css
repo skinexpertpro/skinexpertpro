@@ -59,6 +59,11 @@
 #panel-avaliacao .av-resumo-val{ display:block; margin-top:2px; font-size:14px; font-weight:600; line-height:1.3; color: var(--text-dark); overflow-wrap:anywhere; }
 #panel-avaliacao .av-resumo-val.vazio{ font-weight:400; color: var(--text-muted); }
 #panel-avaliacao .av-resumo-det{ display:block; margin-top:2px; font-size:12px; line-height:1.35; color: var(--text-muted); }
+#panel-avaliacao .av-resumo-comparar{
+  display:flex; justify-content:space-between; align-items:center; min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:12px;
+  background:#fff; font-family:inherit; font-size:14px; font-weight:600; color: var(--pink); cursor:pointer; text-align:left;
+}
+#panel-avaliacao .av-resumo-comparar:hover{ background:#faf6f0; }
 #panel-avaliacao .av-resumo-falta{ margin:0; font-size:13px; color: var(--gold-dark); background: var(--gold-light); border-radius:12px; padding:10px 14px; }
 #panel-avaliacao .av-resumo-falta:empty{ display:none; }
 #panel-avaliacao .av-resumo .btn-save{ margin-top:auto; width:100%; height:52px; border-radius:999px; font-size:16px; background: var(--gold-dark); }

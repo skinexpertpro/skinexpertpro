@@ -19,7 +19,8 @@
 <link rel="stylesheet" href="css/pacientes.css?v=20261127b">
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
 <link rel="stylesheet" href="css/registro-paciente.css?v=20261127b">
-<link rel="stylesheet" href="css/avaliacao.css?v=20261202b">
+<link rel="stylesheet" href="css/avaliacao.css?v=20261202c">
+<link rel="stylesheet" href="css/evolucao.css?v=20261202a">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
@@ -771,7 +772,7 @@
           </div>
           <div class="registro-tab" data-tab="fotos">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-            Fotos de Evolução
+            Acompanhamento e Evolução
           </div>
           <div class="registro-tab" data-tab="planoskincare">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6v3.5l2 2V20a2 2 0 01-2 2H9a2 2 0 01-2-2V7.5l2-2z"/></svg>
@@ -1314,6 +1315,7 @@
               <div class="av-resumo-prog"><div class="av-resumo-barra"><span id="avResumoBarra"></span></div><span id="avResumoConta">0 de 6</span></div>
               <div class="av-resumo-grade" id="avResumoGrade"></div>
               <div class="av-resumo-item av-resumo-cond" id="avResumoCond"></div>
+              <button type="button" class="av-resumo-comparar" id="avBtnComparar">Ver evolução e comparar <span aria-hidden="true">→</span></button>
               <p class="av-resumo-falta" id="avResumoFalta"></p>
               <button class="btn-save" id="btnSalvarAvaliacao">Salvar avaliação</button>
             </aside>
@@ -1506,8 +1508,42 @@
 
         <!-- ---------- FOTOS DE EVOLUÇÃO PANEL ---------- -->
         <div class="registro-panel" id="panel-fotos">
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:14px;">Adicionar Foto de Evolução</div>
+
+          <section class="anamnese-card evo-card" id="evoComparar" aria-labelledby="evoCompararTitulo">
+            <div class="evo-card-head">
+              <div>
+                <h3 class="evo-titulo" id="evoCompararTitulo">Comparar evolução</h3>
+                <p class="evo-sub">Escolha duas datas para ver as fotos e a avaliação da pele lado a lado.</p>
+              </div>
+            </div>
+            <div class="evo-seletores">
+              <label class="evo-seletor"><span>Antes</span><select id="evoAntes"></select></label>
+              <span class="evo-seta" aria-hidden="true">→</span>
+              <label class="evo-seletor"><span>Depois</span><select id="evoDepois"></select></label>
+            </div>
+            <p class="evo-aviso" id="evoCompVazio" hidden></p>
+            <div id="evoCompCorpo" hidden>
+              <div class="evo-lados">
+                <figure class="evo-lado" id="evoLadoAntes"></figure>
+                <figure class="evo-lado" id="evoLadoDepois"></figure>
+              </div>
+              <div class="evo-aval-head">
+                <h4>Avaliação da pele</h4>
+                <div class="evo-contagem" id="evoContagem"></div>
+              </div>
+              <div id="evoTabela"></div>
+            </div>
+          </section>
+
+          <section class="anamnese-card evo-card" aria-labelledby="evoLinhaTitulo">
+            <div class="evo-card-head">
+              <div>
+                <h3 class="evo-titulo" id="evoLinhaTitulo">Linha do tempo</h3>
+                <p class="evo-sub">Fotos e avaliações de cada atendimento, da mais recente para a mais antiga.</p>
+              </div>
+              <button type="button" class="btn-save evo-btn-add" id="evoBtnAdicionar" aria-expanded="false" aria-controls="evoFormAdicionar">+ Adicionar fotos</button>
+            </div>
+            <div class="evo-form" id="evoFormAdicionar" hidden>
             <div class="form-grid">
               <div class="form-field">
                 <label>Data da Foto</label>
@@ -1528,15 +1564,13 @@
               <div id="fotoEvolucaoQtd" style="font-size:12.5px;color:var(--text-muted);margin-top:6px;"></div>
             </div>
             <div class="anamnese-footer">
-              <button class="btn-save" id="btnAdicionarFotoEvolucao">Adicionar Fotos</button>
+                <button type="button" class="evo-btn-cancelar" id="evoBtnCancelar">Cancelar</button>
+                <button class="btn-save" id="btnAdicionarFotoEvolucao">Adicionar Fotos</button>
+              </div>
             </div>
-          </div>
-
-          <div class="anamnese-card" style="margin-top:20px;">
-            <div class="anamnese-title" style="margin-bottom:14px;">Linha do Tempo</div>
-            <div id="fotosEvolucaoGrid" class="fotos-evolucao-grid"></div>
+            <div id="fotosEvolucaoGrid" class="evo-linha"></div>
             <div id="fotosEvolucaoVazio" class="empty-state" style="display:none;">Nenhuma foto de evolução adicionada ainda.</div>
-          </div>
+          </section>
         </div>
 
         <!-- ---------- PLANO DE SKINCARE PANEL ---------- -->
@@ -3243,8 +3277,9 @@
 <!-- Lógica do app: um arquivo por área. A ordem importa: não troque a sequência (nucleo.js sempre primeiro, celular.js sempre por último; primeiros-passos.js logo antes do celular.js). -->
 <script src="js/nucleo.js?v=20261127e"></script>
 <script src="js/pacientes.js?v=20261127c"></script>
-<script src="js/registro-paciente.js?v=20261202a"></script>
-<script src="js/avaliacao.js?v=20261202b"></script>
+<script src="js/registro-paciente.js?v=20261202b"></script>
+<script src="js/avaliacao.js?v=20261202c"></script>
+<script src="js/evolucao.js?v=20261202a"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
 <script src="js/catalogo.js?v=20261123j"></script>
 <script src="js/planos.js?v=20261126c"></script>

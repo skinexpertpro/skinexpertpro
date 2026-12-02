@@ -36,6 +36,9 @@
     setTimeout(() => { const b = document.getElementById('btnSalvarAvaliacao'); if(b) b.focus({ preventScroll: true }); }, 500);
   });
 
+  const btnComparar = document.getElementById('avBtnComparar');
+  if(btnComparar) btnComparar.addEventListener('click', () => { if(window.evoAbrirComparacao) window.evoAbrirComparacao(); });
+
   // ---------- Explicação do que foi escolhido ----------
   function paragrafo(titulo, texto){
     const p = document.createElement('p');
