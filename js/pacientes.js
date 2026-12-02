@@ -253,7 +253,7 @@
         phone: [row.telefone_codigo, row.telefone_numero].filter(Boolean).join(' '),
         phoneCode: row.telefone_codigo, phoneNumber: row.telefone_numero, email: row.email,
         dataNascimento: row.data_nascimento, pais: row.pais, foto_url: row.foto_url || '',
-        rotina: null, acomp: { type: 'dash' }, status: row.status || 'Ativo',
+        rotina: null, acomp: { type: 'dash' }, status: row.status || 'Ativo', criadoEm: row.created_at || null,
       });
     });
     // Recoloca "Última rotina" e "Acompanhamento" (senão voltam a "--" toda vez que a lista recarrega)

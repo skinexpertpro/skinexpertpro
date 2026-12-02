@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/registro-paciente.css?v=20261127b">
 <link rel="stylesheet" href="css/avaliacao.css?v=20261202c">
 <link rel="stylesheet" href="css/evolucao.css?v=20261202a">
+<link rel="stylesheet" href="css/dados-cliente.css?v=20261202a">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
@@ -798,10 +799,14 @@
 
         <!-- ---------- DADOS PANEL ---------- -->
         <div class="registro-panel active" id="panel-dados">
-          <div class="registro-card">
-            <div class="photo-status-row">
-              <div class="photo-upload">
-                <div class="photo-circle" id="patientPhotoCircle">
+          <div class="dd-topo">
+            <div class="dd-esq">
+
+              <section class="registro-card dd-card" aria-labelledby="ddTitPessoais">
+                <div class="dd-card-head"><span class="dd-num" aria-hidden="true">1</span><h3 class="dd-card-titulo" id="ddTitPessoais">Dados pessoais</h3></div>
+                <div class="photo-status-row">
+                  <div class="photo-upload">
+                    <div class="photo-circle" id="patientPhotoCircle">
                   <div class="photo-circle-inner" id="patientPhotoInner">
                     <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                   </div>
@@ -809,48 +814,44 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
                   </div>
                 </div>
-                <input type="file" id="patientPhotoInput" accept="image/*,.heic,.heif" style="display:none">
-                <div>
-                  <div class="photo-upload-title">Foto do Perfil</div>
-                  <div class="photo-upload-sub">Adicione uma foto para facilitar a identificação.</div>
-                </div>
-              </div>
-              <div class="patient-header-badges" id="patientHeaderBadges"></div>
-              <div class="status-field">
-                <label>Status da Cliente</label>
-                <select id="regStatus">
+                    <input type="file" id="patientPhotoInput" accept="image/*,.heic,.heif" style="display:none">
+                    <div>
+                      <div class="photo-upload-title">Foto do perfil</div>
+                      <div class="photo-upload-sub">Ajuda a reconhecer a cliente na agenda e na lista.</div>
+                      <div class="dd-foto-acoes" id="ddFotoAcoes" hidden>
+                        <button type="button" class="dd-btn-foto" id="ddTrocarFoto"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.2"/><path d="M8.5 7l1.5-3h4l1.5 3"/></svg>Trocar foto</button>
+                        <button type="button" class="dd-btn-foto dd-btn-remover" id="ddRemoverFoto"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Remover foto</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="patient-header-badges" id="patientHeaderBadges"></div>
+                  <div class="status-field dd-status">
+                    <span class="dd-rotulo" id="ddStatusRot">Status da cliente</span>
+                    <div class="dd-seg" role="group" aria-labelledby="ddStatusRot">
+                      <button type="button" data-status="Ativo">Ativa</button>
+                      <button type="button" data-status="Inativo">Inativa</button>
+                    </div>
+                    <select id="regStatus" class="dd-oculto" tabindex="-1" aria-hidden="true">
                   <option>Ativo</option>
                   <option>Inativo</option>
                 </select>
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <span class="form-section-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0112 0v1"/></svg></span>
-                Dados Pessoais
-              </div>
-              <div class="form-grid single">
-                <div class="form-field">
-                  <label>Nome Completo <span class="required">*</span></label>
-                  <input id="regNome" type="text">
+                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="form-section">
-              <div class="form-section-title">
-                <span class="form-section-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.8a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.84.57 2.8.7A2 2 0 0122 16.92z"/></svg></span>
-                Contato
-              </div>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label>E-mail</label>
-                  <input id="regEmail" type="email" placeholder="email@exemplo.com">
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="regNome">Nome completo <span class="required">*</span></label>
+                    <input id="regNome" type="text">
+                  </div>
+                  <div class="form-field"><label for="regDataNascimento">Data de nascimento</label><input id="regDataNascimento" type="date"></div>
                 </div>
-                <div class="form-field">
-                  <label>Telefone / WhatsApp <span class="required">*</span></label>
-                  <div class="phone-field">
+              </section>
+
+              <section class="registro-card dd-card" aria-labelledby="ddTitContato">
+                <div class="dd-card-head"><span class="dd-num" aria-hidden="true">2</span><h3 class="dd-card-titulo" id="ddTitContato">Contato</h3></div>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label for="regPhoneNumber">Telefone / WhatsApp <span class="required">*</span></label>
+                    <div class="phone-field">
                     <select class="phone-code" id="regPhoneCode" aria-label="Código do país">
                       <option value="">Selecionar</option>
                       <option value="+55">🇧🇷 +55</option>
@@ -869,11 +870,10 @@
                     <input class="phone-number" id="regPhoneNumber" placeholder="912 345 678">
                     <svg class="whatsapp-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15L2 22l5.1-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z"/></svg>
                   </div>
-                </div>
-                <div class="form-field"><label>Data de Nascimento</label><input id="regDataNascimento" type="date"></div>
-                <div class="form-field">
-                  <label for="regPais">País de residência</label>
-                  <select class="anamnese-select" id="regPais">
+                  </div>
+                  <div class="form-field">
+                    <label for="regPais">País de residência</label>
+                    <select class="anamnese-select" id="regPais">
                     <option value="">Selecionar</option>
                     <option value="Brasil">Brasil</option>
                     <option value="Estados Unidos">Estados Unidos</option>
@@ -907,25 +907,45 @@
                       <option value="Suécia">Suécia</option>
                     </optgroup>
                   </select>
-                  <div style="font-size:12px; color:var(--text-muted); margin-top:5px;">Define a moeda dos preços na rotina da cliente.</div>
+                    <div style="font-size:12px; color:var(--text-muted); margin-top:5px;">Define a moeda dos preços na rotina da cliente.</div>
+                  </div>
+                  <div class="form-field dd-largo">
+                    <label for="regEmail">E-mail</label>
+                    <input id="regEmail" type="email" placeholder="email@exemplo.com">
+                  </div>
                 </div>
-              </div>
+              </section>
             </div>
 
-            <div class="registro-footer">
-              <div class="registro-footer-lgpd">
-                <button class="delete-link" id="btnExcluirCadastro" title="Apaga o cadastro e todos os dados da cliente (LGPD)">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2"/></svg>
-                  Excluir cadastro e dados
-                </button>
-                <button class="export-link" id="btnExportarDadosPaciente" title="Baixar uma cópia de todos os dados da cliente (LGPD)">
+            <aside class="dd-ficha" aria-labelledby="ddTitFicha">
+              <h3 class="dd-card-titulo" id="ddTitFicha">Ficha da cliente</h3>
+              <div class="dd-chips" id="ddFichaChips"></div>
+              <div class="dd-grade" id="ddFichaGrade"></div>
+              <div id="ddFichaExtra"></div>
+              <div class="dd-acoes">
+                <button type="button" class="dd-btn-sec" id="ddBtnWhatsapp">WhatsApp</button>
+                <button type="button" class="dd-btn-sec" id="ddBtnAgendar">Agendar</button>
+              </div>
+              <button class="btn-save" id="btnSalvarAlteracoes">Salvar alterações</button>
+            </aside>
+          </div>
+
+          <section class="dd-privacidade" aria-labelledby="ddTitPriv">
+            <div>
+              <div class="dd-priv-titulo" id="ddTitPriv">Privacidade e dados (RGPD/LGPD)</div>
+              <div class="dd-priv-texto">Baixe uma cópia de tudo o que está guardado ou apague o cadastro a pedido da cliente.</div>
+            </div>
+            <div class="registro-footer-lgpd">
+              <button class="export-link" id="btnExportarDadosPaciente" title="Baixar uma cópia de todos os dados da cliente (LGPD)">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   Exportar dados
                 </button>
-              </div>
-              <button class="btn-save" id="btnSalvarAlteracoes">Salvar Alterações</button>
+              <button class="delete-link" id="btnExcluirCadastro" title="Apaga o cadastro e todos os dados da cliente (LGPD)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 012-2h2a2 2 0 012 2v2"/></svg>
+                  Excluir cadastro e dados
+                </button>
             </div>
-          </div>
+          </section>
         </div>
 
         <!-- ---------- ANAMNESE CLÍNICA PANEL ---------- -->
@@ -3276,7 +3296,7 @@
 <script src="js/dados.js?v=20261126c"></script>
 <!-- Lógica do app: um arquivo por área. A ordem importa: não troque a sequência (nucleo.js sempre primeiro, celular.js sempre por último; primeiros-passos.js logo antes do celular.js). -->
 <script src="js/nucleo.js?v=20261127e"></script>
-<script src="js/pacientes.js?v=20261127c"></script>
+<script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/registro-paciente.js?v=20261202d"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261202c"></script>
@@ -3302,6 +3322,7 @@
 <script src="js/termos.js?v=20261126c"></script>
 <script src="js/plano-cliente.js?v=20261118b"></script>
 <script src="js/paginacao.js?v=20261112a"></script>
+<script src="js/dados-cliente.js?v=20261202a"></script>
 <script src="js/primeiros-passos.js?v=20261129c"></script>
 <script src="js/celular.js?v=20261129a"></script>
 

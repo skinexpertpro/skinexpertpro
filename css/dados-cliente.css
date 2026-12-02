@@ -1,0 +1,88 @@
+/* =========================================================
+   DADOS DA CLIENTE — layout novo
+   ========================================================= */
+#panel-dados .dd-topo{ display:grid; grid-template-columns:minmax(0, 1fr) 380px; gap:18px; align-items:stretch; margin-bottom:18px; }
+#panel-dados .dd-esq{ display:flex; flex-direction:column; gap:18px; min-width:0; }
+#panel-dados .dd-card{ border-radius:20px; padding:24px; margin:0; }
+#panel-dados .dd-card-head{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+#panel-dados .dd-num{
+  width:32px; height:32px; flex:none; border-radius:50%; background: var(--pink-light); color: var(--pink);
+  display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600;
+}
+#panel-dados .dd-card-titulo{ margin:0; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:20px; font-weight:600; color: var(--text-dark); }
+#panel-dados .photo-status-row{ margin-bottom:20px; align-items:center; }
+#panel-dados .photo-upload-title{ font-weight:600; }
+#panel-dados .dd-largo{ grid-column:1 / -1; }
+
+/* Foto: trocar / remover */
+#panel-dados .dd-foto-acoes{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+#panel-dados .dd-foto-acoes[hidden]{ display:none; }
+#panel-dados .dd-btn-foto{
+  height:36px; padding:0 14px; border-radius:999px; border:1px solid #e3d3c0; background:#fff; color: var(--sidebar-bg);
+  font-family:inherit; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+}
+#panel-dados .dd-btn-foto:hover{ background:#faf6f0; }
+#panel-dados .dd-btn-remover{ border-color:#e8c3cd; color:#8c2440; }
+
+/* Status Ativa / Inativa */
+#panel-dados .dd-status{ min-width:220px; }
+#panel-dados .dd-rotulo{ display:block; font-size:13px; font-weight:600; color: var(--text-muted); margin-bottom:8px; }
+#panel-dados .dd-seg{ display:flex; gap:4px; padding:4px; background: var(--gray-pill-bg); border-radius:999px; }
+#panel-dados .dd-seg button{
+  flex:1; min-height:42px; padding:0 16px; border:0; border-radius:999px; background:transparent; color:#5a4a3f;
+  font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+}
+#panel-dados .dd-seg button[aria-pressed="true"]{ background:#fff; color: var(--gold-dark); box-shadow: inset 0 0 0 1.5px var(--gold-dark); }
+#panel-dados .dd-oculto{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+
+/* Ficha da cliente */
+#panel-dados .dd-ficha{
+  background: var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:22px;
+  display:flex; flex-direction:column; gap:14px; min-width:0;
+}
+#panel-dados .dd-chips{ display:flex; gap:8px; flex-wrap:wrap; }
+#panel-dados .dd-chips:empty{ display:none; }
+#panel-dados .dd-chip{ height:28px; padding:0 12px; border-radius:999px; background: var(--gray-pill-bg); color:#6b5a4e; font-size:13px; font-weight:600; display:inline-flex; align-items:center; }
+#panel-dados .dd-chip.ativa{ background:#e3efe1; color:#2f6b3a; }
+#panel-dados .dd-chip.inativa{ background:#f1eae0; color:#8a7560; }
+#panel-dados .dd-grade{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+#panel-dados #ddFichaExtra{ display:flex; flex-direction:column; gap:10px; }
+#panel-dados #ddFichaExtra:empty{ display:none; }
+#panel-dados .dd-item{ padding:12px 14px; background:#faf6f0; border-radius:12px; min-width:0; }
+#panel-dados .dd-item-rot{ display:block; font-size:12px; color: var(--text-muted); }
+#panel-dados .dd-item-val{ display:block; margin-top:2px; font-size:14px; font-weight:600; line-height:1.3; color: var(--text-dark); overflow-wrap:anywhere; }
+#panel-dados .dd-item-val.vazio{ font-weight:400; color: var(--text-muted); }
+#panel-dados .dd-item-det{ display:block; margin-top:2px; font-size:12px; color: var(--text-muted); }
+#panel-dados .dd-acoes{ display:flex; gap:8px; }
+#panel-dados .dd-btn-sec{
+  flex:1; height:44px; border-radius:999px; border:1px solid #e3d3c0; background:#fff; color: var(--sidebar-bg);
+  font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+}
+#panel-dados .dd-btn-sec:hover{ background:#faf6f0; }
+#panel-dados .dd-btn-sec:disabled{ opacity:.5; cursor:not-allowed; }
+#panel-dados .dd-ficha .btn-save{ margin-top:auto; width:100%; height:52px; border-radius:999px; font-size:16px; background: var(--gold-dark); }
+
+/* Privacidade (RGPD/LGPD): separado, para não clicar sem querer */
+#panel-dados .dd-privacidade{
+  border:1px dashed #e3d3c0; border-radius:20px; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+}
+#panel-dados .dd-priv-titulo{ font-size:15px; font-weight:600; color: var(--text-dark); }
+#panel-dados .dd-priv-texto{ font-size:14px; color: var(--text-muted); }
+#panel-dados .dd-privacidade .registro-footer-lgpd{ gap:10px; }
+#panel-dados .dd-privacidade .export-link,
+#panel-dados .dd-privacidade .delete-link{
+  height:44px; padding:0 18px; border-radius:999px; border:1px solid #e3d3c0; background:#fff; color: var(--sidebar-bg);
+  font-size:14px; font-weight:600; display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+}
+#panel-dados .dd-privacidade .delete-link{ border-color:#e8c3cd; color:#8c2440; }
+
+@media (max-width: 1100px){
+  #panel-dados .dd-topo{ grid-template-columns:1fr; }
+  #panel-dados .dd-ficha .btn-save{ margin-top:4px; }
+}
+@media (max-width: 640px){
+  #panel-dados .dd-card{ padding:18px; }
+  #panel-dados .form-grid{ grid-template-columns:1fr; }
+  #panel-dados .dd-status{ min-width:0; width:100%; }
+  #panel-dados .dd-privacidade{ padding:16px 18px; }
+}
