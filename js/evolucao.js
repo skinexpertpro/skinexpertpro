@@ -219,6 +219,6 @@
   window.evoAbrirComparacao = function(){
     preferirAvaliacoes = true;
     if(typeof switchRegistroTab === 'function') switchRegistroTab('fotos');
-    const alvo = $('evoComparar'); if(alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => { const alvo = $('evoComparar'); if(alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400);
   };
 })();

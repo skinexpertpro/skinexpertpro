@@ -1509,32 +1509,6 @@
         <!-- ---------- FOTOS DE EVOLUÇÃO PANEL ---------- -->
         <div class="registro-panel" id="panel-fotos">
 
-          <section class="anamnese-card evo-card" id="evoComparar" aria-labelledby="evoCompararTitulo">
-            <div class="evo-card-head">
-              <div>
-                <h3 class="evo-titulo" id="evoCompararTitulo">Comparar evolução</h3>
-                <p class="evo-sub">Escolha duas datas para ver as fotos e a avaliação da pele lado a lado.</p>
-              </div>
-            </div>
-            <div class="evo-seletores">
-              <label class="evo-seletor"><span>Antes</span><select id="evoAntes"></select></label>
-              <span class="evo-seta" aria-hidden="true">→</span>
-              <label class="evo-seletor"><span>Depois</span><select id="evoDepois"></select></label>
-            </div>
-            <p class="evo-aviso" id="evoCompVazio" hidden></p>
-            <div id="evoCompCorpo" hidden>
-              <div class="evo-lados">
-                <figure class="evo-lado" id="evoLadoAntes"></figure>
-                <figure class="evo-lado" id="evoLadoDepois"></figure>
-              </div>
-              <div class="evo-aval-head">
-                <h4>Avaliação da pele</h4>
-                <div class="evo-contagem" id="evoContagem"></div>
-              </div>
-              <div id="evoTabela"></div>
-            </div>
-          </section>
-
           <section class="anamnese-card evo-card" aria-labelledby="evoLinhaTitulo">
             <div class="evo-card-head">
               <div>
@@ -1570,6 +1544,32 @@
             </div>
             <div id="fotosEvolucaoGrid" class="evo-linha"></div>
             <div id="fotosEvolucaoVazio" class="empty-state" style="display:none;">Nenhuma foto de evolução adicionada ainda.</div>
+          </section>
+
+          <section class="anamnese-card evo-card" id="evoComparar" aria-labelledby="evoCompararTitulo">
+            <div class="evo-card-head">
+              <div>
+                <h3 class="evo-titulo" id="evoCompararTitulo">Comparar evolução</h3>
+                <p class="evo-sub">Escolha duas datas para ver as fotos e a avaliação da pele lado a lado.</p>
+              </div>
+            </div>
+            <div class="evo-seletores">
+              <label class="evo-seletor"><span>Antes</span><select id="evoAntes"></select></label>
+              <span class="evo-seta" aria-hidden="true">→</span>
+              <label class="evo-seletor"><span>Depois</span><select id="evoDepois"></select></label>
+            </div>
+            <p class="evo-aviso" id="evoCompVazio" hidden></p>
+            <div id="evoCompCorpo" hidden>
+              <div class="evo-lados">
+                <figure class="evo-lado" id="evoLadoAntes"></figure>
+                <figure class="evo-lado" id="evoLadoDepois"></figure>
+              </div>
+              <div class="evo-aval-head">
+                <h4>Avaliação da pele</h4>
+                <div class="evo-contagem" id="evoContagem"></div>
+              </div>
+              <div id="evoTabela"></div>
+            </div>
           </section>
         </div>
 
@@ -3279,7 +3279,7 @@
 <script src="js/pacientes.js?v=20261127c"></script>
 <script src="js/registro-paciente.js?v=20261202b"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
-<script src="js/evolucao.js?v=20261202a"></script>
+<script src="js/evolucao.js?v=20261202b"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
 <script src="js/catalogo.js?v=20261123j"></script>
 <script src="js/planos.js?v=20261126c"></script>
