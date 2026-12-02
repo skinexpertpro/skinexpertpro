@@ -77,7 +77,9 @@
     const partes = [];
     if(info.aval) partes.push('avaliação');
     if(info.fotos.length) partes.push(info.fotos.length === 1 ? '1 foto' : info.fotos.length + ' fotos');
-    const etq = [...new Set(info.fotos.map(f => f.etiqueta).filter(Boolean))].join(', ');
+    const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const vistas = new Set();
+    const etq = info.fotos.map(f => (f.etiqueta || '').trim()).filter(t => t && !vistas.has(norm(t)) && vistas.add(norm(t))).join(', ');
     return `${dataCurta(d)} · ${partes.join(' + ')}${etq ? ' · ' + etq : ''}`;
   }
 

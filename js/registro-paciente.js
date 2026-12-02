@@ -970,7 +970,10 @@
     porData.forEach((lista, dataFoto) => {
       const dt = new Date(dataFoto + 'T00:00:00');
       const dataFormatada = `${dt.getDate()} de ${monthNames[dt.getMonth()]}, ${dt.getFullYear()}`;
-      const etiquetas = [...new Set(lista.map(f => f.etiqueta).filter(Boolean))];
+      // mesma etiqueta escrita de jeitos diferentes ("Inicio" / "Início", maiúsculas, espaços) aparece uma vez só
+      const normEtq = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+      const vistas = new Set();
+      const etiquetas = lista.map(f => (f.etiqueta || '').trim()).filter(t => t && !vistas.has(normEtq(t)) && vistas.add(normEtq(t)));
       const dia = document.createElement('div');
       dia.className = 'evo-dia';
       dia.dataset.data = dataFoto;
