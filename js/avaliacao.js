@@ -26,6 +26,16 @@
     }
   });
 
+  // ---------- Botão do fim: sobe até o Resumo para conferir e salvar ----------
+  const irResumo = document.getElementById('btnAvIrParaResumo');
+  if(irResumo) irResumo.addEventListener('click', () => {
+    const resumo = painel.querySelector('.av-resumo');
+    if(!resumo) return;
+    resumo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    resumo.classList.remove('av-destaque'); void resumo.offsetWidth; resumo.classList.add('av-destaque');
+    setTimeout(() => { const b = document.getElementById('btnSalvarAvaliacao'); if(b) b.focus({ preventScroll: true }); }, 500);
+  });
+
   // ---------- Explicação do que foi escolhido ----------
   function paragrafo(titulo, texto){
     const p = document.createElement('p');
