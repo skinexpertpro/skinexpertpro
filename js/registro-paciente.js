@@ -985,7 +985,7 @@
         const card = document.createElement('div');
         card.className = 'foto-evolucao-card';
         card.innerHTML = `
-          <button class="foto-evolucao-remove" title="Remover">
+          <button class="foto-evolucao-remove" title="Apagar foto" aria-label="Apagar foto">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
           <img alt="Foto de evolução">
@@ -995,6 +995,8 @@
         card.querySelector('img').addEventListener('click', () => openFotoEvolucaoLightbox(f, dataFormatada));
         card.querySelector('.foto-evolucao-remove').addEventListener('click', async (e) => {
           e.stopPropagation();
+          const quem = currentPatient && currentPatient.name ? ` de ${currentPatient.name}` : '';
+          if(!confirm(`Apagar esta foto${quem} de ${dataFormatada}${f.etiqueta ? ' (' + f.etiqueta + ')' : ''}?\n\nA foto sai da linha do tempo e da comparação. Isso não pode ser desfeito.`)) return;
           if(isPacienteReal(currentPatient)){
             if(f.foto_path){
               await supabaseClient.storage.from('fotos-evolucao').remove([f.foto_path]);
