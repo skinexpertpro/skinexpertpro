@@ -646,6 +646,10 @@
             evacuacao: pubValor('pubEvacuacao'),
             habito_urinario: pubValor('pubHabitoUrinario'),
             frequencia_menstrual: pubValor('pubFrequenciaMenstrual'),
+            ultima_menstruacao: pubValor('pubUltimaMenstruacao'),
+            restricoes_alimentares: Array.from(document.querySelectorAll('.pub-restricao:checked')).map(el => el.closest('.checkbox-item').textContent.trim()),
+            restricao_outra: pubValor('pubRestricaoOutra'),
+            consumo_frequente: Array.from(document.querySelectorAll('.pub-consumo:checked')).map(el => el.closest('.checkbox-item').textContent.trim()),
           },
           skincare: {
             atual: pubValor('pubSkincareAtual'),

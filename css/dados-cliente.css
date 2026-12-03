@@ -86,3 +86,20 @@
   #panel-dados .dd-status{ min-width:0; width:100%; }
   #panel-dados .dd-privacidade{ padding:16px 18px; }
 }
+
+/* Ciclo menstrual (estimativa a partir da anamnese) */
+#panel-dados .dd-ciclo{ padding:14px 16px; border-radius:14px; border:1px solid #e6dcef; background:#f8f5fc; display:flex; flex-direction:column; gap:8px; }
+#panel-dados .dd-ciclo-topo{ display:flex; justify-content:space-between; gap:10px; }
+#panel-dados .dd-ciclo-rot{ font-size:12px; color:#6c5a86; }
+#panel-dados .dd-ciclo-fase{ font-size:16px; font-weight:700; color: var(--text-dark); display:flex; align-items:center; gap:8px; }
+#panel-dados .dd-ciclo-fase::before{ content:''; width:10px; height:10px; border-radius:50%; background:#a58bc9; }
+#panel-dados .dd-ciclo-fase.fase-menstrual::before{ background:#d98a9a; }
+#panel-dados .dd-ciclo-fase.fase-folicular::before{ background:#6b8fd6; }
+#panel-dados .dd-ciclo-fase.fase-ovulatoria::before{ background:#e0b04f; }
+#panel-dados .dd-ciclo-barra{ position:relative; display:flex; gap:3px; height:8px; margin-top:10px; }
+#panel-dados .dd-ciclo-barra span[class^="seg-"]{ border-radius:999px; }
+#panel-dados .seg-menstrual{ background:#d98a9a; } #panel-dados .seg-folicular{ background:#6b8fd6; }
+#panel-dados .seg-ovulatoria{ background:#e0b04f; } #panel-dados .seg-lutea{ background:#a58bc9; }
+#panel-dados .dd-ciclo-marca{ position:absolute; top:-11px; width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:8px solid var(--text-dark); }
+#panel-dados .dd-ciclo-dica{ font-size:13px; line-height:1.45; color:#4a3d5c; }
+#panel-dados .dd-ciclo-rodape{ font-size:12px; color: var(--text-muted); }

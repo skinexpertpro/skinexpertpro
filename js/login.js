@@ -271,7 +271,7 @@
     hepatite: 'Hepatite', sop: 'SOP', oncologicos: 'Histórico oncológico', bariatrico: 'Bariátrica', ansiedade: 'Ansiedade', depressao: 'Depressão',
     dermatite: 'Dermatite', dermatite_frequencia: 'Frequência (dermatite)', asma: 'Asma', asma_frequencia: 'Frequência (asma)', outras_doencas: 'Outras doenças',
     atividade_fisica: 'Atividade física', alimentacao: 'Alimentação', agua: 'Água por dia', sono: 'Sono', sol: 'Exposição ao sol', tabagista: 'Fumante',
-    alcool: 'Álcool', alcool_frequencia: 'Frequência (álcool)', evacuacao: 'Intestino', habito_urinario: 'Hábito urinário', frequencia_menstrual: 'Ciclo menstrual',
+    alcool: 'Álcool', alcool_frequencia: 'Frequência (álcool)', evacuacao: 'Intestino', habito_urinario: 'Hábito urinário', frequencia_menstrual: 'Ciclo menstrual', ultima_menstruacao: 'Última menstruação', restricoes_alimentares: 'Restrições alimentares', restricao_outra: 'Outra restrição', consumo_frequente: 'Consome com frequência',
     atual: 'Skincare atual', parado: 'Produtos que parou de usar', regularidade: 'Regularidade', como_gostaria: 'Como gostaria a rotina',
   };
   function valorVisivel(v){

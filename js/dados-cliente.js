@@ -77,12 +77,44 @@
     }catch(e){ return null; }
   }
 
+  const DICA_FASE = {
+    menstrual: 'Pele mais sensível e reativa: evite procedimentos agressivos.',
+    folicular: 'Pele mais estável e menos reativa: boa fase para procedimentos.',
+    'ovulatória': 'Pele luminosa; a oleosidade começa a subir.',
+    'lútea': 'Pele mais oleosa e com tendência a espinhas: reforce a limpeza.',
+  };
+  function cartaoCiclo(f, dataISO){
+    const c = el('div', 'dd-ciclo');
+    document.querySelectorAll('#panel-dados .dd-ciclo').forEach(x => x.remove());
+    if(f.antiga){
+      c.appendChild(el('span', 'dd-ciclo-rot', 'Ciclo menstrual'));
+      c.appendChild(el('span', 'dd-ciclo-fase', 'Confirmar data da última menstruação'));
+      c.appendChild(el('span', 'dd-ciclo-dica', `A última registada (${br(dataISO)}) tem mais de 3 meses. Atualize na anamnese.`));
+      return c;
+    }
+    const topo = el('div', 'dd-ciclo-topo');
+    topo.appendChild(el('span', 'dd-ciclo-rot', 'Ciclo menstrual · estimado'));
+    topo.appendChild(el('span', 'dd-ciclo-rot', `dia ${f.dia} de 28`));
+    c.appendChild(topo);
+    const fase = el('span', 'dd-ciclo-fase fase-' + f.fase.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), 'Fase ' + f.fase);
+    c.appendChild(fase);
+    const barra = el('div', 'dd-ciclo-barra');
+    [['menstrual', 5], ['folicular', 8], ['ovulatoria', 3], ['lutea', 12]].forEach(([n, d]) => { const s2 = el('span', 'seg-' + n); s2.style.flex = d; barra.appendChild(s2); });
+    const marca = el('span', 'dd-ciclo-marca'); marca.style.left = `calc(${((f.dia - 0.5) / 28 * 100).toFixed(1)}% - 6px)`;
+    barra.appendChild(marca);
+    c.appendChild(barra);
+    c.appendChild(el('span', 'dd-ciclo-dica', DICA_FASE[f.fase] || ''));
+    c.appendChild(el('span', 'dd-ciclo-rodape', `Última menstruação: ${br(dataISO)} · ciclo de 28 dias`));
+    return c;
+  }
+
   let seq = 0;
   async function renderFicha(){
     const p = pac(); if(!p) return;
     const minhaVez = ++seq;
     const chips = $('ddFichaChips'), grade = $('ddFichaGrade'), extra = $('ddFichaExtra');
     chips.textContent = ''; grade.textContent = ''; extra.textContent = '';
+    document.querySelectorAll('#panel-dados .dd-ciclo').forEach(x => x.remove());
 
     const ativa = (sel.value || p.status || 'Ativo') !== 'Inativo';
     chips.appendChild(el('span', 'dd-chip ' + (ativa ? 'ativa' : 'inativa'), ativa ? 'Ativa' : 'Inativa'));
@@ -109,18 +141,26 @@
     let an = null;
     if(real(p)){
       try{
-        const { data } = await supabaseClient.from('anamneses').select('respondida_em, confirmada_em')
+        const { data } = await supabaseClient.from('anamneses').select('respondida_em, confirmada_em, estilo_vida, sistemica')
           .eq('paciente_id', p.id).order('respondida_em', { ascending: false }).limit(1);
         an = data && data[0] ? data[0] : null;
       }catch(e){}
     } else {
-      try{ const l = demoAnamnesesPorPaciente[p.id] || []; an = l[0] ? { respondida_em: l[0].respondida_em || null } : null; }catch(e){}
+      try{ const l = demoAnamnesesPorPaciente[p.id] || []; an = l[0] ? { respondida_em: l[0].respondida_em || null, estilo_vida: l[0].estilo_vida, sistemica: l[0].sistemica } : null; }catch(e){}
     }
     if(minhaVez !== seq || pac() !== p) return;
     const anItem = an
       ? item('Anamnese', an.confirmada_em ? 'Respondida e confirmada' : 'Respondida', an.respondida_em ? br(new Date(an.respondida_em).toISOString()) + (an.confirmada_em ? ' · confirmada pela cliente' : '') : '')
       : item('Anamnese', 'Ainda não preenchida', 'Use a aba Anamnese Clínica ou envie o link');
     extra.insertBefore(anItem, extra.firstChild);
+
+    // Fase do ciclo menstrual (só com ciclo regulado, data preenchida e sem gestação/lactação)
+    try{
+      const ev = (an && an.estilo_vida) || {}, si = (an && an.sistemica) || {};
+      const f = (ev.frequencia_menstrual === 'Regulada' && ev.ultima_menstruacao && si.gestante !== 'Sim' && si.lactante !== 'Sim' && window.faseDoCicloMenstrual)
+        ? window.faseDoCicloMenstrual(ev.ultima_menstruacao) : null;
+      if(f) chips.parentNode.insertBefore(cartaoCiclo(f, ev.ultima_menstruacao), grade);
+    }catch(e){}
 
     $('ddBtnWhatsapp').disabled = !String(p.phoneNumber || '').replace(/\D/g, '');
   }

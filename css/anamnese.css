@@ -1,0 +1,84 @@
+/* =========================================================
+   ANAMNESE CLÍNICA — layout novo ("próxima da atual", com Selecionar)
+   + abas da ficha da cliente no celular em grade de ícones (opção C)
+   ========================================================= */
+
+/* ---------- Cartões numerados ---------- */
+#panel-anamnese .anamnese-card{ border-radius:20px; padding:24px; }
+#panel-anamnese .anamnese-title{ font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:20px; gap:14px; }
+.an-num{
+  width:32px; height:32px; flex:none; border-radius:50%; background: var(--pink-light); color: var(--pink);
+  display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:600;
+}
+#panel-anamnese .btn-link-outline{ border-radius:999px; }
+
+/* ---------- "Sim" em destaque ---------- */
+#panel-anamnese select.anamnese-select.an-sim,
+#publicFormContent select.anamnese-select.an-sim{ border-color: var(--gold-dark); background-color: var(--gold-light); box-shadow: inset 0 0 0 .5px var(--gold-dark); font-weight:600; }
+
+/* ---------- Frases de "Descobrindo a sua pele": marcadas em dourado ---------- */
+#panel-anamnese .checkbox-columns .checkbox-item:has(input:checked),
+#publicFormContent .checkbox-columns .checkbox-item:has(input:checked){ border-color: var(--gold-dark); background: var(--gold-light); box-shadow: inset 0 0 0 .5px var(--gold-dark); }
+#panel-anamnese .checkbox-columns .checkbox-item input,
+#publicFormContent .checkbox-columns .checkbox-item input{ accent-color: var(--gold-dark); }
+
+/* ---------- Restrições e "Consome com frequência": etiquetas ---------- */
+.an-largo{ grid-column:1 / -1; }
+.an-dica{ font-weight:400; color: var(--text-muted); }
+.an-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.an-chips .checkbox-item.an-chip{
+  position:relative; margin:0; min-height:40px; padding:6px 16px; border-radius:999px; border:1px solid #e3d3c0; background:#fff;
+  font-size:14px; font-weight:500; gap:6px;
+}
+.an-chips .checkbox-item.an-chip input{ position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+.an-chips .checkbox-item.an-chip:has(input:checked){ border-color: var(--gold-dark); background: var(--gold-light); color: var(--gold-dark); box-shadow: inset 0 0 0 .5px var(--gold-dark); }
+.an-chips .checkbox-item.an-chip:has(input:checked)::before{ content:'✓'; font-weight:700; }
+.an-chips .checkbox-item.an-chip:has(input:focus-visible){ outline:2px solid var(--gold-dark); outline-offset:2px; }
+.an-outra{ margin-top:10px; }
+
+/* ---------- Ciclo menstrual ---------- */
+.an-ciclo{ display:inline-block; margin-top:8px; padding:6px 10px; border-radius:8px; background: var(--gold-light); color: var(--gold-dark); font-size:12.5px; font-weight:600; }
+
+/* ---------- Salvar ---------- */
+#panel-anamnese #btnSalvarAnamnese{ height:52px; padding:0 34px; border-radius:999px; font-size:16px; background: var(--gold-dark); }
+#panel-anamnese #btnSalvarAnamnese:hover{ filter:brightness(.92); }
+
+/* ---------- Celular e telas estreitas: perguntas curtas em 2 colunas ---------- */
+@media (max-width: 760px){
+  #panel-anamnese .anamnese-card{ padding:18px 16px; }
+  #panel-anamnese .anamnese-title{ font-size:19px; }
+  #panel-anamnese .anamnese-card-head .btn-link-outline{ width:100%; justify-content:center; height:46px; }
+  #panel-anamnese #btnSalvarAnamnese{ width:100%; }
+  #panel-anamnese .anamnese-footer{ display:block; }
+}
+#publicFormContent .form-grid:not(.skincare-colunas){ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 24px; align-items:end; }
+#publicFormContent .form-grid > .form-field:has(input[type="text"]),
+#publicFormContent .form-grid > .form-field:has(textarea),
+#publicFormContent .form-grid > .an-largo{ grid-column:1 / -1; }
+@media (max-width: 760px){
+  #publicFormContent .form-grid:not(.skincare-colunas){ gap:14px 12px; }
+  #publicFormContent .form-field label{ line-height:1.25; }
+}
+@media (max-width: 380px){ #publicFormContent .form-grid:not(.skincare-colunas){ grid-template-columns:1fr; } }
+@media (max-width: 760px){
+  html.celular-ativo #panel-anamnese .form-grid:not(.skincare-colunas){ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; align-items:end; }
+  html.celular-ativo #panel-anamnese .form-grid > .form-field:has(input[type="text"]),
+  html.celular-ativo #panel-anamnese .form-grid > .form-field:has(textarea),
+  html.celular-ativo #panel-anamnese .form-grid > .an-largo{ grid-column:1 / -1; }
+  html.celular-ativo #panel-anamnese .form-field label{ line-height:1.25; }
+}
+@media (max-width: 380px){ html.celular-ativo #panel-anamnese .form-grid:not(.skincare-colunas){ grid-template-columns:1fr; } }
+
+/* ---------- Abas da ficha da cliente ---------- */
+.registro-tab .rt-curto{ display:none; }
+@media (max-width: 760px){
+  /* Celular: grade de ícones, 4 por linha, nome curto (opção C) */
+  html.celular-ativo div.registro-tabs{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; overflow:visible; margin:12px 0 14px; }
+  html.celular-ativo div.registro-tabs .registro-tab{
+  flex-direction:column; justify-content:center; align-items:center; gap:6px; height:66px; padding:6px 4px; border-radius:14px;
+  font-size:12.5px; line-height:1.15; text-align:center; min-width:0; white-space:normal;
+}
+  html.celular-ativo div.registro-tabs .registro-tab svg{ width:19px; height:19px; }
+  html.celular-ativo div.registro-tabs .registro-tab .rt-nome{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  html.celular-ativo div.registro-tabs .registro-tab .rt-curto{ display:block; }
+}

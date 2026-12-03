@@ -456,6 +456,10 @@
         evacuacao: document.getElementById('paEvacuacao').value,
         habito_urinario: document.getElementById('paHabitoUrinario').value,
         frequencia_menstrual: document.getElementById('paFrequenciaMenstrual').value,
+        ultima_menstruacao: document.getElementById('paFrequenciaMenstrual').value === 'Não menstrua' ? '' : document.getElementById('paUltimaMenstruacao').value,
+        restricoes_alimentares: Array.from(document.querySelectorAll('.pa-restricao:checked')).map(el => el.closest('.checkbox-item').textContent.trim()),
+        restricao_outra: document.querySelector('.pa-restricao:checked') && Array.from(document.querySelectorAll('.pa-restricao:checked')).some(el => el.closest('.checkbox-item').textContent.trim() === 'Outra') ? document.getElementById('paRestricaoOutra').value.trim() : '',
+        consumo_frequente: Array.from(document.querySelectorAll('.pa-consumo:checked')).map(el => el.closest('.checkbox-item').textContent.trim()),
       },
       skincare: {
         atual: skincareAtual,

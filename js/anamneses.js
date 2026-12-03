@@ -88,7 +88,9 @@
           <div class="rotina-summary-item">Exposição ao sol: ${escHTML(ev.sol || '—')} · Tabagista: ${escHTML(ev.tabagista || '—')}</div>
           <div class="rotina-summary-item">Bebida alcoólica: ${escHTML(ev.alcool || '—')}${ev.alcool_frequencia ? ' (freq: ' + escHTML(ev.alcool_frequencia) + ')' : ''}</div>
           <div class="rotina-summary-item">Evacuação: ${escHTML(ev.evacuacao || '—')} · Hábito urinário: ${escHTML(ev.habito_urinario || '—')}</div>
-          <div class="rotina-summary-item">Frequência menstrual: ${escHTML(ev.frequencia_menstrual || '—')}</div>
+          ${(ev.restricoes_alimentares && ev.restricoes_alimentares.length) || ev.restricao_outra ? `<div class="rotina-summary-item">Restrições alimentares: ${escHTML([].concat(ev.restricoes_alimentares || []).filter(x => x !== 'Outra').concat(ev.restricao_outra ? [ev.restricao_outra] : []).join(', ') || '—')}</div>` : ''}
+          ${ev.consumo_frequente && ev.consumo_frequente.length ? `<div class="rotina-summary-item">Consome com frequência: ${escHTML(ev.consumo_frequente.join(', '))}</div>` : ''}
+          <div class="rotina-summary-item">Frequência menstrual: ${escHTML(ev.frequencia_menstrual || '—')}${ev.ultima_menstruacao ? ' · Última menstruação: ' + escHTML(ev.ultima_menstruacao.split('-').reverse().join('/')) : ''}</div>
           ${a.integrativa ? `<div class="toggle-subtitle">Anamnese Integrativa</div><div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${escHTML(a.integrativa)}</div>` : ''}
           <div class="toggle-subtitle">Descobrindo a Sua Pele</div>
           <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">Principal Queixa: ${escHTML(a.principal_queixa || '—')}</div>
@@ -148,7 +150,7 @@
       pdfTireoideExplicacao.style.display = 'none';
     }
     document.getElementById('pdfEstiloVida').textContent =
-      `Atividade física: ${ev.atividade_fisica || '—'} · Alimentação: ${ev.alimentacao || '—'} · Água: ${ev.agua || '—'} · Sono: ${ev.sono || '—'} · Exposição ao sol: ${ev.sol || '—'} · Tabagista: ${ev.tabagista || '—'} · Bebida alcoólica: ${ev.alcool || '—'}${ev.alcool_frequencia ? ' (freq: ' + ev.alcool_frequencia + ')' : ''} · Evacuação: ${ev.evacuacao || '—'} · Hábito urinário: ${ev.habito_urinario || '—'} · Frequência menstrual: ${ev.frequencia_menstrual || '—'}`;
+      `Atividade física: ${ev.atividade_fisica || '—'} · Alimentação: ${ev.alimentacao || '—'} · Água: ${ev.agua || '—'} · Sono: ${ev.sono || '—'} · Exposição ao sol: ${ev.sol || '—'} · Tabagista: ${ev.tabagista || '—'} · Bebida alcoólica: ${ev.alcool || '—'}${ev.alcool_frequencia ? ' (freq: ' + ev.alcool_frequencia + ')' : ''} · Evacuação: ${ev.evacuacao || '—'} · Hábito urinário: ${ev.habito_urinario || '—'} · Frequência menstrual: ${ev.frequencia_menstrual || '—'}${ev.ultima_menstruacao ? ' (última: ' + ev.ultima_menstruacao.split('-').reverse().join('/') + ')' : ''}${(ev.restricoes_alimentares || []).length ? ' · Restrições: ' + [].concat(ev.restricoes_alimentares).filter(x => x !== 'Outra').concat(ev.restricao_outra ? [ev.restricao_outra] : []).join(', ') : ''}${(ev.consumo_frequente || []).length ? ' · Consome com frequência: ' + ev.consumo_frequente.join(', ') : ''}`;
     document.getElementById('pdfSkincare').textContent =
       `Rotina atual: ${sk.atual || '—'}${sk.parado ? ' · Produtos parados: ' + sk.parado : ''} · Regularidade: ${sk.regularidade || '—'} · Como gostaria: ${sk.como_gostaria || '—'}`;
     document.getElementById('pdfInvestimento').textContent = a.investimento || '—';
