@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="css/avaliacao.css?v=20261202c">
 <link rel="stylesheet" href="css/evolucao.css?v=20261202a">
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261203a">
-<link rel="stylesheet" href="css/anamnese.css?v=20261203b">
+<link rel="stylesheet" href="css/anamnese.css?v=20261203c">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
@@ -380,31 +380,62 @@
           <label>Tratamentos Anteriores</label>
           <input type="text" id="pubTratamentosAnteriores" placeholder="Ex: Peeling, Laser...">
         </div>
-        <div class="checkbox-columns">
+        <div class="checkbox-columns an-descobrir">
+          <div class="category-block an-percepcao" style="order:0;">
+            <div class="category-label"><span class="category-dot" style="background:#3fb56c;"></span> Percepção Global</div>
+            <div class="an-percepcao-itens">
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Sinto minha pele sensível na maior parte do tempo</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele costuma tolerar bem a maioria dos produtos</label>
+            </div>
+          </div>
           <div>
-            <div class="category-block">
+            <div class="category-block" style="order:1;">
+              <div class="category-label"><span class="category-dot" style="background:#e0a930;"></span> Barreira e Sensibilidade</div>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele arde ao usar alguns produtos</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele fica irritada com produtos novos</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele repuxa após lavar</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Preciso aplicar hidratante imediatamente após a limpeza</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Sinto desconforto com vento ou frio</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Descamo ou fico vermelha ao lado do nariz, nas sobrancelhas ou tenho caspa</label>
+            </div>
+            <div class="category-block" style="order:3;">
+              <div class="category-label"><span class="category-dot" style="background:#3d8ac6;"></span> Comportamento da Oleosidade</div>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele fica oleosa poucas horas após lavar</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> O brilho aumenta muito ao longo do dia</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Em alguns períodos minha pele fica mais oleosa que o normal</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Tenho espinhas nas costas ou no peito</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> As espinhas pioram com maquiagem ou protetor solar</label>
+            </div>
+            <div class="category-block" style="order:4;">
+              <div class="category-label"><span class="category-dot" style="background:#d6317c;"></span> Influência Hormonal (Acne Cíclica)</div>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele piora próximo ao período menstrual</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Costumo ter espinhas sempre na mesma fase do ciclo</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> As espinhas aparecem principalmente na região do queixo e mandíbula</label>
+            </div>
+          </div>
+          <div>
+            <div class="category-block" style="order:2;">
+              <div class="category-label"><span class="category-dot" style="background:#e08a30;"></span> Variações e Gatilhos</div>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele piora em períodos de estresse</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele reage mal a mudanças bruscas de clima</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele fica mais sensível após exposição ao sol</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele piora quando como mais doces, leite ou fast food</label>
+            </div>
+            <div class="category-block" style="order:5;">
+              <div class="category-label"><span class="category-dot" style="background:#8a5a3c;"></span> Manchas e Pigmentação</div>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Fico com manchas escuras depois de espinhas, machucados, picadas</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minhas manchas escurecem com sol ou calor</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Tenho manchas que apareceram na gravidez ou com anticoncepcional</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Bronzeio com facilidade e demoro a clarear</label>
+            </div>
+            <div class="category-block" style="order:6;">
               <div class="category-label"><span class="category-dot" style="background:#e0705a;"></span> Tendência à Rosácea</div>
               <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minhas bochechas ficam vermelhas após banho quente</label>
               <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Meu rosto fica vermelho ao beber vinho ou álcool</label>
               <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Fico vermelha ao comer alimentos apimentados</label>
-            </div>
-            <div class="category-block">
-              <div class="category-label"><span class="category-dot" style="background:#3d8ac6;"></span> Comportamento da Oleosidade</div>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele fica oleosa poucas horas após lavar</label>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> O brilho aumenta muito ao longo do dia</label>
-            </div>
-          </div>
-          <div>
-            <div class="category-block">
-              <div class="category-label"><span class="category-dot" style="background:#e0a930;"></span> Barreira e Sensibilidade</div>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele arde ao usar alguns produtos</label>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele repuxa após lavar</label>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Sinto desconforto com vento ou frio</label>
-            </div>
-            <div class="category-block">
-              <div class="category-label"><span class="category-dot" style="background:#3fb56c;"></span> Percepção Global</div>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Sinto minha pele sensível na maior parte do tempo</label>
-              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Minha pele costuma tolerar bem a maioria dos produtos</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Meu rosto esquenta facilmente em situações de emoção ou estresse</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Sinto sensação de calor no rosto sem motivo aparente</label>
+              <label class="checkbox-item"><input type="checkbox" class="pub-autopercepcao"> Observo vasinhos faciais, principalmente no nariz e nas bochechas</label>
             </div>
           </div>
         </div>
@@ -1176,48 +1207,62 @@
               <label>Tratamentos Anteriores</label>
               <input type="text" id="paTratamentosAnteriores" placeholder="Ex: Peeling, Laser...">
             </div>
-            <div class="checkbox-columns">
-              <div>
-                <div class="category-block">
-                  <div class="category-label"><span class="category-dot" style="background:#e0705a;"></span> Tendência à Rosácea</div>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minhas bochechas ficam vermelhas após banho quente</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Meu rosto fica vermelho ao beber vinho ou álcool</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Fico vermelha ao comer alimentos apimentados</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Meu rosto esquenta facilmente em situações de emoção ou estresse</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Sinto sensação de calor no rosto sem motivo aparente</label>
-                </div>
-                <div class="category-block">
-                  <div class="category-label"><span class="category-dot" style="background:#3d8ac6;"></span> Comportamento da Oleosidade</div>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele fica oleosa poucas horas após lavar</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> O brilho aumenta muito ao longo do dia</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Em alguns períodos minha pele fica mais oleosa que o normal</label>
-                </div>
-                <div class="category-block">
-                  <div class="category-label"><span class="category-dot" style="background:#e08a30;"></span> Variações e Gatilhos</div>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele piora em períodos de estresse</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele reage mal a mudanças bruscas de clima</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele fica mais sensível após exposição ao sol</label>
+            <div class="checkbox-columns an-descobrir">
+              <div class="category-block an-percepcao" style="order:0;">
+                <div class="category-label"><span class="category-dot" style="background:#3fb56c;"></span> Percepção Global</div>
+                <div class="an-percepcao-itens">
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Sinto minha pele sensível na maior parte do tempo</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele costuma tolerar bem a maioria dos produtos</label>
                 </div>
               </div>
               <div>
-                <div class="category-block">
+                <div class="category-block" style="order:1;">
                   <div class="category-label"><span class="category-dot" style="background:#e0a930;"></span> Barreira e Sensibilidade</div>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele arde ao usar alguns produtos</label>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele fica irritada com produtos novos</label>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele repuxa após lavar</label>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Preciso aplicar hidratante imediatamente após a limpeza</label>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Sinto desconforto com vento ou frio</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Descamo ou fico vermelha ao lado do nariz, nas sobrancelhas ou tenho caspa</label>
                 </div>
-                <div class="category-block">
+                <div class="category-block" style="order:3;">
+                  <div class="category-label"><span class="category-dot" style="background:#3d8ac6;"></span> Comportamento da Oleosidade</div>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele fica oleosa poucas horas após lavar</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> O brilho aumenta muito ao longo do dia</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Em alguns períodos minha pele fica mais oleosa que o normal</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Tenho espinhas nas costas ou no peito</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> As espinhas pioram com maquiagem ou protetor solar</label>
+                </div>
+                <div class="category-block" style="order:4;">
                   <div class="category-label"><span class="category-dot" style="background:#d6317c;"></span> Influência Hormonal (Acne Cíclica)</div>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele piora próximo ao período menstrual</label>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Costumo ter espinhas sempre na mesma fase do ciclo</label>
                   <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> As espinhas aparecem principalmente na região do queixo e mandíbula</label>
                 </div>
-                <div class="category-block">
-                  <div class="category-label"><span class="category-dot" style="background:#3fb56c;"></span> Percepção Global</div>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Sinto minha pele sensível na maior parte do tempo</label>
-                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele costuma tolerar bem a maioria dos produtos</label>
+              </div>
+              <div>
+                <div class="category-block" style="order:2;">
+                  <div class="category-label"><span class="category-dot" style="background:#e08a30;"></span> Variações e Gatilhos</div>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele piora em períodos de estresse</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele reage mal a mudanças bruscas de clima</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele fica mais sensível após exposição ao sol</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minha pele piora quando como mais doces, leite ou fast food</label>
+                </div>
+                <div class="category-block" style="order:5;">
+                  <div class="category-label"><span class="category-dot" style="background:#8a5a3c;"></span> Manchas e Pigmentação</div>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Fico com manchas escuras depois de espinhas, machucados, picadas</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minhas manchas escurecem com sol ou calor</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Tenho manchas que apareceram na gravidez ou com anticoncepcional</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Bronzeio com facilidade e demoro a clarear</label>
+                </div>
+                <div class="category-block" style="order:6;">
+                  <div class="category-label"><span class="category-dot" style="background:#e0705a;"></span> Tendência à Rosácea</div>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Minhas bochechas ficam vermelhas após banho quente</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Meu rosto fica vermelho ao beber vinho ou álcool</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Fico vermelha ao comer alimentos apimentados</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Meu rosto esquenta facilmente em situações de emoção ou estresse</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Sinto sensação de calor no rosto sem motivo aparente</label>
+                  <label class="checkbox-item"><input type="checkbox" class="pa-autopercepcao"> Observo vasinhos faciais, principalmente no nariz e nas bochechas</label>
                 </div>
               </div>
             </div>

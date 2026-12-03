@@ -82,3 +82,13 @@
   html.celular-ativo div.registro-tabs .registro-tab .rt-nome{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   html.celular-ativo div.registro-tabs .registro-tab .rt-curto{ display:block; }
 }
+
+/* ---------- Descobrindo a sua pele: Percepção global no topo + duas colunas equilibradas ---------- */
+.an-descobrir > .an-percepcao{ grid-column:1 / -1; }
+.an-percepcao-itens{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 32px; }
+@media (max-width: 760px){
+  /* Celular: uma coluna só, na ordem de leitura (Percepção, Barreira, Variações, Oleosidade, Hormonal, Manchas, Rosácea) */
+  html .an-descobrir{ display:flex; flex-direction:column; gap:0; }
+  .an-descobrir > div:not(.category-block){ display:contents; }
+  .an-percepcao-itens{ grid-template-columns:1fr; }
+}
