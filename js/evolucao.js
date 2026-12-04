@@ -288,6 +288,92 @@
   }
   if($('evoBtnPdf')) $('evoBtnPdf').addEventListener('click', baixarPdf);
 
+  // ---------- "Baixar imagem para stories" (1080×1920, Antes em cima e Depois embaixo) ----------
+  function carregarParaCanvas(url){
+    return new Promise(ok => {
+      if(!url) return ok(null);
+      const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
+      const t = setTimeout(() => ok(null), 15000);
+      im.onload = () => { clearTimeout(t); ok(im); };
+      im.onerror = () => { clearTimeout(t); ok(null); };
+      im.src = url;
+    });
+  }
+  function desenharCover(ctx, im, x, y, w, h){
+    const r = Math.max(w / im.naturalWidth, h / im.naturalHeight);
+    const sw = w / r, sh = h / r;
+    const sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2.6; // um pouco acima do centro, onde costuma estar o rosto
+    ctx.drawImage(im, sx, Math.max(0, sy), sw, sh, x, y, w, h);
+  }
+  function rotulo(ctx, texto, sub, cx, cy){
+    ctx.font = '600 64px Inter, Arial, sans-serif';
+    const w1 = ctx.measureText(texto).width;
+    ctx.font = '500 30px Inter, Arial, sans-serif';
+    const w2 = sub ? ctx.measureText(sub).width : 0;
+    const w = Math.max(w1, w2) + 96, h = sub ? 150 : 110;
+    const x = cx - w / 2, y = cy - h / 2;
+    ctx.fillStyle = 'rgba(28, 12, 18, .86)';
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 22); else ctx.rect(x, y, w, h); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 64px Inter, Arial, sans-serif'; ctx.fillText(texto, cx, y + (sub ? 78 : 76));
+    if(sub){ ctx.font = '500 30px Inter, Arial, sans-serif'; ctx.fillStyle = '#f0dcc0'; ctx.fillText(sub, cx, y + 124); }
+  }
+  async function baixarImagemStories(){
+    const btn = $('evoBtnImagem');
+    const mapa = new Map(datas());
+    const da = $('evoAntes').value, dd = $('evoDepois').value;
+    if(!da || !dd) return;
+    const fa = fotoEscolhida(mapa.get(da), 'antes'), fd = fotoEscolhida(mapa.get(dd), 'depois');
+    if(!fa || !fd){ try{ showToast('Para a imagem, as duas datas precisam ter foto.'); }catch(e){} return; }
+    const textoOriginal = btn.lastChild.textContent;
+    btn.disabled = true; btn.lastChild.textContent = ' Gerando imagem…';
+    try{
+      try{ await document.fonts.load('600 64px Inter'); }catch(e){}
+      const prof = (typeof perfilProfissional !== 'undefined' && perfilProfissional) || {};
+      const [ia, idp, il] = await Promise.all([carregarParaCanvas(fa.foto_url), carregarParaCanvas(fd.foto_url), carregarParaCanvas(prof.logo)]);
+      if(!ia || !idp) throw new Error('foto');
+      const W = 1080, H = 1920, meio = H / 2;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      desenharCover(ctx, ia, 0, 0, W, meio - 4);
+      desenharCover(ctx, idp, 0, meio + 4, W, meio - 4);
+      rotulo(ctx, 'Antes', dataCurta(da), W / 2, meio - 120);
+      rotulo(ctx, 'Depois', dataCurta(dd), W / 2, meio + 120);
+      // assinatura da profissional no canto de baixo
+      const nome = prof.nome || '';
+      if(il || nome){
+        ctx.font = '600 30px Inter, Arial, sans-serif';
+        const lh = 64, lw = il ? Math.min(220, lh * il.naturalWidth / il.naturalHeight) : 0;
+        const tw = nome ? ctx.measureText(nome).width : 0;
+        const w = 40 + lw + (lw && tw ? 16 : 0) + tw, h = 96;
+        const x = W - w - 40, y = H - h - 48;
+        ctx.fillStyle = 'rgba(255,255,255,.92)';
+        ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 48); else ctx.rect(x, y, w, h); ctx.fill();
+        if(il) ctx.drawImage(il, x + 20, y + (h - lh) / 2, lw, lh);
+        if(nome){ ctx.fillStyle = '#4a1524'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(nome, x + 20 + lw + (lw ? 16 : 0), y + h / 2 + 1); }
+      }
+      const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92));
+      if(!blob) throw new Error('blob');
+      const cli = (typeof currentPatient !== 'undefined' && currentPatient) ? currentPatient.name : '';
+      const nomeArq = `antes-e-depois${cli ? '-' + cli : ''}-${da}-a-${dd}.jpg`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '-').toLowerCase();
+      const arquivo = new File([blob], nomeArq, { type: 'image/jpeg' });
+      const ehCel = window.matchMedia('(max-width: 760px)').matches;
+      if(ehCel && navigator.canShare && navigator.canShare({ files: [arquivo] })){
+        try{ await navigator.share({ files: [arquivo], title: 'Antes e depois' }); return; }
+        catch(e){ if(e && e.name === 'AbortError') return; }
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }catch(err){
+      try{ showToast('Não foi possível gerar a imagem. Tente de novo em alguns segundos.'); }catch(e){}
+    }finally{
+      btn.disabled = false; btn.lastChild.textContent = textoOriginal;
+    }
+  }
+  if($('evoBtnImagem')) $('evoBtnImagem').addEventListener('click', baixarImagemStories);
+
   // ---------- Chamado sempre que as fotos da cliente são carregadas ----------
   window.evoAoCarregarFotos = async function(lista){
     const minhaVez = ++seq;

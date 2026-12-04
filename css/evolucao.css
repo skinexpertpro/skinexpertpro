@@ -81,7 +81,7 @@
 }
 
 /* ---------- Botão "Baixar antes e depois em PDF" ---------- */
-#panel-fotos .evo-pdf-linha{ display:flex; justify-content:flex-end; margin-top:18px; }
+#panel-fotos .evo-pdf-linha{ display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin-top:18px; }
 #panel-fotos .evo-btn-pdf{
   display:inline-flex; align-items:center; gap:8px; height:48px; padding:0 24px; border:1px solid #e3d3c0; border-radius:999px;
   background:#fff; color:#4a1524; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer;
@@ -89,7 +89,7 @@
 #panel-fotos .evo-btn-pdf:hover{ border-color: var(--gold-dark, #94662a); }
 #panel-fotos .evo-btn-pdf:disabled{ opacity:.6; cursor:wait; }
 @media (max-width: 760px){
-  #panel-fotos .evo-pdf-linha{ justify-content:stretch; }
+  #panel-fotos .evo-pdf-linha{ justify-content:stretch; flex-direction:column-reverse; }
   #panel-fotos .evo-btn-pdf{ width:100%; justify-content:center; }
 }
 
@@ -143,3 +143,5 @@
 #evoPdfFolha .epf-corpo.so-fotos .epf-aval h2{ display:none; }
 #evoPdfFolha .epf-corpo.so-fotos .epf-foto img, #evoPdfFolha .epf-corpo.so-fotos .epf-sem{ height:124mm; }
 #evoPdfFolha .epf-aval th, #evoPdfFolha .epf-aval td{ font-size:11px; padding:5px 6px; }
+#panel-fotos .evo-btn-imagem{ background: var(--gold-dark, #94662a); border-color: var(--gold-dark, #94662a); color:#fff; }
+#panel-fotos .evo-btn-imagem:hover{ filter:brightness(1.05); }
