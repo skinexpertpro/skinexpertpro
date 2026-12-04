@@ -335,12 +335,16 @@
   }
   // Etiqueta escura no canto direito, encostada na divisão entre as fotos.
   // topo = true → etiqueta acaba em "y"; topo = false → etiqueta começa em "y".
-  function rotulo(ctx, texto, sub, W, y, topo){
+  function larguraRotulo(ctx, texto, sub){
     ctx.font = '600 64px Inter, Arial, sans-serif';
     const w1 = ctx.measureText(texto).width;
     ctx.font = '500 30px Inter, Arial, sans-serif';
     const w2 = sub ? ctx.measureText(sub).width : 0;
-    const w = Math.max(w1, w2) + 104, h = sub ? 150 : 110;
+    return Math.max(w1, w2) + 104;
+  }
+  // larguraFixa: as duas etiquetas (Antes e Depois) saem com a mesma largura
+  function rotulo(ctx, texto, sub, W, y, topo, larguraFixa){
+    const w = larguraFixa || larguraRotulo(ctx, texto, sub), h = sub ? 150 : 110;
     const x = W - 56 - w, yy = topo ? y - h : y, cx = x + w / 2;
     ctx.fillStyle = 'rgba(28, 12, 18, .86)';
     ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, yy, w, h, 22); else ctx.rect(x, yy, w, h); ctx.fill();
@@ -359,8 +363,9 @@
       depois: desenharFoto(ctx, idp, 0, meio + gap, W, meio - gap, ajusteDe(fd))
     };
     ctx.save(); ctx.scale(escala, escala);
-    rotulo(ctx, 'Antes', dataCurta(da), 1080, 960 - 44, true);
-    rotulo(ctx, 'Depois', dataCurta(dd), 1080, 960 + 44, false);
+    const lw = Math.max(larguraRotulo(ctx, 'Antes', dataCurta(da)), larguraRotulo(ctx, 'Depois', dataCurta(dd)));
+    rotulo(ctx, 'Antes', dataCurta(da), 1080, 960 - 44, true, lw);
+    rotulo(ctx, 'Depois', dataCurta(dd), 1080, 960 + 44, false, lw);
     ctx.restore();
     return { W, H, meio, caixas };
   }
