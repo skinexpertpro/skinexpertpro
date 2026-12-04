@@ -224,11 +224,13 @@
 
     // Cabeçalho
     const topo = el('div', 'epf-topo');
-    const esq = el('div');
-    esq.appendChild(el('div', 'epf-marca', prof.nome || 'Skin Expert Pro'));
-    if(prof.titulo) esq.appendChild(el('div', 'epf-cargo', prof.titulo));
+    const esq = el('div', 'epf-id');
+    if(prof.logo){ const lg = el('img', 'epf-logo'); lg.src = prof.logo; lg.alt = ''; esq.appendChild(lg); }
+    const txt = el('div'); esq.appendChild(txt);
+    txt.appendChild(el('div', 'epf-marca', prof.nome || 'Skin Expert Pro'));
+    if(prof.titulo) txt.appendChild(el('div', 'epf-cargo', prof.titulo));
     const contato = [prof.email, prof.telefone].filter(Boolean).join(' · ');
-    if(contato) esq.appendChild(el('div', 'epf-contato', contato));
+    if(contato) txt.appendChild(el('div', 'epf-contato', contato));
     const dir = el('div', 'epf-titulo');
     dir.appendChild(el('h1', null, 'Antes e depois'));
     if(cli) dir.appendChild(el('p', null, 'Cliente: ' + cli));

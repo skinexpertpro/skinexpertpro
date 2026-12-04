@@ -461,6 +461,60 @@
       showToast('Preferências salvas! Moeda do sistema: ' + simboloMoeda());
     });
 
+    /* ---------- Logo da profissional (Configurações) ----------
+       A imagem é reduzida aqui no navegador (até 600×240) e guardada no perfil.
+       Só vai para o servidor ao clicar em "Salvar Meus Dados". */
+    let logoPendente; // undefined = sem mudança; '' = remover; 'data:...' = novo logo
+    function mostrarPreviaLogo(src){
+      const img = document.getElementById('cfgLogoImg'), vazio = document.getElementById('cfgLogoVazio'), rem = document.getElementById('cfgLogoRemover');
+      if(src){ img.src = src; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; }
+      vazio.hidden = !!src; rem.hidden = !src;
+    }
+    function reduzirLogo(arquivo){
+      return new Promise((ok, falha) => {
+        const leitor = new FileReader();
+        leitor.onerror = () => falha(new Error('leitura'));
+        leitor.onload = () => {
+          const im = new Image();
+          im.onerror = () => falha(new Error('imagem'));
+          im.onload = () => {
+            const transparente = arquivo.type === 'image/png' || arquivo.type === 'image/webp';
+            let escala = Math.min(1, 600 / im.naturalWidth, 240 / im.naturalHeight);
+            for(let tentativa = 0; tentativa < 5; tentativa++){
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(im.naturalWidth * escala)); c.height = Math.max(1, Math.round(im.naturalHeight * escala));
+              const ctx = c.getContext('2d');
+              if(!transparente){ ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }
+              ctx.drawImage(im, 0, 0, c.width, c.height);
+              const url = transparente ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.9);
+              if(url.length <= 380000) return ok(url);
+              escala *= 0.75;
+            }
+            falha(new Error('grande'));
+          };
+          im.src = leitor.result;
+        };
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+    document.getElementById('cfgLogoArquivo')?.addEventListener('change', async (e) => {
+      const arq = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if(!arq) return;
+      if(!/^image\/(png|jpeg|webp)$/.test(arq.type)){ showToast('Use uma imagem PNG, JPG ou WEBP.'); return; }
+      if(arq.size > 10 * 1024 * 1024){ showToast('Imagem muito grande. Use uma de até 10 MB.'); return; }
+      try{
+        logoPendente = await reduzirLogo(arq);
+        mostrarPreviaLogo(logoPendente);
+        showToast('Logo carregado. Clique em "Salvar Meus Dados" para guardar.');
+      }catch(err){ showToast('Não foi possível usar essa imagem. Tente outra.'); }
+    });
+    document.getElementById('cfgLogoRemover')?.addEventListener('click', () => {
+      logoPendente = '';
+      mostrarPreviaLogo('');
+      showToast('Logo removido. Clique em "Salvar Meus Dados" para confirmar.');
+    });
+
     document.getElementById('btnSalvarDadosProfissionais').addEventListener('click', async () => {
       const nome = document.getElementById('cfgNomeProfissional').value.trim();
       const titulo = document.getElementById('cfgTituloProfissional').value.trim();
@@ -476,7 +530,9 @@
       if(!usuarioPerfil && !modoDemonstracao) return; // sessão caiu: não finge que salvou
       if(usuarioPerfil){
         try {
-          const { error: erroPerfil } = await supabaseClient.from('perfis').upsert({ id: usuarioPerfil.id, nome: perfilProfissional.nome, titulo: perfilProfissional.titulo, telefone: perfilProfissional.telefone });
+          const dadosPerfil = { id: usuarioPerfil.id, nome: perfilProfissional.nome, titulo: perfilProfissional.titulo, telefone: perfilProfissional.telefone };
+          if(logoPendente !== undefined) dadosPerfil.logo = logoPendente || null;
+          const { error: erroPerfil } = await supabaseClient.from('perfis').upsert(dadosPerfil);
           if(erroPerfil){ showToast('Não foi possível salvar seus dados: ' + erroPerfil.message); return; }
         } catch(err){
           console.warn('Não foi possível salvar Meus Dados Profissionais no Supabase.', err);
@@ -487,7 +543,10 @@
         localStorage.setItem('skinExpertDemoNome', perfilProfissional.nome);
         localStorage.setItem('skinExpertDemoTitulo', perfilProfissional.titulo);
         localStorage.setItem('skinExpertDemoTelefone', perfilProfissional.telefone);
+        if(logoPendente !== undefined){ try{ if(logoPendente) localStorage.setItem('skinExpertDemoLogo', logoPendente); else localStorage.removeItem('skinExpertDemoLogo'); }catch(e){} }
       }
+      if(logoPendente !== undefined){ perfilProfissional.logo = logoPendente; logoPendente = undefined; }
+      if(typeof aplicarLogoNosPdfs === 'function') aplicarLogoNosPdfs();
 
       atualizarSidebarPerfil();
       showToast('Seus dados foram salvos com sucesso!');

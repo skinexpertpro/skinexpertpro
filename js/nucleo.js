@@ -70,7 +70,7 @@
   // Textos genéricos abaixo são usados SOMENTE no modo demonstração. Em contas reais,
   // se a profissional não tiver preenchido algo em Configurações, o campo fica em branco.
   const PLACEHOLDER_DEMO = { nome: 'Profissional Skin Expert Pro', titulo: 'Esteticista e Cosmetóloga', telefone: '', email: 'contato@skinexpertpro.app' };
-  let perfilProfissional = { nome: '', titulo: '', telefone: '', email: '' };
+  let perfilProfissional = { nome: '', titulo: '', telefone: '', email: '', logo: '' };
 
   function iniciaisDoNome(nome){
     if(!nome) return 'SE';
@@ -86,30 +86,42 @@
     if(typeof atualizarProfissionalPrincipal === 'function') atualizarProfissionalPrincipal();
   }
 
+  // Logo da profissional nos cabeçalhos dos PDFs (Anamnese, Plano, Antes e depois)
+  function aplicarLogoNosPdfs(){
+    const logo = perfilProfissional.logo || '';
+    document.querySelectorAll('img.pdf-doc-logo').forEach(im => { if(logo){ im.src = logo; im.hidden = false; } else { im.removeAttribute('src'); im.hidden = true; } });
+    const img = document.getElementById('cfgLogoImg'), vazio = document.getElementById('cfgLogoVazio'), rem = document.getElementById('cfgLogoRemover');
+    if(img){ if(logo){ img.src = logo; img.hidden = false; } else { img.removeAttribute('src'); img.hidden = true; } }
+    if(vazio) vazio.hidden = !!logo;
+    if(rem) rem.hidden = !logo;
+  }
+
   function preencherCamposConfiguracoesPerfil(){
     const nomeEl = document.getElementById('cfgNomeProfissional');
     const tituloEl = document.getElementById('cfgTituloProfissional');
     const telefoneEl = document.getElementById('cfgTelefoneProfissional');
     const emailEl = document.getElementById('cfgEmailProfissional');
     if(nomeEl) nomeEl.value = perfilProfissional.nome || '';
+    aplicarLogoNosPdfs();
     if(tituloEl) tituloEl.value = perfilProfissional.titulo || '';
     if(telefoneEl) telefoneEl.value = perfilProfissional.telefone || '';
     if(emailEl) emailEl.value = perfilProfissional.email || '';
   }
 
   async function carregarPerfilProfissionalReal(){
-    perfilProfissional = { nome: '', titulo: '', telefone: '', email: '' };
+    perfilProfissional = { nome: '', titulo: '', telefone: '', email: '', logo: '' };
     try{
       const { data: userData } = await supabaseClient.auth.getUser();
       if(!userData || !userData.user) return;
       const user = userData.user;
       perfilProfissional.email = user.email || '';
 
-      const { data, error } = await supabaseClient.from('perfis').select('nome, titulo, telefone').eq('id', user.id).maybeSingle();
+      const { data, error } = await supabaseClient.from('perfis').select('nome, titulo, telefone, logo').eq('id', user.id).maybeSingle();
       if(!error && data){
         perfilProfissional.nome = data.nome || '';
         perfilProfissional.titulo = data.titulo || '';
         perfilProfissional.telefone = data.telefone || '';
+        perfilProfissional.logo = data.logo || '';
       }
     } catch(err){
       console.warn('Não foi possível carregar Meus Dados Profissionais.', err);
@@ -123,7 +135,8 @@
       nome: localStorage.getItem('skinExpertDemoNome') || PLACEHOLDER_DEMO.nome,
       titulo: localStorage.getItem('skinExpertDemoTitulo') || PLACEHOLDER_DEMO.titulo,
       telefone: localStorage.getItem('skinExpertDemoTelefone') || PLACEHOLDER_DEMO.telefone,
-      email: localStorage.getItem('skinExpertDemoEmail') || PLACEHOLDER_DEMO.email
+      email: localStorage.getItem('skinExpertDemoEmail') || PLACEHOLDER_DEMO.email,
+      logo: localStorage.getItem('skinExpertDemoLogo') || ''
     };
     atualizarSidebarPerfil();
     preencherCamposConfiguracoesPerfil();

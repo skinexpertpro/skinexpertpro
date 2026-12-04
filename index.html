@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="css/dashboard.css?v=20261127b">
 <link rel="stylesheet" href="css/pacientes.css?v=20261127b">
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
-<link rel="stylesheet" href="css/registro-paciente.css?v=20261127b">
+<link rel="stylesheet" href="css/registro-paciente.css?v=20261204c">
 <link rel="stylesheet" href="css/avaliacao.css?v=20261202c">
-<link rel="stylesheet" href="css/evolucao.css?v=20261204a">
+<link rel="stylesheet" href="css/evolucao.css?v=20261204b">
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261203a">
 <link rel="stylesheet" href="css/anamnese.css?v=20261203c">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
@@ -1817,10 +1817,13 @@
 
         <div class="pdf-doc" id="anamnesePdfDoc">
           <div class="pdf-doc-header">
-            <div>
+            <div class="pdf-doc-id">
+              <img class="pdf-doc-logo" alt="" hidden>
+              <div>
               <div class="pdf-doc-brand" id="pdfAnamneseBrand">Profissional Skin Expert Pro</div>
               <div class="pdf-doc-role" id="pdfAnamneseRole">Esteticista e Cosmetóloga</div>
               <div class="pdf-doc-contact" id="pdfAnamneseContact">contato@skinexpertpro.app</div>
+            </div>
             </div>
             <div class="pdf-doc-meta">
               Cliente: <b id="pdfAnamnesePaciente">—</b><br>
@@ -1873,10 +1876,13 @@
 
         <div class="pdf-doc pdf-doc-landscape">
           <div class="pdf-doc-header">
-            <div>
+            <div class="pdf-doc-id">
+              <img class="pdf-doc-logo" alt="" hidden>
+              <div>
               <div class="pdf-doc-brand" id="pdfPlanoBrand">Profissional Skin Expert Pro</div>
               <div class="pdf-doc-role" id="pdfPlanoRole">Esteticista e Cosmetóloga</div>
               <div class="pdf-doc-contact" id="pdfPlanoContact">contato@skinexpertpro.app</div>
+            </div>
             </div>
             <div class="pdf-doc-meta">
               Cliente: <b id="pdfPlanoPaciente">—</b><br>
@@ -2010,7 +2016,20 @@
         <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px; align-items:stretch;">
         <div class="registro-card" style="flex:1; min-width:320px; margin-bottom:0;">
           <div class="anamnese-title" style="margin-bottom:6px;">Meus Dados Profissionais</div>
-          <p style="font-size:13px; color:var(--text-muted); margin:0 0 20px 0;">Essas informações aparecem no cabeçalho dos PDFs gerados para as suas clientes (Ficha de Anamnese e Plano de SkinCare).</p>
+          <p style="font-size:13px; color:var(--text-muted); margin:0 0 20px 0;">Essas informações aparecem no cabeçalho dos PDFs gerados para as suas clientes (Ficha de Anamnese, Plano de SkinCare e Antes e depois).</p>
+
+          <div class="form-field cfg-logo-campo" style="margin-bottom:18px;">
+            <label>Logo <span class="cfg-logo-opcional">(opcional)</span></label>
+            <div class="cfg-logo-linha">
+              <div class="cfg-logo-previa" id="cfgLogoPrevia" aria-live="polite"><span id="cfgLogoVazio">Sem logo</span><img id="cfgLogoImg" alt="Prévia do seu logo" hidden></div>
+              <div class="cfg-logo-acoes">
+                <label class="cfg-logo-btn" for="cfgLogoArquivo">Escolher imagem</label>
+                <input type="file" id="cfgLogoArquivo" accept="image/png,image/jpeg,image/webp" class="cfg-logo-input">
+                <button type="button" class="cfg-logo-remover" id="cfgLogoRemover" hidden>Remover logo</button>
+                <p class="cfg-logo-dica">PNG com fundo transparente fica melhor. Aparece no topo dos PDFs. Clique em "Salvar Meus Dados" para guardar.</p>
+              </div>
+            </div>
+          </div>
 
           <div class="form-field" style="margin-bottom:18px;">
             <label>Nome completo</label>
@@ -3357,11 +3376,11 @@
 
 <script src="js/dados.js?v=20261126c"></script>
 <!-- Lógica do app: um arquivo por área. A ordem importa: não troque a sequência (nucleo.js sempre primeiro, celular.js sempre por último; primeiros-passos.js logo antes do celular.js). -->
-<script src="js/nucleo.js?v=20261127e"></script>
+<script src="js/nucleo.js?v=20261204b"></script>
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/registro-paciente.js?v=20261203a"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
-<script src="js/evolucao.js?v=20261204a"></script>
+<script src="js/evolucao.js?v=20261204b"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
 <script src="js/catalogo.js?v=20261203a"></script>
 <script src="js/planos.js?v=20261126c"></script>
@@ -3376,7 +3395,7 @@
 <script src="js/parcerias.js?v=20261126c"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
 <script src="js/formulacoes.js?v=20261123k"></script>
-<script src="js/anamneses.js?v=20261203a"></script>
+<script src="js/anamneses.js?v=20261204b"></script>
 <script src="js/login.js?v=20261203a"></script>
 <script src="js/assinatura.js?v=20261127a"></script>
 <script src="js/lgpd.js?v=20261126c"></script>

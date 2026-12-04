@@ -131,3 +131,5 @@
 #evoPdfFolha td.evo-antes{ color:#6b5a4e; }
 #evoPdfFolha tbody th{ font-size:11px; color:#7c6a5c; font-weight:600; white-space:nowrap; }
 #evoPdfFolha thead th{ font-size:10px; }
+#evoPdfFolha .epf-id{ display:flex; align-items:center; gap:12px; }
+#evoPdfFolha .epf-logo{ display:block; max-height:16mm; max-width:45mm; width:auto; height:auto; object-fit:contain; }

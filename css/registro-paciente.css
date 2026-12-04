@@ -652,3 +652,23 @@
   .skc-limpar-ativos{ display:inline-flex; align-items:center; gap:6px; font-family:inherit; font-size:12.5px; font-weight:700; color: var(--pink); background:#fff; border:1px solid var(--pink); border-radius:999px; padding:6px 12px; cursor:pointer; }
   .skc-limpar-ativos:hover{ background: var(--pink-light); }
   .skc-limpar-ativos[hidden]{ display:none; }
+
+/* ---------- Logo da profissional no cabeçalho dos PDFs ---------- */
+.pdf-doc-id{ display:flex; align-items:center; gap:14px; min-width:0; }
+.pdf-doc-logo{ display:block; max-height:60px; max-width:170px; width:auto; height:auto; object-fit:contain; flex:none; }
+.pdf-doc-logo[hidden]{ display:none; }
+
+/* ---------- Configurações: campo do logo ---------- */
+.cfg-logo-opcional{ font-weight:400; color: var(--text-muted); }
+.cfg-logo-linha{ display:flex; align-items:flex-start; gap:16px; flex-wrap:wrap; }
+.cfg-logo-previa{ width:160px; height:80px; flex:none; border:1px dashed #e3d3c0; border-radius:12px; background:#fcf9f5; display:flex; align-items:center; justify-content:center; overflow:hidden; font-size:13px; color: var(--text-muted); }
+.cfg-logo-previa img{ max-width:140px; max-height:64px; object-fit:contain; }
+.cfg-logo-previa img[hidden], .cfg-logo-previa span[hidden]{ display:none; }
+.cfg-logo-acoes{ flex:1; min-width:180px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.form-field label.cfg-logo-btn, .cfg-logo-btn{ margin:0; display:inline-flex; justify-content:center; align-items:center; height:40px; padding:0 18px; border:1px solid #d9c3a0; border-radius:999px; background:#fff; color:#94662a; font-size:14px; font-weight:600; cursor:pointer; }
+.form-field label.cfg-logo-btn:hover, .cfg-logo-btn:hover{ border-color:#94662a; }
+.cfg-logo-input{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.cfg-logo-input:focus-visible + .cfg-logo-remover, .cfg-logo-btn:focus-within{ outline:2px solid #94662a; }
+.cfg-logo-remover{ border:0; background:none; padding:0; color:#8c2440; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; }
+.cfg-logo-remover[hidden]{ display:none; }
+.cfg-logo-dica{ margin:0; font-size:12px; color: var(--text-muted); line-height:1.45; }
