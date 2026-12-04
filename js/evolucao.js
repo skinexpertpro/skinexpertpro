@@ -238,11 +238,26 @@
     topo.append(esq, dir); folha.appendChild(topo);
 
     // Fotos
+    // Se a profissional ajustou o enquadramento (Ajustar fotos), o PDF usa o mesmo corte.
+    const temTabela = !!document.querySelector('#evoTabela table');
+    const usarAjuste = $('evoAjNoPdf') ? $('evoAjNoPdf').checked : true;
+    const proporcao = temTabela ? 71.6 / 138 : 137.2 / 124; // largura ÷ altura da foto na folha
+    async function fontePdf(f){
+      if(!f || !f.foto_url) return '';
+      if(!usarAjuste || !ajustes[f.id]) return f.foto_url;
+      const im = await carregarParaCanvas(f.foto_url);
+      if(!im) return f.foto_url;
+      const c = document.createElement('canvas'); c.height = 1100; c.width = Math.round(1100 * proporcao);
+      desenharFoto(c.getContext('2d'), im, 0, 0, c.width, c.height, ajustes[f.id]);
+      try{ return c.toDataURL('image/jpeg', 0.9); }catch(e){ return f.foto_url; }
+    }
+    const fotosPdf = { antes: fotoEscolhida(mapa.get(da), 'antes'), depois: fotoEscolhida(mapa.get(dd), 'depois') };
+    const fontes = { antes: await fontePdf(fotosPdf.antes), depois: await fontePdf(fotosPdf.depois) };
     const fotosBox = el('div', 'epf-fotos');
     [['Antes', da, 'antes'], ['Depois', dd, 'depois']].forEach(([titulo, d, chave]) => {
       const fig = el('figure', 'epf-foto');
-      const f = fotoEscolhida(mapa.get(d), chave);
-      if(f && f.foto_url){ const im = el('img'); im.src = f.foto_url; im.alt = `${titulo}, ${dataCurta(d)}`; fig.appendChild(im); }
+      const f = fotosPdf[chave];
+      if(f && fontes[chave]){ const im = el('img'); im.src = fontes[chave]; im.alt = `${titulo}, ${dataCurta(d)}`; fig.appendChild(im); }
       else fig.appendChild(el('div', 'epf-sem', 'Sem foto nesta data'));
       const leg = el('figcaption'); leg.appendChild(el('b', null, titulo));
       leg.appendChild(document.createTextNode(` · ${dataLonga(d)}${f && f.etiqueta ? ' · ' + f.etiqueta : ''}`));
@@ -299,11 +314,24 @@
       im.src = url;
     });
   }
-  function desenharCover(ctx, im, x, y, w, h){
-    const r = Math.max(w / im.naturalWidth, h / im.naturalHeight);
-    const sw = w / r, sh = h / r;
-    const sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2.6; // um pouco acima do centro, onde costuma estar o rosto
-    ctx.drawImage(im, sx, Math.max(0, sy), sw, sh, x, y, w, h);
+  // Ajustes de enquadramento por foto (id da foto): zoom 1–3, posição (-1 a 1) e giro em graus.
+  const ajustes = {};
+  const AJ_PADRAO = () => ({ z: 1, fx: 0, fy: 0.23, r: 0 }); // fy > 0 mostra um pouco mais de cima (rosto)
+  const ajusteDe = (f) => (f && ajustes[f.id]) || AJ_PADRAO();
+  // Desenha a foto cobrindo a caixa (como object-fit: cover), com zoom, posição e giro.
+  function desenharFoto(ctx, im, x, y, w, h, aj){
+    aj = aj || AJ_PADRAO();
+    const gira = aj.r % 180 !== 0;
+    const iw = gira ? im.naturalHeight : im.naturalWidth, ih = gira ? im.naturalWidth : im.naturalHeight;
+    const esc = Math.max(w / iw, h / ih) * aj.z;
+    const folgaX = (iw * esc - w) / 2, folgaY = (ih * esc - h) / 2;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.translate(x + w / 2 + aj.fx * folgaX, y + h / 2 + aj.fy * folgaY);
+    ctx.rotate(aj.r * Math.PI / 180);
+    ctx.drawImage(im, -im.naturalWidth * esc / 2, -im.naturalHeight * esc / 2, im.naturalWidth * esc, im.naturalHeight * esc);
+    ctx.restore();
+    return { folgaX, folgaY };
   }
   // Etiqueta escura no canto direito, encostada na divisão entre as fotos.
   // topo = true → etiqueta acaba em "y"; topo = false → etiqueta começa em "y".
@@ -320,7 +348,48 @@
     ctx.font = '600 64px Inter, Arial, sans-serif'; ctx.fillText(texto, cx, yy + (sub ? 78 : 76));
     if(sub){ ctx.font = '500 30px Inter, Arial, sans-serif'; ctx.fillStyle = '#f0dcc0'; ctx.fillText(sub, cx, yy + 124); }
   }
-  async function baixarImagemStories(){
+  // Monta a imagem 1080×1920 (ou a prévia, em escala menor) num canvas.
+  function montarStories(c, ia, idp, fa, fd, da, dd, escala){
+    const W = Math.round(1080 * escala), H = Math.round(1920 * escala), meio = H / 2, gap = Math.max(2, Math.round(4 * escala));
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+    const caixas = {
+      antes: desenharFoto(ctx, ia, 0, 0, W, meio - gap, ajusteDe(fa)),
+      depois: desenharFoto(ctx, idp, 0, meio + gap, W, meio - gap, ajusteDe(fd))
+    };
+    ctx.save(); ctx.scale(escala, escala);
+    rotulo(ctx, 'Antes', dataCurta(da), 1080, 960 - 44, true);
+    rotulo(ctx, 'Depois', dataCurta(dd), 1080, 960 + 44, false);
+    ctx.restore();
+    return { W, H, meio, caixas };
+  }
+
+  // ---------- Janela "Ajustar fotos" ----------
+  const aj = { aberto: false, lado: 'antes', ia: null, idp: null, fa: null, fd: null, da: '', dd: '', info: null, toques: new Map(), dist0: 0, z0: 1 };
+  const ajCanvas = $('evoAjCanvas');
+  function ajFotoAtual(){ return aj.lado === 'antes' ? aj.fa : aj.fd; }
+  function ajGarantir(f){ if(f && !ajustes[f.id]) ajustes[f.id] = AJ_PADRAO(); return f ? ajustes[f.id] : AJ_PADRAO(); }
+  function ajDesenhar(){
+    if(!aj.aberto || !ajCanvas) return;
+    const larg = ajCanvas.clientWidth || 270;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const escala = (larg * dpr) / 1080;
+    aj.info = montarStories(ajCanvas, aj.ia, aj.idp, aj.fa, aj.fd, aj.da, aj.dd, escala);
+    aj.info.escalaCss = larg / aj.info.W; // px na tela por px do canvas
+    // contorno dourado na foto escolhida
+    const ctx = ajCanvas.getContext('2d'), m = aj.info.meio, W = aj.info.W, lw = Math.max(3, 3 * dpr);
+    ctx.save(); ctx.strokeStyle = '#c9a063'; ctx.lineWidth = lw;
+    if(aj.lado === 'antes') ctx.strokeRect(lw / 2, lw / 2, W - lw, m - lw - 2); else ctx.strokeRect(lw / 2, m + 2 + lw / 2, W - lw, m - lw - 2);
+    ctx.restore();
+    const a = ajGarantir(ajFotoAtual());
+    $('evoAjZoom').value = Math.round(a.z * 100);
+    $('evoAjZoomValor').textContent = Math.round(a.z * 100) + '%';
+    $('evoAjDica').classList.toggle('depois', aj.lado === 'depois');
+    document.querySelectorAll('.evo-aj-abas [role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lado === aj.lado)));
+  }
+  function ajEscolherLado(lado){ aj.lado = lado; ajDesenhar(); }
+  async function abrirAjuste(){
     const btn = $('evoBtnImagem');
     const mapa = new Map(datas());
     const da = $('evoAntes').value, dd = $('evoDepois').value;
@@ -328,39 +397,104 @@
     const fa = fotoEscolhida(mapa.get(da), 'antes'), fd = fotoEscolhida(mapa.get(dd), 'depois');
     if(!fa || !fd){ try{ showToast('Para a imagem, as duas datas precisam ter foto.'); }catch(e){} return; }
     const textoOriginal = btn.lastChild.textContent;
-    btn.disabled = true; btn.lastChild.textContent = ' Gerando imagem…';
+    btn.disabled = true; btn.lastChild.textContent = ' Carregando fotos…';
     try{
       try{ await document.fonts.load('600 64px Inter'); }catch(e){}
       const [ia, idp] = await Promise.all([carregarParaCanvas(fa.foto_url), carregarParaCanvas(fd.foto_url)]);
       if(!ia || !idp) throw new Error('foto');
-      const W = 1080, H = 1920, meio = H / 2;
-      const c = document.createElement('canvas'); c.width = W; c.height = H;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-      desenharCover(ctx, ia, 0, 0, W, meio - 4);
-      desenharCover(ctx, idp, 0, meio + 4, W, meio - 4);
-      rotulo(ctx, 'Antes', dataCurta(da), W, meio - 44, true);
-      rotulo(ctx, 'Depois', dataCurta(dd), W, meio + 44, false);
+      Object.assign(aj, { ia, idp, fa, fd, da, dd, lado: 'antes', aberto: true });
+      $('evoAjFundo').hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      $('evoAjDica').classList.remove('some');
+      requestAnimationFrame(ajDesenhar);
+      setTimeout(() => { const f = $('evoAjFechar'); if(f) f.focus(); }, 50);
+    }catch(err){
+      try{ showToast('Não foi possível carregar as fotos. Tente de novo em alguns segundos.'); }catch(e){}
+    }finally{
+      btn.disabled = false; btn.lastChild.textContent = textoOriginal;
+    }
+  }
+  function fecharAjuste(){
+    aj.aberto = false; aj.toques.clear();
+    $('evoAjFundo').hidden = true;
+    document.documentElement.style.overflow = '';
+    const b = $('evoBtnImagem'); if(b) b.focus();
+  }
+  async function baixarDoAjuste(){
+    const btn = $('evoAjBaixar');
+    btn.disabled = true;
+    try{
+      const c = document.createElement('canvas');
+      montarStories(c, aj.ia, aj.idp, aj.fa, aj.fd, aj.da, aj.dd, 1);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92));
       if(!blob) throw new Error('blob');
       const cli = (typeof currentPatient !== 'undefined' && currentPatient) ? currentPatient.name : '';
-      const nomeArq = `antes-e-depois${cli ? '-' + cli : ''}-${da}-a-${dd}.jpg`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '-').toLowerCase();
+      const nomeArq = `antes-e-depois${cli ? '-' + cli : ''}-${aj.da}-a-${aj.dd}.jpg`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w.-]+/g, '-').toLowerCase();
       const arquivo = new File([blob], nomeArq, { type: 'image/jpeg' });
       const ehCel = window.matchMedia('(max-width: 760px)').matches;
       if(ehCel && navigator.canShare && navigator.canShare({ files: [arquivo] })){
-        try{ await navigator.share({ files: [arquivo], title: 'Antes e depois' }); return; }
+        try{ await navigator.share({ files: [arquivo], title: 'Antes e depois' }); fecharAjuste(); return; }
         catch(e){ if(e && e.name === 'AbortError') return; }
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = nomeArq; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
+      fecharAjuste();
     }catch(err){
-      try{ showToast('Não foi possível gerar a imagem. Tente de novo em alguns segundos.'); }catch(e){}
-    }finally{
-      btn.disabled = false; btn.lastChild.textContent = textoOriginal;
-    }
+      try{ showToast('Não foi possível gerar a imagem. Tente de novo.'); }catch(e){}
+    }finally{ btn.disabled = false; }
   }
-  if($('evoBtnImagem')) $('evoBtnImagem').addEventListener('click', baixarImagemStories);
+  if(ajCanvas){
+    // Qual foto está sob o dedo (em cima = Antes, embaixo = Depois)
+    const ladoNoPonto = (ev) => { const r = ajCanvas.getBoundingClientRect(); return (ev.clientY - r.top) < r.height / 2 ? 'antes' : 'depois'; };
+    ajCanvas.addEventListener('pointerdown', (ev) => {
+      if(!aj.aberto) return;
+      ajCanvas.setPointerCapture(ev.pointerId);
+      if(aj.toques.size === 0){ const lado = ladoNoPonto(ev); if(lado !== aj.lado) ajEscolherLado(lado); }
+      aj.toques.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if(aj.toques.size === 2){ const [p, q] = [...aj.toques.values()]; aj.dist0 = Math.hypot(p.x - q.x, p.y - q.y); aj.z0 = ajGarantir(ajFotoAtual()).z; }
+      ajCanvas.classList.add('arrastando');
+      $('evoAjDica').classList.add('some');
+    });
+    ajCanvas.addEventListener('pointermove', (ev) => {
+      if(!aj.aberto || !aj.toques.has(ev.pointerId)) return;
+      const ant = aj.toques.get(ev.pointerId);
+      aj.toques.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const a = ajGarantir(ajFotoAtual());
+      if(aj.toques.size >= 2){
+        const [p, q] = [...aj.toques.values()];
+        const d = Math.hypot(p.x - q.x, p.y - q.y);
+        if(aj.dist0 > 0) a.z = Math.min(3, Math.max(1, aj.z0 * d / aj.dist0));
+      } else {
+        const cx = aj.info.caixas[aj.lado], k = 1 / aj.info.escalaCss; // px da tela → px do canvas
+        const dx = (ev.clientX - ant.x) * k, dy = (ev.clientY - ant.y) * k;
+        if(cx.folgaX > 0) a.fx = Math.min(1, Math.max(-1, a.fx + dx / cx.folgaX));
+        if(cx.folgaY > 0) a.fy = Math.min(1, Math.max(-1, a.fy + dy / cx.folgaY));
+      }
+      ajDesenhar();
+    });
+    const soltar = (ev) => { aj.toques.delete(ev.pointerId); if(aj.toques.size < 2) aj.dist0 = 0; if(!aj.toques.size) ajCanvas.classList.remove('arrastando'); };
+    ajCanvas.addEventListener('pointerup', soltar);
+    ajCanvas.addEventListener('pointercancel', soltar);
+    ajCanvas.addEventListener('wheel', (ev) => {
+      if(!aj.aberto) return; ev.preventDefault();
+      const lado = ladoNoPonto(ev); if(lado !== aj.lado) aj.lado = lado;
+      const a = ajGarantir(ajFotoAtual());
+      a.z = Math.min(3, Math.max(1, a.z * (ev.deltaY < 0 ? 1.06 : 1 / 1.06)));
+      ajDesenhar();
+    }, { passive: false });
+    document.querySelectorAll('.evo-aj-abas [role="tab"]').forEach(b => b.addEventListener('click', () => ajEscolherLado(b.dataset.lado)));
+    $('evoAjZoom').addEventListener('input', (e) => { ajGarantir(ajFotoAtual()).z = (+e.target.value) / 100; ajDesenhar(); });
+    $('evoAjGirar').addEventListener('click', () => { const a = ajGarantir(ajFotoAtual()); a.r = (a.r + 90) % 360; a.fx = 0; a.fy = 0; ajDesenhar(); });
+    $('evoAjRecomecar').addEventListener('click', () => { const f = ajFotoAtual(); if(f) ajustes[f.id] = AJ_PADRAO(); ajDesenhar(); });
+    $('evoAjFechar').addEventListener('click', fecharAjuste);
+    $('evoAjCancelar').addEventListener('click', fecharAjuste);
+    $('evoAjBaixar').addEventListener('click', baixarDoAjuste);
+    $('evoAjFundo').addEventListener('click', (e) => { if(e.target === $('evoAjFundo')) fecharAjuste(); });
+    document.addEventListener('keydown', (e) => { if(aj.aberto && e.key === 'Escape') fecharAjuste(); });
+    window.addEventListener('resize', () => { if(aj.aberto) ajDesenhar(); });
+  }
+  if($('evoBtnImagem')) $('evoBtnImagem').addEventListener('click', abrirAjuste);
 
   // ---------- Chamado sempre que as fotos da cliente são carregadas ----------
   window.evoAoCarregarFotos = async function(lista){

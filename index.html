@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
 <link rel="stylesheet" href="css/registro-paciente.css?v=20261204c">
 <link rel="stylesheet" href="css/avaliacao.css?v=20261202c">
-<link rel="stylesheet" href="css/evolucao.css?v=20261204e">
+<link rel="stylesheet" href="css/evolucao.css?v=20261204g">
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261203a">
 <link rel="stylesheet" href="css/anamnese.css?v=20261203c">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
@@ -2625,6 +2625,50 @@
 </div>
 
 <!-- MODAL: appointment / block -->
+
+<!-- Ajustar fotos antes de baixar (Antes e depois) -->
+<div class="evo-aj-fundo" id="evoAjFundo" hidden>
+  <section class="evo-aj" role="dialog" aria-modal="true" aria-labelledby="evoAjTitulo">
+    <div class="evo-aj-alca" aria-hidden="true"></div>
+    <div class="evo-aj-previa-caixa">
+      <canvas id="evoAjCanvas" class="evo-aj-canvas" aria-label="Prévia da imagem. Arraste para posicionar a foto escolhida."></canvas>
+      <div class="evo-aj-dica" id="evoAjDica" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+        Arraste para posicionar
+      </div>
+    </div>
+    <div class="evo-aj-lado">
+      <div class="evo-aj-topo">
+        <div>
+          <h2 id="evoAjTitulo">Ajustar fotos</h2>
+          <p class="evo-aj-sub">Escolha a foto, arraste para posicionar o rosto e use o zoom. A imagem sai igual à prévia.</p>
+        </div>
+        <button type="button" class="evo-aj-fechar" id="evoAjFechar" aria-label="Fechar">×</button>
+      </div>
+      <div class="evo-aj-abas" role="tablist" aria-label="Foto para ajustar">
+        <button type="button" role="tab" aria-selected="true" data-lado="antes">Antes</button>
+        <button type="button" role="tab" aria-selected="false" data-lado="depois">Depois</button>
+      </div>
+      <div class="evo-aj-zoom">
+        <label for="evoAjZoom"><span>Zoom</span><output id="evoAjZoomValor">100%</output></label>
+        <input type="range" id="evoAjZoom" min="100" max="300" step="1" value="100">
+        <div class="evo-aj-zoom-limites" aria-hidden="true"><span>100%</span><span>300%</span></div>
+      </div>
+      <div class="evo-aj-botoes2">
+        <button type="button" id="evoAjGirar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          Girar 90°
+        </button>
+        <button type="button" id="evoAjRecomecar">Recomeçar</button>
+      </div>
+      <label class="evo-aj-pdf"><input type="checkbox" id="evoAjNoPdf" checked> Usar o mesmo enquadramento no PDF</label>
+      <div class="evo-aj-acoes">
+        <button type="button" class="evo-aj-cancelar" id="evoAjCancelar">Cancelar</button>
+        <button type="button" class="evo-aj-baixar" id="evoAjBaixar">Baixar imagem</button>
+      </div>
+    </div>
+  </section>
+</div>
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-box">
     <h3 id="modalTitle">Novo Atendimento</h3>
@@ -3384,7 +3428,7 @@
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/registro-paciente.js?v=20261203a"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
-<script src="js/evolucao.js?v=20261204f"></script>
+<script src="js/evolucao.js?v=20261204g"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
 <script src="js/catalogo.js?v=20261203a"></script>
 <script src="js/planos.js?v=20261126c"></script>
