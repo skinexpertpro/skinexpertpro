@@ -198,6 +198,88 @@
   }
   ['evoAntes', 'evoDepois'].forEach(id => $(id).addEventListener('change', () => { escolhaFoto[id === 'evoAntes' ? 'antes' : 'depois'] = 0; desenhar(); }));
 
+  // ---------- "Baixar antes e depois em PDF" ----------
+  // Monta uma folha só para impressão (fotos lado a lado + tabela) e abre a janela
+  // de imprimir do navegador, onde a profissional escolhe "Salvar como PDF".
+  function fotoEscolhida(info, chave){
+    const lista = info ? info.fotos : [];
+    return lista.length ? lista[Math.min(escolhaFoto[chave], lista.length - 1)] : null;
+  }
+  function carregarImagens(raiz){
+    const imgs = [...raiz.querySelectorAll('img')];
+    return Promise.all(imgs.map(im => im.complete && im.naturalWidth ? null :
+      new Promise(ok => { const fim = () => ok(); im.addEventListener('load', fim, { once: true }); im.addEventListener('error', fim, { once: true }); setTimeout(fim, 8000); })));
+  }
+  async function baixarPdf(){
+    const btn = $('evoBtnPdf');
+    const mapa = new Map(datas());
+    const da = $('evoAntes').value, dd = $('evoDepois').value;
+    if(!da || !dd) return;
+    const prof = (typeof perfilProfissional !== 'undefined' && perfilProfissional) || {};
+    const cli = (typeof currentPatient !== 'undefined' && currentPatient) ? currentPatient.name : '';
+
+    let folha = $('evoPdfFolha');
+    if(folha) folha.remove();
+    folha = el('div'); folha.id = 'evoPdfFolha';
+
+    // Cabeçalho
+    const topo = el('div', 'epf-topo');
+    const esq = el('div');
+    esq.appendChild(el('div', 'epf-marca', prof.nome || 'Skin Expert Pro'));
+    if(prof.titulo) esq.appendChild(el('div', 'epf-cargo', prof.titulo));
+    const contato = [prof.email, prof.telefone].filter(Boolean).join(' · ');
+    if(contato) esq.appendChild(el('div', 'epf-contato', contato));
+    const dir = el('div', 'epf-titulo');
+    dir.appendChild(el('h1', null, 'Antes e depois'));
+    if(cli) dir.appendChild(el('p', null, 'Cliente: ' + cli));
+    dir.appendChild(el('p', null, `${dataCurta(da)} → ${dataCurta(dd)}`));
+    topo.append(esq, dir); folha.appendChild(topo);
+
+    // Fotos
+    const fotosBox = el('div', 'epf-fotos');
+    [['Antes', da, 'antes'], ['Depois', dd, 'depois']].forEach(([titulo, d, chave]) => {
+      const fig = el('figure', 'epf-foto');
+      const f = fotoEscolhida(mapa.get(d), chave);
+      if(f && f.foto_url){ const im = el('img'); im.src = f.foto_url; im.alt = `${titulo}, ${dataCurta(d)}`; fig.appendChild(im); }
+      else fig.appendChild(el('div', 'epf-sem', 'Sem foto nesta data'));
+      const leg = el('figcaption'); leg.appendChild(el('b', null, titulo));
+      leg.appendChild(document.createTextNode(` · ${dataLonga(d)}${f && f.etiqueta ? ' · ' + f.etiqueta : ''}`));
+      fig.appendChild(leg); fotosBox.appendChild(fig);
+    });
+    folha.appendChild(fotosBox);
+
+    // Avaliação da pele (copia a tabela e o resumo que já estão na tela)
+    folha.appendChild(el('h2', null, 'Avaliação da pele'));
+    const tabela = document.querySelector('#evoTabela table');
+    if(tabela){
+      const resumo = el('div', 'epf-resumo');
+      $('evoContagem').querySelectorAll('.evo-chip').forEach(c => resumo.appendChild(c.cloneNode(true)));
+      if(resumo.children.length) folha.appendChild(resumo);
+      const copia = tabela.cloneNode(true); copia.removeAttribute('class'); folha.appendChild(copia);
+    } else {
+      folha.appendChild(el('p', 'epf-aviso', 'Não há avaliação cutânea salva nas duas datas escolhidas. Esta folha mostra só as fotos.'));
+    }
+
+    const rod = el('div', 'epf-rodape');
+    const hoje = new Date();
+    rod.appendChild(el('span', null, 'Gerado em ' + dataCurta(diaLocal(hoje))));
+    rod.appendChild(el('span', null, 'Skin Expert Pro'));
+    folha.appendChild(rod);
+    document.body.appendChild(folha);
+
+    if(btn){ btn.disabled = true; }
+    await carregarImagens(folha);
+    if(btn){ btn.disabled = false; }
+    const raiz = document.documentElement;
+    const tituloAntes = document.title;
+    document.title = `Antes e depois${cli ? ' - ' + cli : ''} - ${dataCurta(da).replace(/\//g, '-')} a ${dataCurta(dd).replace(/\//g, '-')}`;
+    raiz.classList.add('evo-imprimindo');
+    const limpar = () => { raiz.classList.remove('evo-imprimindo'); document.title = tituloAntes; window.removeEventListener('afterprint', limpar); };
+    window.addEventListener('afterprint', limpar);
+    window.print();
+  }
+  if($('evoBtnPdf')) $('evoBtnPdf').addEventListener('click', baixarPdf);
+
   // ---------- Chamado sempre que as fotos da cliente são carregadas ----------
   window.evoAoCarregarFotos = async function(lista){
     const minhaVez = ++seq;
