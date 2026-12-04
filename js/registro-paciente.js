@@ -100,6 +100,7 @@
     });
     // Anamnese: produtos de skincare e perguntas da integrativa
     ['skincareAtualContainer', 'skincareParadoContainer'].forEach(id => { const c = document.getElementById(id); if(c) c.innerHTML = ''; });
+    try{ rsSincronizar(document.getElementById('panel-anamnese')); }catch(e){}
     const perguntas = document.getElementById('questionsContainer');
     if(perguntas){ perguntas.innerHTML = ''; addQuestionRow(); }
     const moedaInv = document.getElementById('paInvestimentoMoeda');
@@ -550,29 +551,7 @@
   addQuestionRow();
 
   /* Skincare product rows */
-  function addProductRow(containerId){
-    const container = document.getElementById(containerId);
-    const row = document.createElement('div');
-    row.className = 'product-row';
-    row.innerHTML = `
-      <input type="text" placeholder="Nome">
-      <input type="text" placeholder="Marca">
-      <div class="product-period-toggle">
-        <button type="button" class="product-period-btn" data-periodo="manha">☀ Manhã</button>
-        <button type="button" class="product-period-btn" data-periodo="noite">🌙 Noite</button>
-      </div>
-      <button class="icon-btn trash" title="Remover">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
-      </button>
-    `;
-    row.querySelectorAll('.product-period-btn').forEach(btn => {
-      btn.addEventListener('click', () => btn.classList.toggle('on'));
-    });
-    row.querySelector('.icon-btn.trash').addEventListener('click', () => row.remove());
-    container.appendChild(row);
-  }
-  document.getElementById('btnAddSkincareAtual').addEventListener('click', () => addProductRow('skincareAtualContainer'));
-  document.getElementById('btnAddSkincareParado').addEventListener('click', () => addProductRow('skincareParadoContainer'));
+  // Produtos da seção 4 (Rotina atual de skincare): ver js/rotina-skincare.js
 
   /* ================= AVALIAÇÃO CUTÂNEA MODULE ================= */
   // single-select scale cards / baumann options (grouped by data-group)

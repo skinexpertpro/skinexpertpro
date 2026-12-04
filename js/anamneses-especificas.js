@@ -463,7 +463,7 @@
   /* ---------- Formulário público: o que é obrigatório e aviso do que falta ---------- */
   // Textos livres que a paciente pode deixar em branco (nem toda paciente tem algo a dizer aqui).
   const PUB_OPCIONAIS = new Set(['pubIntegrativa', 'pubTratamentosAnteriores', 'pubMedicamentos', 'pubOutrasDoencas',
-    'pubSkincareAtual', 'pubSkincareParado', 'pubObservacoes']);
+    'pubObservacoes']);
   function campoVisivel(el){ return !!el && el.offsetParent !== null; }
   function nomeDoCampoPublico(el){
     const f = el.closest('.form-field');
@@ -652,8 +652,8 @@
             consumo_frequente: Array.from(document.querySelectorAll('.pub-consumo:checked')).map(el => el.closest('.checkbox-item').textContent.trim()),
           },
           skincare: {
-            atual: pubValor('pubSkincareAtual'),
-            parado: pubValor('pubSkincareParado'),
+            atual: rsTextoDaLista('pubRsAtual'),
+            parado: rsTextoDaLista('pubRsParado'),
             regularidade: pubValor('pubRegularidade'),
             como_gostaria: pubValor('pubComoGostaria'),
           },

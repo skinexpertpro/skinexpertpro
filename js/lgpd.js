@@ -8,7 +8,7 @@
     nome: 'Nome', email: 'E-mail', telefone_codigo: 'Código do país', telefone_numero: 'Telefone', data_nascimento: 'Data de nascimento',
     pais: 'País', status: 'Status', genero: 'Gênero', created_at: 'Registrado em', updated_at: 'Atualizado em',
     principal_queixa: 'Queixa principal', tratamentos_anteriores: 'Tratamentos anteriores', autopercepcao: 'Autopercepção da pele',
-    integrativa: 'Avaliação integrativa', sistemica: 'Saúde', estilo_vida: 'Estilo de vida', skincare: 'Skincare', investimento: 'Investimento',
+    integrativa: 'Avaliação integrativa', sistemica: 'Saúde', estilo_vida: 'Estilo de vida', skincare: 'Rotina atual de skincare', investimento: 'Investimento',
     observacoes: 'Observações', respondida_em: 'Respondida em', consentimento_em: 'Autorização dada em', consentimento_versao: 'Versão da autorização',
     consentimento_texto: 'Texto autorizado', confirmada_em: 'Conferida pela cliente em', fitzpatrick: 'Fototipo (Fitzpatrick)', baumann: 'Baumann',
     glogau: 'Glogau', hidratacao: 'Hidratação', integridade: 'Integridade', textura: 'Textura', poros: 'Poros', oleosidade: 'Oleosidade', acne: 'Acne',

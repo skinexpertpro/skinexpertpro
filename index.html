@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="css/evolucao.css?v=20261204g">
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261203a">
 <link rel="stylesheet" href="css/anamnese.css?v=20261203c">
+<link rel="stylesheet" href="css/rotina-skincare.css?v=20261204b">
 <link rel="stylesheet" href="css/catalogo.css?v=20261127b">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
@@ -442,19 +443,31 @@
       </div>
 
       <div class="anamnese-card">
-        <div class="anamnese-title" style="margin-bottom:16px;">Skincare</div>
-        <div class="form-field" style="margin-bottom:18px;">
-          <label>Descreva sua rotina de SkinCare Atual</label>
-          <textarea class="anamnese-textarea" id="pubSkincareAtual" placeholder="Quais produtos você usa hoje, e como?"></textarea>
-        </div>
-        <div class="form-field" style="margin-bottom:18px;">
-          <label>Produtos que tem mas não está utilizando</label>
-          <textarea class="anamnese-textarea" id="pubSkincareParado" placeholder="Produtos parados no armário..."></textarea>
-        </div>
-        <div class="form-grid">
-          <div class="form-field"><label>Consegue manter a rotina com regularidade?</label><select class="anamnese-select" id="pubRegularidade"><option>Selecionar</option><option>Não</option><option>Sim</option></select></div>
-          <div class="form-field"><label>Como gostaria que fosse sua rotina?</label><select class="anamnese-select" id="pubComoGostaria"><option>Selecionar</option><option>Mais simples</option><option>Mais completa</option><option>Manter como está</option></select></div>
-        </div>
+        <div class="anamnese-title" style="margin-bottom:16px;">Rotina atual de skincare</div>
+        <div class="rs-grade">
+              <div class="rs-quadro">
+                <div class="rs-quadro-topo"><span class="rs-icone" aria-hidden="true">✦</span><div class="rs-quadro-tit"><div class="rs-titulo">O que usa hoje</div><div class="rs-sub">Produtos e quando usa</div></div><span class="rs-contador" hidden></span></div>
+                <div class="rs-lista" id="pubRsAtual" data-periodo="1"></div>
+                <button type="button" class="rs-add">+ Adicionar produto</button>
+              </div>
+              <div class="rs-coluna">
+                <div class="rs-quadro">
+                <div class="rs-quadro-topo"><span class="rs-icone" aria-hidden="true">⏸</span><div class="rs-quadro-tit"><div class="rs-titulo">Tenho, mas não estou usando</div><div class="rs-sub">Produtos parados no armário</div></div><span class="rs-contador" hidden></span></div>
+                <div class="rs-lista" id="pubRsParado" data-periodo="0"></div>
+                <button type="button" class="rs-add">+ Adicionar produto</button>
+              </div>
+                <div class="form-field rs-pergunta">
+                  <label>Consegue manter a rotina com regularidade?</label>
+                  <div class="rs-opcoes" data-select="pubRegularidade"><button type="button" class="rs-opcao" data-valor="Sim" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sim</button><button type="button" class="rs-opcao" data-valor="Às vezes" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Às vezes</button><button type="button" class="rs-opcao" data-valor="Não" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Não</button></div>
+                  <select class="anamnese-select rs-sel-oculto" id="pubRegularidade" tabindex="-1" aria-hidden="true"><option>Selecionar</option><option>Sim</option><option>Às vezes</option><option>Não</option></select>
+                </div>
+                <div class="form-field rs-pergunta">
+                  <label>Como gostaria que fosse a sua rotina?</label>
+                  <div class="rs-opcoes" data-select="pubComoGostaria"><button type="button" class="rs-opcao" data-valor="Mais simples" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mais simples</button><button type="button" class="rs-opcao" data-valor="Mais completa" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mais completa</button><button type="button" class="rs-opcao" data-valor="Manter como está" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Manter como está</button></div>
+                  <select class="anamnese-select rs-sel-oculto" id="pubComoGostaria" tabindex="-1" aria-hidden="true"><option>Selecionar</option><option>Mais simples</option><option>Mais completa</option><option>Manter como está</option></select>
+                </div>
+              </div>
+            </div>
       </div>
 
       <div class="anamnese-card">
@@ -1269,35 +1282,29 @@
           </div>
 
           <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:20px;"><span class="an-num" aria-hidden="true">4</span>Skincare</div>
-
-            <div class="form-grid skincare-colunas">
-              <div class="form-field">
-                <label>Descreva sua rotina de SkinCare Atual</label>
-                <div id="skincareAtualContainer"></div>
-                <button class="btn-dashed" id="btnAddSkincareAtual">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Adicionar produto
-                </button>
+            <div class="anamnese-title" style="margin-bottom:20px;"><span class="an-num" aria-hidden="true">4</span>Rotina atual de skincare</div>
+            <div class="rs-grade">
+              <div class="rs-quadro">
+                <div class="rs-quadro-topo"><span class="rs-icone" aria-hidden="true">✦</span><div class="rs-quadro-tit"><div class="rs-titulo">O que usa hoje</div><div class="rs-sub">Produtos e quando usa</div></div><span class="rs-contador" hidden></span></div>
+                <div class="rs-lista" id="skincareAtualContainer" data-periodo="1"></div>
+                <button type="button" class="rs-add">+ Adicionar produto</button>
               </div>
-              <div class="form-field">
-                <label>Produtos que tenho mas não estou utilizando</label>
-                <div id="skincareParadoContainer"></div>
-                <button class="btn-dashed" id="btnAddSkincareParado">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Adicionar produto
-                </button>
+              <div class="rs-coluna">
+                <div class="rs-quadro">
+                <div class="rs-quadro-topo"><span class="rs-icone" aria-hidden="true">⏸</span><div class="rs-quadro-tit"><div class="rs-titulo">Tenho, mas não estou usando</div><div class="rs-sub">Produtos parados no armário</div></div><span class="rs-contador" hidden></span></div>
+                <div class="rs-lista" id="skincareParadoContainer" data-periodo="0"></div>
+                <button type="button" class="rs-add">+ Adicionar produto</button>
               </div>
-            </div>
-
-            <div class="form-grid" style="margin-top:6px;">
-              <div class="form-field">
-                <label>Consegue manter a rotina com regularidade?</label>
-                <select class="anamnese-select" id="paRegularidade"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
-              </div>
-              <div class="form-field">
-                <label>Como você gostaria que fosse sua rotina?</label>
-                <select class="anamnese-select" id="paComoGostaria"><option>Selecionar</option><option>Mais simples</option><option>Mais completa</option><option>Manter como está</option></select>
+                <div class="form-field rs-pergunta">
+                  <label>Consegue manter a rotina com regularidade?</label>
+                  <div class="rs-opcoes" data-select="paRegularidade"><button type="button" class="rs-opcao" data-valor="Sim" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sim</button><button type="button" class="rs-opcao" data-valor="Às vezes" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Às vezes</button><button type="button" class="rs-opcao" data-valor="Não" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Não</button></div>
+                  <select class="anamnese-select rs-sel-oculto" id="paRegularidade" tabindex="-1" aria-hidden="true"><option>Selecionar</option><option>Sim</option><option>Às vezes</option><option>Não</option></select>
+                </div>
+                <div class="form-field rs-pergunta">
+                  <label>Como gostaria que fosse a sua rotina?</label>
+                  <div class="rs-opcoes" data-select="paComoGostaria"><button type="button" class="rs-opcao" data-valor="Mais simples" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mais simples</button><button type="button" class="rs-opcao" data-valor="Mais completa" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mais completa</button><button type="button" class="rs-opcao" data-valor="Manter como está" aria-pressed="false"><svg class="rs-check" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Manter como está</button></div>
+                  <select class="anamnese-select rs-sel-oculto" id="paComoGostaria" tabindex="-1" aria-hidden="true"><option>Selecionar</option><option>Mais simples</option><option>Mais completa</option><option>Manter como está</option></select>
+                </div>
               </div>
             </div>
           </div>
@@ -1854,7 +1861,7 @@
           <p><b>Tratamentos Anteriores:</b> <span id="pdfTratamentosAnteriores">—</span></p>
           <p id="pdfAutopercepcao">—</p>
 
-          <div class="pdf-section-title">Skincare</div>
+          <div class="pdf-section-title">Rotina atual de skincare</div>
           <p id="pdfSkincare">—</p>
 
           <div class="pdf-section-title">Investimento Confortável</div>
@@ -3426,7 +3433,8 @@
 <!-- Lógica do app: um arquivo por área. A ordem importa: não troque a sequência (nucleo.js sempre primeiro, celular.js sempre por último; primeiros-passos.js logo antes do celular.js). -->
 <script src="js/nucleo.js?v=20261204b"></script>
 <script src="js/pacientes.js?v=20261202a"></script>
-<script src="js/registro-paciente.js?v=20261203a"></script>
+<script src="js/rotina-skincare.js?v=20261204a"></script>
+<script src="js/registro-paciente.js?v=20261204a"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261204h"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
@@ -3443,11 +3451,11 @@
 <script src="js/parcerias.js?v=20261126c"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
 <script src="js/formulacoes.js?v=20261123k"></script>
-<script src="js/anamneses.js?v=20261204b"></script>
-<script src="js/login.js?v=20261203a"></script>
+<script src="js/anamneses.js?v=20261204c"></script>
+<script src="js/login.js?v=20261204a"></script>
 <script src="js/assinatura.js?v=20261127a"></script>
-<script src="js/lgpd.js?v=20261126c"></script>
-<script src="js/anamneses-especificas.js?v=20261203a"></script>
+<script src="js/lgpd.js?v=20261204a"></script>
+<script src="js/anamneses-especificas.js?v=20261204a"></script>
 <script src="js/termos.js?v=20261126c"></script>
 <script src="js/plano-cliente.js?v=20261118b"></script>
 <script src="js/paginacao.js?v=20261112a"></script>

@@ -96,8 +96,8 @@
           <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">Principal Queixa: ${escHTML(a.principal_queixa || '—')}</div>
           ${a.tratamentos_anteriores ? `<div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">Tratamentos Anteriores: ${escHTML(a.tratamentos_anteriores)}</div>` : ''}
           ${autoList}
-          <div class="toggle-subtitle">Skincare</div>
-          <div class="rotina-summary-item">Rotina atual: ${escHTML(sk.atual || '—')}</div>
+          <div class="toggle-subtitle">Rotina atual de skincare</div>
+          <div class="rotina-summary-item">O que usa hoje: ${escHTML(sk.atual || '—')}</div>
           ${sk.parado ? `<div class="rotina-summary-item">Produtos parados: ${escHTML(sk.parado)}</div>` : ''}
           <div class="rotina-summary-item">Regularidade: ${escHTML(sk.regularidade || '—')} · Como gostaria: ${escHTML(sk.como_gostaria || '—')}</div>
           <div class="toggle-subtitle">Investimento Confortável</div>
@@ -152,7 +152,7 @@
     document.getElementById('pdfEstiloVida').textContent =
       `Atividade física: ${ev.atividade_fisica || '—'} · Alimentação: ${ev.alimentacao || '—'} · Água: ${ev.agua || '—'} · Sono: ${ev.sono || '—'} · Exposição ao sol: ${ev.sol || '—'} · Tabagista: ${ev.tabagista || '—'} · Bebida alcoólica: ${ev.alcool || '—'}${ev.alcool_frequencia ? ' (freq: ' + ev.alcool_frequencia + ')' : ''} · Evacuação: ${ev.evacuacao || '—'} · Hábito urinário: ${ev.habito_urinario || '—'} · Frequência menstrual: ${ev.frequencia_menstrual || '—'}${ev.ultima_menstruacao ? ' (última: ' + ev.ultima_menstruacao.split('-').reverse().join('/') + ')' : ''}${(ev.restricoes_alimentares || []).length ? ' · Restrições: ' + [].concat(ev.restricoes_alimentares).filter(x => x !== 'Outra').concat(ev.restricao_outra ? [ev.restricao_outra] : []).join(', ') : ''}${(ev.consumo_frequente || []).length ? ' · Consome com frequência: ' + ev.consumo_frequente.join(', ') : ''}`;
     document.getElementById('pdfSkincare').textContent =
-      `Rotina atual: ${sk.atual || '—'}${sk.parado ? ' · Produtos parados: ' + sk.parado : ''} · Regularidade: ${sk.regularidade || '—'} · Como gostaria: ${sk.como_gostaria || '—'}`;
+      `O que usa hoje: ${sk.atual || '—'}${sk.parado ? ' · Produtos parados: ' + sk.parado : ''} · Regularidade: ${sk.regularidade || '—'} · Como gostaria: ${sk.como_gostaria || '—'}`;
     document.getElementById('pdfInvestimento').textContent = a.investimento || '—';
     document.getElementById('pdfObservacoes').textContent = a.observacoes || '—';
 
