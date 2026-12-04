@@ -248,18 +248,21 @@
       leg.appendChild(document.createTextNode(` · ${dataLonga(d)}${f && f.etiqueta ? ' · ' + f.etiqueta : ''}`));
       fig.appendChild(leg); fotosBox.appendChild(fig);
     });
-    folha.appendChild(fotosBox);
+    const corpoPdf = el('div', 'epf-corpo'); folha.appendChild(corpoPdf);
+    corpoPdf.appendChild(fotosBox);
+    const avalBox = el('div', 'epf-aval'); corpoPdf.appendChild(avalBox);
 
     // Avaliação da pele (copia a tabela e o resumo que já estão na tela)
-    folha.appendChild(el('h2', null, 'Avaliação da pele'));
+    avalBox.appendChild(el('h2', null, 'Avaliação da pele'));
     const tabela = document.querySelector('#evoTabela table');
     if(tabela){
       const resumo = el('div', 'epf-resumo');
       $('evoContagem').querySelectorAll('.evo-chip').forEach(c => resumo.appendChild(c.cloneNode(true)));
-      if(resumo.children.length) folha.appendChild(resumo);
-      const copia = tabela.cloneNode(true); copia.removeAttribute('class'); folha.appendChild(copia);
+      if(resumo.children.length) avalBox.appendChild(resumo);
+      const copia = tabela.cloneNode(true); copia.removeAttribute('class'); avalBox.appendChild(copia);
     } else {
-      folha.appendChild(el('p', 'epf-aviso', 'Não há avaliação cutânea salva nas duas datas escolhidas. Esta folha mostra só as fotos.'));
+      corpoPdf.classList.add('so-fotos');
+      avalBox.appendChild(el('p', 'epf-aviso', 'Não há avaliação cutânea salva nas duas datas escolhidas. Esta folha mostra só as fotos.'));
     }
 
     const rod = el('div', 'epf-rodape');
@@ -276,7 +279,10 @@
     const tituloAntes = document.title;
     document.title = `Antes e depois${cli ? ' - ' + cli : ''} - ${dataCurta(da).replace(/\//g, '-')} a ${dataCurta(dd).replace(/\//g, '-')}`;
     raiz.classList.add('evo-imprimindo');
-    const limpar = () => { raiz.classList.remove('evo-imprimindo'); document.title = tituloAntes; window.removeEventListener('afterprint', limpar); };
+    let pagina = document.getElementById('evoPaginaHorizontal');
+    if(!pagina){ pagina = document.createElement('style'); pagina.id = 'evoPaginaHorizontal'; document.head.appendChild(pagina); }
+    pagina.textContent = '@page{ size: A4 landscape; margin: 10mm; @top-left{ content: "\\00a0"; } @bottom-right{ content: ""; } }';
+    const limpar = () => { raiz.classList.remove('evo-imprimindo'); document.title = tituloAntes; pagina.remove(); window.removeEventListener('afterprint', limpar); };
     window.addEventListener('afterprint', limpar);
     window.print();
   }

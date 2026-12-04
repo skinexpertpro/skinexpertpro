@@ -99,18 +99,18 @@
   html.evo-imprimindo body > *:not(#evoPdfFolha){ display:none !important; }
   html.evo-imprimindo, html.evo-imprimindo body{ background:#fff !important; }
   html.evo-imprimindo #evoPdfFolha{ display:block; }
-  @page{ size:A4; margin:12mm; }
 }
 #evoPdfFolha{ font-family:'Inter', sans-serif; color:#2c1b20; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-#evoPdfFolha .epf-topo{ display:flex; justify-content:space-between; align-items:flex-start; gap:16px; padding-bottom:10px; border-bottom:2px solid #94662a; margin-bottom:14px; }
+#evoPdfFolha .epf-topo{ display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:8px; border-bottom:2px solid #94662a; margin-bottom:12px; }
 #evoPdfFolha .epf-marca{ font-family:'Outfit', sans-serif; font-size:18px; font-weight:600; color:#4a1524; }
 #evoPdfFolha .epf-cargo, #evoPdfFolha .epf-contato{ font-size:11px; color:#7c6a5c; margin-top:2px; }
 #evoPdfFolha .epf-titulo{ text-align:right; }
 #evoPdfFolha .epf-titulo h1{ margin:0; font-family:'Outfit', sans-serif; font-size:20px; font-weight:600; color:#2c1b20; }
 #evoPdfFolha .epf-titulo p{ margin:3px 0 0; font-size:12px; color:#5a4a3f; }
-#evoPdfFolha .epf-fotos{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; break-inside:avoid; }
+#evoPdfFolha .epf-corpo{ display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:16px; align-items:start; }
+#evoPdfFolha .epf-fotos{ display:grid; grid-template-columns:1fr 1fr; gap:10px; break-inside:avoid; }
 #evoPdfFolha .epf-foto{ margin:0; }
-#evoPdfFolha .epf-foto img, #evoPdfFolha .epf-sem{ display:block; width:100%; height:100mm; object-fit:cover; border-radius:8px; background:#efe5d8; }
+#evoPdfFolha .epf-foto img, #evoPdfFolha .epf-sem{ display:block; width:100%; height:138mm; object-fit:cover; border-radius:8px; background:#efe5d8; }
 #evoPdfFolha .epf-sem{ display:flex; align-items:center; justify-content:center; font-size:12px; color:#8a7560; }
 #evoPdfFolha .epf-foto figcaption{ margin-top:6px; font-size:12px; color:#5a4a3f; }
 #evoPdfFolha .epf-foto figcaption b{ color:#2c1b20; }
@@ -133,3 +133,13 @@
 #evoPdfFolha thead th{ font-size:10px; }
 #evoPdfFolha .epf-id{ display:flex; align-items:center; gap:12px; }
 #evoPdfFolha .epf-logo{ display:block; max-height:16mm; max-width:45mm; width:auto; height:auto; object-fit:contain; }
+#evoPdfFolha .epf-aval th, #evoPdfFolha .epf-aval td{ padding:4px 6px; font-size:10.5px; }
+#evoPdfFolha .epf-aval thead th{ font-size:9px; }
+#evoPdfFolha .epf-aval .evo-det{ font-size:9.5px; }
+#evoPdfFolha .epf-aval .evo-chip{ font-size:9.5px; padding:1px 7px; }
+#evoPdfFolha .epf-rodape{ margin-top:10px; }
+#evoPdfFolha .epf-corpo.so-fotos{ grid-template-columns:1fr; gap:10px; }
+#evoPdfFolha .epf-corpo.so-fotos .epf-aval{ order:2; }
+#evoPdfFolha .epf-corpo.so-fotos .epf-aval h2{ display:none; }
+#evoPdfFolha .epf-corpo.so-fotos .epf-foto img, #evoPdfFolha .epf-corpo.so-fotos .epf-sem{ height:124mm; }
+#evoPdfFolha .epf-aval th, #evoPdfFolha .epf-aval td{ font-size:11px; padding:5px 6px; }
