@@ -288,7 +288,7 @@
   }
   if($('evoBtnPdf')) $('evoBtnPdf').addEventListener('click', baixarPdf);
 
-  // ---------- "Baixar imagem para stories" (1080×1920, Antes em cima e Depois embaixo) ----------
+  // ---------- "Baixar imagem para stories" (1080×1920, Antes em cima e Depois embaixo, etiquetas à direita) ----------
   function carregarParaCanvas(url){
     return new Promise(ok => {
       if(!url) return ok(null);
@@ -305,18 +305,20 @@
     const sx = (im.naturalWidth - sw) / 2, sy = (im.naturalHeight - sh) / 2.6; // um pouco acima do centro, onde costuma estar o rosto
     ctx.drawImage(im, sx, Math.max(0, sy), sw, sh, x, y, w, h);
   }
-  function rotulo(ctx, texto, sub, cx, cy){
+  // Etiqueta escura no canto direito, encostada na divisão entre as fotos.
+  // topo = true → etiqueta acaba em "y"; topo = false → etiqueta começa em "y".
+  function rotulo(ctx, texto, sub, W, y, topo){
     ctx.font = '600 64px Inter, Arial, sans-serif';
     const w1 = ctx.measureText(texto).width;
     ctx.font = '500 30px Inter, Arial, sans-serif';
     const w2 = sub ? ctx.measureText(sub).width : 0;
-    const w = Math.max(w1, w2) + 96, h = sub ? 150 : 110;
-    const x = cx - w / 2, y = cy - h / 2;
+    const w = Math.max(w1, w2) + 104, h = sub ? 150 : 110;
+    const x = W - 56 - w, yy = topo ? y - h : y, cx = x + w / 2;
     ctx.fillStyle = 'rgba(28, 12, 18, .86)';
-    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 22); else ctx.rect(x, y, w, h); ctx.fill();
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, yy, w, h, 22); else ctx.rect(x, yy, w, h); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '600 64px Inter, Arial, sans-serif'; ctx.fillText(texto, cx, y + (sub ? 78 : 76));
-    if(sub){ ctx.font = '500 30px Inter, Arial, sans-serif'; ctx.fillStyle = '#f0dcc0'; ctx.fillText(sub, cx, y + 124); }
+    ctx.font = '600 64px Inter, Arial, sans-serif'; ctx.fillText(texto, cx, yy + (sub ? 78 : 76));
+    if(sub){ ctx.font = '500 30px Inter, Arial, sans-serif'; ctx.fillStyle = '#f0dcc0'; ctx.fillText(sub, cx, yy + 124); }
   }
   async function baixarImagemStories(){
     const btn = $('evoBtnImagem');
@@ -329,8 +331,7 @@
     btn.disabled = true; btn.lastChild.textContent = ' Gerando imagem…';
     try{
       try{ await document.fonts.load('600 64px Inter'); }catch(e){}
-      const prof = (typeof perfilProfissional !== 'undefined' && perfilProfissional) || {};
-      const [ia, idp, il] = await Promise.all([carregarParaCanvas(fa.foto_url), carregarParaCanvas(fd.foto_url), carregarParaCanvas(prof.logo)]);
+      const [ia, idp] = await Promise.all([carregarParaCanvas(fa.foto_url), carregarParaCanvas(fd.foto_url)]);
       if(!ia || !idp) throw new Error('foto');
       const W = 1080, H = 1920, meio = H / 2;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -338,21 +339,8 @@
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
       desenharCover(ctx, ia, 0, 0, W, meio - 4);
       desenharCover(ctx, idp, 0, meio + 4, W, meio - 4);
-      rotulo(ctx, 'Antes', dataCurta(da), W / 2, meio - 120);
-      rotulo(ctx, 'Depois', dataCurta(dd), W / 2, meio + 120);
-      // assinatura da profissional no canto de baixo
-      const nome = prof.nome || '';
-      if(il || nome){
-        ctx.font = '600 30px Inter, Arial, sans-serif';
-        const lh = 64, lw = il ? Math.min(220, lh * il.naturalWidth / il.naturalHeight) : 0;
-        const tw = nome ? ctx.measureText(nome).width : 0;
-        const w = 40 + lw + (lw && tw ? 16 : 0) + tw, h = 96;
-        const x = W - w - 40, y = H - h - 48;
-        ctx.fillStyle = 'rgba(255,255,255,.92)';
-        ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, w, h, 48); else ctx.rect(x, y, w, h); ctx.fill();
-        if(il) ctx.drawImage(il, x + 20, y + (h - lh) / 2, lw, lh);
-        if(nome){ ctx.fillStyle = '#4a1524'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(nome, x + 20 + lw + (lw ? 16 : 0), y + h / 2 + 1); }
-      }
+      rotulo(ctx, 'Antes', dataCurta(da), W, meio - 44, true);
+      rotulo(ctx, 'Depois', dataCurta(dd), W, meio + 44, false);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92));
       if(!blob) throw new Error('blob');
       const cli = (typeof currentPatient !== 'undefined' && currentPatient) ? currentPatient.name : '';
