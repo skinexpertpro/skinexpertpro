@@ -7,9 +7,9 @@
      Cada ingrediente é comparado inteiro com os INCI do ativo no dicionário (inci, grupos e compostos)
      e com o nome do ativo em português, para os INCI cadastrados em português.
      Os grupos "Não confundir" (detectar:false) nunca são destacados (ex.: Betaine Salicylate não é betaína). */
-  function inciNormalizado(t){
+  function inciNormalizado(t){ // nomes comuns entre parênteses saem: "Avena Sativa (Oat) Kernel Flour" → "avena sativa kernel flour"
     return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-      .replace(/[-‐–]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.;]+|[\s.;]+$/g, '');
+      .replace(/\s*\([^)]*\)/g, ' ').replace(/[-‐–]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.;]+|[\s.;]+$/g, '');
   }
   function termosDestaqueDoAtivo(a){
     const inclui = [], exclui = [];

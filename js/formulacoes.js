@@ -614,7 +614,7 @@
       let pelaInci = false, baixaConc = false;
       if(!marcado && termos.length){
         const ingredientes = String(p.outrosIngredientes || '').toLowerCase();
-        const lista = ingredientes.split(',').map(x => x.trim().replace(/^[^a-z0-9]+|[^a-z0-9)]+$/g, '')).filter(Boolean);
+        const lista = ingredientes.split(',').map(x => x.replace(/\s*\((?:[a-z][a-z ]*)\)(?=\s)/g, '').trim().replace(/^[^a-z0-9]+|[^a-z0-9)]+$/g, '')).filter(Boolean);
         // Compara o ingrediente inteiro (ou o início dele, ex.: "niacinamide (5%)"), e não um pedaço do texto:
         // assim "betaine" não casa com "cocamidopropyl betaine", nem "retinol" com outro nome que só contenha a palavra.
         const casa = (item, t) => item === t || (item.startsWith(t) && /^\s*[(\/*]/.test(item.slice(t.length)));
