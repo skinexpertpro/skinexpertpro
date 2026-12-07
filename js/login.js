@@ -211,11 +211,12 @@
         const nome = document.getElementById('authNome').value.trim();
         if(!nome){ showAuthError('Informe seu nome.'); authSubmitBtnEl.disabled = false; return; }
 
-        const { data, error } = await supabaseClient.auth.signUp({ email, password: senha });
+        // O nome vai junto no cadastro: o banco cria o perfil mesmo quando a conta ainda precisa ser confirmada por e-mail
+        const { data, error } = await supabaseClient.auth.signUp({ email, password: senha, options: { data: { nome } } });
         if(error) throw error;
 
-        if(data.user){
-          await supabaseClient.from('perfis').insert({ id: data.user.id, nome });
+        if(data.user && data.session){
+          await supabaseClient.from('perfis').upsert({ id: data.user.id, nome }, { onConflict: 'id', ignoreDuplicates: true });
         }
 
         if(data.session){

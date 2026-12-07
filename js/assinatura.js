@@ -20,6 +20,14 @@
   };
   const PRECO_MENSAL = { EUR: { essencial: 19, studio: 39 }, BRL: { essencial: 69, studio: 119 } };
   const FATOR = { mensal: { meses: 1, desc: 1 }, trimestral: { meses: 3, desc: 0.95 }, anual: { meses: 12, desc: 0.9 } };
+  // Preço de lançamento do anual (30% menor) até 31/12/2026, horário de Brasília — mesmos links do site
+  const PROMO_FIM = new Date('2027-01-01T03:00:00Z');
+  const LINKS_PROMO_ANUAL = {
+    EUR: { essencial: 'https://buy.stripe.com/3cIeVdcYffBFata9ipdEs0f', studio: 'https://buy.stripe.com/fZu8wPgar9dh30I9ipdEs0g' },
+    BRL: { essencial: 'https://buy.stripe.com/eVq4gzf6n7590SA0LTdEs0d', studio: 'https://buy.stripe.com/cNi00jcYfexBbxecuBdEs0e' },
+  };
+  const promoAnual = (periodo) => periodo === 'anual' && new Date() < PROMO_FIM;
+  const descontoDe = (periodo) => promoAnual(periodo) ? 0.7 : FATOR[periodo].desc;
   const NOME_PLANO = { essencial: 'Essencial', studio: 'Studio', expert: 'Expert' };
   const NOME_PERIODO = { mensal: 'Mensal', trimestral: 'Trimestral', anual: 'Anual' };
 
@@ -120,15 +128,15 @@
     document.querySelectorAll('#telaPlanos [data-periodo]').forEach(b => b.classList.toggle('ativo', b.dataset.periodo === periodo));
     const f = FATOR[periodo];
     const cartao = (plano, destaque, titulo, itens) => {
-      const total = PRECO_MENSAL[moeda][plano] * f.meses * f.desc;
-      const porMes = PRECO_MENSAL[moeda][plano] * f.desc;
+      const total = PRECO_MENSAL[moeda][plano] * f.meses * descontoDe(periodo);
+      const porMes = PRECO_MENSAL[moeda][plano] * descontoDe(periodo);
       const escolhido = escolha && escolha.plano === plano;
       return `<div class="tp-cartao${destaque ? ' destaque' : ''}${escolhido ? ' escolhido' : ''}">
         ${escolhido ? '<span class="tp-selo">Você escolheu</span>' : destaque ? '<span class="tp-selo">Para atender em dupla ou trio</span>' : ''}
         <h2>${NOME_PLANO[plano]}</h2>
         <p class="tp-desc">${titulo}</p>
         <div class="tp-preco">${fmtValor(total, moeda)}<span>/${periodo === 'mensal' ? 'mês' : periodo === 'trimestral' ? 'trimestre' : 'ano'}</span></div>
-        <div class="tp-pormes">${periodo === 'mensal' ? '&nbsp;' : 'equivale a ' + fmtValor(porMes, moeda) + '/mês'}</div>
+        <div class="tp-pormes">${periodo === 'mensal' ? '&nbsp;' : 'equivale a ' + fmtValor(porMes, moeda) + '/mês' + (promoAnual(periodo) ? ' · preço de lançamento' : '')}</div>
         <ul>${itens.map(i => `<li>${i}</li>`).join('')}</ul>
         <button type="button" class="tp-botao" data-assinar="${plano}">Começar 14 dias grátis</button>
       </div>`;
@@ -146,7 +154,9 @@
     document.querySelectorAll('#tpCartoes [data-assinar]').forEach(b => b.addEventListener('click', () => irParaPagamento(b.dataset.assinar)));
   }
   async function irParaPagamento(plano){
-    const link = LINKS_PAGAMENTO[estadoTela.moeda][plano][estadoTela.periodo];
+    const link = promoAnual(estadoTela.periodo) && LINKS_PROMO_ANUAL[estadoTela.moeda][plano]
+      ? LINKS_PROMO_ANUAL[estadoTela.moeda][plano]
+      : LINKS_PAGAMENTO[estadoTela.moeda][plano][estadoTela.periodo];
     let user = null;
     try{ user = (await supabaseClient.auth.getUser()).data.user; }catch(e){}
     if(!user){ showToast('Entre na sua conta para assinar.'); return; }

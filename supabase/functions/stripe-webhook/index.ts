@@ -2,7 +2,8 @@
 //
 // Recebe os avisos do Stripe e mantém o plano de cada profissional em contas_plano.
 //   checkout.session.completed      → liga a assinatura à conta (client_reference_id = id da profissional;
-//                                     se faltar, procura a conta pelo e-mail do pagamento)
+//                                     se faltar, procura a conta pelo e-mail do pagamento; se ainda não existir conta,
+//                                     guarda o e-mail e o banco liga sozinho quando a conta for criada e confirmada)
 //   customer.subscription.created / updated / deleted → plano, status, período grátis, renovação, cancelamento
 // O segredo de assinatura do webhook (whsec_...) fica na tabela config_servidor (só o servidor lê).
 // verify_jwt = false: quem chama é o Stripe; a autenticidade é conferida pela assinatura do aviso.
@@ -112,7 +113,8 @@ async function checkoutConcluido(s: any) {
   if (!profissionalId) { console.warn('Pagamento sem conta ligada:', subscriptionId, s.customer_details?.email); }
 
   const { data: existente } = await supabase.from('assinaturas_stripe').select('status').eq('subscription_id', subscriptionId).maybeSingle();
-  const linha: Record<string, unknown> = { subscription_id: subscriptionId, customer_id: customerId, profissional_id: profissionalId, atualizado_em: new Date().toISOString() };
+  const emailPagamento = (s.customer_details?.email || s.customer_email || '').trim().toLowerCase() || null;
+  const linha: Record<string, unknown> = { subscription_id: subscriptionId, customer_id: customerId, profissional_id: profissionalId, email_pagamento: emailPagamento, atualizado_em: new Date().toISOString() };
   if (!existente?.status) {
     // O aviso da assinatura ainda não chegou: libera já com o período grátis; o aviso seguinte completa os dados
     linha.status = 'trialing';
