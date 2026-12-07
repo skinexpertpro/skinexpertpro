@@ -652,7 +652,6 @@
     document.getElementById('ativoDetailMecanismo').textContent = a.mecanismo;
     document.getElementById('ativoDetailPh').textContent = a.ph;
     document.getElementById('ativoDetailDosagem').textContent = a.dosagem;
-    document.getElementById('ativoDetailFonte').textContent = a.fonte;
     document.getElementById('ativoDetailPeriodo').textContent = a.periodo;
     preencherSimNao(document.getElementById('ativoDetailVegano'), a.vegano, a.veganoTexto);
     preencherSimNao(document.getElementById('ativoDetailOrganico'), a.organico, a.organicoTexto);

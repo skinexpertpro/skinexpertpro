@@ -247,3 +247,6 @@
     color: inherit; font-weight: inherit;
     text-decoration: underline; text-decoration-color: rgba(169,118,47,.6); text-decoration-thickness:1px; text-underline-offset:3px;
   }
+
+  /* Rodapé do Dicionário de Ativos: de onde vêm os dados (substitui o campo Fonte de cada ativo) */
+  .dicionario-rodape{ font-size:12px; line-height:1.6; color: var(--text-muted); margin:18px 2px 4px; max-width:760px; }
