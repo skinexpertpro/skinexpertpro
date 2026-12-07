@@ -428,7 +428,7 @@
     { termos:['coceira','prurido','coca','pele que coca'], classes:['Antipruriginosos'] },
     { termos:['poluicao','cidade grande','smog','residuos ambientais'], classes:['Antipoluição'] },
     { termos:['toxinas','desintoxicar','detox','pele cansada'], classes:['Detoxificantes'] },
-    { termos:['protecao solar','fotoenvelhecimento','sol','fps','queimadura solar'], classes:['Fotoprotetores'] },
+    { termos:['protecao solar','fotoenvelhecimento','sol','fps','queimadura solar'], classes:['Antioxidantes'] },
     { termos:['glicacao','acucar','envelhecimento por acucar'], classes:['Antiglicantes'] },
     { termos:['vaso','vasos','capilar','capilares','couperose','olheiras','circulacao','vasinhos'], classes:['Vasoprotetores'] },
     { termos:['bacteria','fungo','fungos','microbiana','infeccao de pele'], classes:['Antimicrobianos'] },
