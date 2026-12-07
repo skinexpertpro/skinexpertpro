@@ -244,6 +244,6 @@
 
   /* Ativos marcados do produto, sublinhados na lista de ingredientes */
   .inci-destaque{
-    color: var(--text-dark); font-weight:700;
-    text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness:2px; text-underline-offset:3px;
+    color: var(--text-dark);
+    text-decoration: underline; text-decoration-color: rgba(169,118,47,.6); text-decoration-thickness:1px; text-underline-offset:3px;
   }

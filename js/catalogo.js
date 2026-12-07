@@ -15,7 +15,7 @@
     const inclui = [], exclui = [];
     const semParenteses = t => String(t || '').split(' (')[0];
     if(a.inci && !String(a.inci).trim().startsWith('(')) inclui.push(a.inci);
-    if(a.nome) inclui.push(a.nome);
+    if(a.nome) inclui.push(semParenteses(a.nome)); // "Niacinamida (Vitamina B3)" → "Niacinamida"
     (Array.isArray(a.compostos) ? a.compostos : []).forEach(c => inclui.push(semParenteses(c)));
     (Array.isArray(a.inciGrupos) ? a.inciGrupos : []).forEach(g => (g.itens || []).forEach(it => {
       if(it && it.inci) (g.detectar === false ? exclui : inclui).push(it.inci);
