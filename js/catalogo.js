@@ -2,6 +2,54 @@
    Arquivo 5 de 17: a ordem dos arquivos no index.html importa. */
 
   /* ================= CATÁLOGO DE PRODUTOS MODULE ================= */
+
+  /* Lista de ingredientes com os ativos marcados no produto (os mesmos dos chips) sublinhados.
+     Cada ingrediente é comparado inteiro com os INCI do ativo no dicionário (inci, grupos e compostos)
+     e com o nome do ativo em português, para os INCI cadastrados em português.
+     Os grupos "Não confundir" (detectar:false) nunca são destacados (ex.: Betaine Salicylate não é betaína). */
+  function inciNormalizado(t){
+    return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[-‐–]/g, ' ').replace(/\s+/g, ' ').replace(/^[\s.;]+|[\s.;]+$/g, '');
+  }
+  function termosDestaqueDoAtivo(a){
+    const inclui = [], exclui = [];
+    const semParenteses = t => String(t || '').split(' (')[0];
+    if(a.inci && !String(a.inci).trim().startsWith('(')) inclui.push(a.inci);
+    if(a.nome) inclui.push(a.nome);
+    (Array.isArray(a.compostos) ? a.compostos : []).forEach(c => inclui.push(semParenteses(c)));
+    (Array.isArray(a.inciGrupos) ? a.inciGrupos : []).forEach(g => (g.itens || []).forEach(it => {
+      if(it && it.inci) (g.detectar === false ? exclui : inclui).push(it.inci);
+    }));
+    const norm = l => [...new Set(l.map(inciNormalizado).filter(t => t.length >= 4))];
+    return { inclui: norm(inclui), exclui: norm(exclui) };
+  }
+  function separarInci(texto){
+    // separa nas vírgulas, mas não dentro de parênteses nem em nomes como "1,2-Hexanediol"
+    const partes = []; let atual = '', nivel = 0; const s = String(texto || '');
+    for(let i = 0; i < s.length; i++){
+      const ch = s[i];
+      if(ch === '(') nivel++;
+      if(ch === ')' && nivel > 0) nivel--;
+      if(ch === ',' && nivel === 0 && !/[0-9]/.test(s[i + 1] || '')){ partes.push(atual); atual = ''; continue; }
+      atual += ch;
+    }
+    partes.push(atual);
+    return partes.map(x => x.trim()).filter(Boolean);
+  }
+  function inciComAtivosDestacados(texto, ativosIds){
+    const partes = separarInci(texto);
+    if(!partes.length) return '—';
+    const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const dic = (typeof ativosData !== 'undefined' && Array.isArray(ativosData)) ? ativosData : [];
+    const ativos = (ativosIds || []).map(id => dic.find(a => a.id === id)).filter(Boolean)
+      .map(a => Object.assign({ nome: a.nome }, termosDestaqueDoAtivo(a)));
+    const comeca = (item, t) => item === t || (item.startsWith(t) && /^[ (\/*]/.test(item.slice(t.length)));
+    return partes.map(parte => {
+      const item = inciNormalizado(parte);
+      const ativo = ativos.find(a => !a.exclui.some(t => comeca(item, t)) && a.inclui.some(t => comeca(item, t)));
+      return ativo ? `<span class="inci-destaque" title="${esc(ativo.nome)}">${esc(parte)}</span>` : esc(parte);
+    }).join(', ');
+  }
   /* Categorias do catálogo: o cadastro às vezes usa nomes diferentes para a mesma coisa
      ("Protetor Solar" x "Filtro Solar", "Limpeza" x "Limpador"...). Tudo é convertido para o
      mesmo nome usado nos filtros da rotina, senão o produto não aparece ao filtrar. */
@@ -472,7 +520,7 @@
       chip.addEventListener('click', () => openAtivoDetail(ativoIdx));
       chipsWrap.appendChild(chip);
     });
-    document.getElementById('produtoOutrosIngredientes').textContent = p.outrosIngredientes || '—';
+    document.getElementById('produtoOutrosIngredientes').innerHTML = inciComAtivosDestacados(p.outrosIngredientes, p.ativos);
 
     navItems.forEach(i => i.classList.remove('active'));
     const catalogoNavForProduto = document.querySelector('.nav-item[data-view="catalogo"]');

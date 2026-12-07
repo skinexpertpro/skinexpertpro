@@ -241,3 +241,9 @@
   .marca-tile-logo{ display:block; object-fit:contain; max-width:none; max-height:none; }
   .marca-tile.active{ box-shadow:0 0 0 2px var(--sidebar-bg); }
   .catalogo-count-final{ margin:8px 0 0 4px; text-align:center; }
+
+  /* Ativos marcados do produto, sublinhados na lista de ingredientes */
+  .inci-destaque{
+    color: var(--text-dark); font-weight:700;
+    text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness:2px; text-underline-offset:3px;
+  }
