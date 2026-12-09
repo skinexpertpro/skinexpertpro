@@ -714,27 +714,7 @@
           <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
         <div class="historico-entry-body">
-          <div class="toggle-subtitle">Classificação Estrutural</div>
-          <div class="rotina-summary-item">Fototipo (Fitzpatrick): ${av.fitzpatrick || '—'}</div>
-          <div class="rotina-summary-item">Sistema Baumann: ${av.baumann || '—'}</div>
-          <div class="rotina-summary-item">Escala de Glogau: ${av.glogau || '—'}</div>
-          <div class="toggle-subtitle">Hidratação</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${av.hidratacao || '—'}</div>
-          <div class="toggle-subtitle">Integridade e Sensibilidade</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${(av.integridade || []).join(', ') || 'Nenhum item marcado.'}</div>
-          <div class="toggle-subtitle">Textura e Poros</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">Textura: ${av.textura || '—'} · Poros: ${av.poros || '—'}</div>
-          <div class="toggle-subtitle">Oleosidade</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${ole.presente ? `Áreas: ${(ole.areas||[]).join(', ') || '—'} · Intensidade: ${ole.intensidade || '—'}` : 'Não relatada'}</div>
-          <div class="toggle-subtitle">Acne</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${acne.presente ? `Grau: ${acne.grau || '—'}` : 'Não relatada'}</div>
-          <div class="toggle-subtitle">Rosácea</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${rosacea.presente ? `Subtipo: ${rosacea.subtipo || '—'}` : 'Não relatada'}</div>
-          <div class="toggle-subtitle">Discromias</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${discromias.presente ? (discromias.tipos||[]).join(', ') || '—' : 'Não relatadas'}</div>
-          <div class="toggle-subtitle">Olheiras</div>
-          <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${olheiras.presente ? `Tipo: ${olheiras.tipo || '—'}` : 'Não relatadas'}</div>
-          ${av.observacoes ? `<div class="toggle-subtitle">Observações Clínicas</div><div class="rotina-summary-item" style="border:none;">${escHTML(av.observacoes)}</div>` : ''}
+          ${historicoAvaliacaoCorpoHTML(av)}
         </div>
       `;
       details.querySelector('[data-pdf-avaliacao]').addEventListener('click', (e) => {
