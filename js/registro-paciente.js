@@ -706,6 +706,10 @@
             <div class="historico-entry-date">${dataFormatada}</div>
           </div>
           <div class="historico-entry-spacer"></div>
+          <button class="historico-pdf-btn" data-pdf-avaliacao="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar PDF
+          </button>
           <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
         <div class="historico-entry-body">
@@ -729,9 +733,13 @@
           <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${discromias.presente ? (discromias.tipos||[]).join(', ') || '—' : 'Não relatadas'}</div>
           <div class="toggle-subtitle">Olheiras</div>
           <div class="rotina-summary-item" style="border:none; padding:0 0 10px 0;">${olheiras.presente ? `Tipo: ${olheiras.tipo || '—'}` : 'Não relatadas'}</div>
-          ${av.observacoes ? `<div class="toggle-subtitle">Observações Clínicas</div><div class="rotina-summary-item" style="border:none;">${av.observacoes}</div>` : ''}
+          ${av.observacoes ? `<div class="toggle-subtitle">Observações Clínicas</div><div class="rotina-summary-item" style="border:none;">${escHTML(av.observacoes)}</div>` : ''}
         </div>
       `;
+      details.querySelector('[data-pdf-avaliacao]').addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if(typeof abrirAvaliacaoPdf === 'function') abrirAvaliacaoPdf(av, dataFormatada);
+      });
       container.appendChild(details);
     });
   }

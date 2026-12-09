@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
 <link rel="stylesheet" href="css/registro-paciente.css?v=20261204c">
 <link rel="stylesheet" href="css/avaliacao.css?v=20261202c">
+<link rel="stylesheet" href="css/avaliacao-pdf.css?v=20261209a">
 <link rel="stylesheet" href="css/evolucao.css?v=20261204g">
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261203a">
 <link rel="stylesheet" href="css/anamnese.css?v=20261203c">
@@ -1875,6 +1876,57 @@
       </div>
     </div>
 
+    <!-- ================= AVALIAÇÃO CUTÂNEA PDF (DOCUMENTO IMPRIMÍVEL) ================= -->
+    <div class="view" id="view-avaliacao-pdf">
+      <div class="content-produto">
+        <div class="pdf-toolbar">
+          <div class="breadcrumb"><a id="backFromAvaliacaoPdf">← Voltar</a></div>
+          <button class="btn-pill-outline pdf-toolbar-btn" id="btnBaixarPdfAvaliacao">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar PDF
+          </button>
+        </div>
+
+        <div class="pdf-doc avpdf">
+          <div class="pdf-doc-header">
+            <div class="pdf-doc-id">
+              <img class="pdf-doc-logo" alt="" hidden>
+              <div>
+              <div class="pdf-doc-brand" id="avPdfBrand">—</div>
+              <div class="pdf-doc-role" id="avPdfRole"></div>
+              <div class="pdf-doc-contact" id="avPdfContact">—</div>
+            </div>
+            </div>
+            <div class="pdf-doc-meta">
+              Cliente: <b id="avPdfCliente">—</b><br>
+              Data da avaliação: <b id="avPdfData">—</b>
+            </div>
+          </div>
+
+          <h2>Avaliação Cutânea</h2>
+
+          <div class="pdf-section-title">Resumo da pele</div>
+          <div class="avpdf-grade" id="avPdfResumo"></div>
+
+          <div id="avPdfEnvBloco">
+            <div class="pdf-section-title">Envelhecimento</div>
+            <div id="avPdfEnvelhecimento"></div>
+          </div>
+
+          <div class="pdf-section-title">Condições encontradas</div>
+          <div id="avPdfCondicoes"></div>
+          <p class="avpdf-nao" id="avPdfNao"></p>
+
+          <div id="avPdfObsBloco">
+            <div class="pdf-section-title">Observações clínicas</div>
+            <p class="avpdf-obs" id="avPdfObs"></p>
+          </div>
+
+          <div class="pdf-signature">Documento gerado pelo Skin Expert Pro</div>
+        </div>
+      </div>
+    </div>
+
     <div class="view" id="view-plano-pdf">
       <div class="content-produto">
         <div class="pdf-toolbar">
@@ -3434,7 +3486,7 @@
 <script src="js/nucleo.js?v=20261204b"></script>
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/rotina-skincare.js?v=20261204a"></script>
-<script src="js/registro-paciente.js?v=20261204a"></script>
+<script src="js/registro-paciente.js?v=20261209a"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261204h"></script>
 <script src="js/plano-skincare.js?v=20261126c"></script>
@@ -3451,7 +3503,8 @@
 <script src="js/parcerias.js?v=20261126c"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
 <script src="js/formulacoes.js?v=20261207c"></script>
-<script src="js/anamneses.js?v=20261204c"></script>
+<script src="js/anamneses.js?v=20261209a"></script>
+<script src="js/avaliacao-pdf.js?v=20261209a"></script>
 <script src="js/login.js?v=20261204a"></script>
 <script src="js/assinatura.js?v=20261127a"></script>
 <script src="js/lgpd.js?v=20261204a"></script>

@@ -606,12 +606,13 @@
   // (o navegador usa o título da página como nome do arquivo). Vale para o botão e para o Ctrl + P.
   //   Plano:    "Planejamento de SkinCare - Nome da Paciente"
   //   Anamnese: "Ficha de Anamnese - Nome da Paciente"
+  //   Avaliação: "Avaliação Cutânea - Nome da Paciente"
   let tituloAntesDoPdf = null;
   function nomeArquivoPdf(documento){
     const nome = (currentPatient && currentPatient.name ? currentPatient.name : '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
     return nome ? `${documento} - ${nome}` : documento;
   }
-  const PDFS_COM_NOME = { 'view-plano-pdf': 'Planejamento de SkinCare', 'view-skincare-pdf': 'Ficha de Anamnese' };
+  const PDFS_COM_NOME = { 'view-plano-pdf': 'Planejamento de SkinCare', 'view-skincare-pdf': 'Ficha de Anamnese', 'view-avaliacao-pdf': 'Avaliação Cutânea' };
   window.addEventListener('beforeprint', () => {
     const viewId = Object.keys(PDFS_COM_NOME).find(id => { const v = document.getElementById(id); return v && v.classList.contains('active'); });
     if(!viewId) return;
