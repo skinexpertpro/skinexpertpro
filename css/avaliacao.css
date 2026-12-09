@@ -8,9 +8,9 @@
 #panel-avaliacao .av-card-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; }
 #panel-avaliacao .av-num{
   width:32px; height:32px; flex:none; border-radius:50%; background: var(--pink-light); color: var(--pink);
-  display:flex; align-items:center; justify-content:center; font-family:'Outfit', sans-serif; font-size:15px; font-weight:600;
+  display:flex; align-items:center; justify-content:center; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:15px; font-weight:600;
 }
-#panel-avaliacao .av-card-titulo{ margin:4px 0 0; font-family:'Outfit', sans-serif; font-size:21px; font-weight:600; color: var(--text-dark); }
+#panel-avaliacao .av-card-titulo{ margin:4px 0 0; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:20px; font-weight:600; color: var(--text-dark); }
 #panel-avaliacao .av-card-sub{ margin:2px 0 0; font-size:14px; color: var(--text-muted); }
 #panel-avaliacao .toggle-subtitle{ margin-top:0; }
 #panel-avaliacao .av-sub-espaco{ margin-top:22px; }
@@ -48,7 +48,7 @@
   background: var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:22px;
   display:flex; flex-direction:column; gap:14px; min-width:0;
 }
-#panel-avaliacao .av-resumo-topo h3{ margin:0; font-family:'Outfit', sans-serif; font-size:21px; font-weight:600; color: var(--text-dark); }
+#panel-avaliacao .av-resumo-topo h3{ margin:0; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:20px; font-weight:600; color: var(--text-dark); }
 #panel-avaliacao .av-resumo-prog{ display:flex; align-items:center; gap:12px; }
 #panel-avaliacao .av-resumo-barra{ flex:1; height:8px; border-radius:999px; background: var(--gray-pill-bg); overflow:hidden; }
 #panel-avaliacao .av-resumo-barra span{ display:block; height:100%; width:0; background: var(--pink); border-radius:999px; transition: width .25s; }
@@ -124,7 +124,7 @@
 #panel-avaliacao .av-cond{ border:1px solid var(--border); border-radius:16px; padding:12px 16px; background:#fff; }
 #panel-avaliacao .av-cond:has(input[data-toggle-target]:checked){ border-color:#dcc092; background:#fffcf6; }
 #panel-avaliacao .av-cond-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-#panel-avaliacao .av-cond-nome{ font-family:'Outfit', sans-serif; font-size:17px; font-weight:600; color: var(--text-dark); }
+#panel-avaliacao .av-cond-nome{ font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:17px; font-weight:600; color: var(--text-dark); }
 #panel-avaliacao .av-cond .switch{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 #panel-avaliacao .av-simnao{ display:flex; gap:4px; padding:4px; background: var(--gray-pill-bg); border-radius:999px; }
 #panel-avaliacao .av-simnao button{
