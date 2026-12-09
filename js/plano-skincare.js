@@ -444,7 +444,21 @@
   }
   renderRecomendacoes();
 
+  // Evita plano repetido: o botão fica travado enquanto salva, e um plano igual ao último
+  // já salvo para a mesma cliente (mesmo objetivo, duração e produtos) não é gravado de novo.
+  let salvandoPlano = false;
+  // O banco (jsonb) reordena as chaves dos objetos; compara com as chaves em ordem alfabética
+  const textoCanonico = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, c) => (o[c] = x[c], o), {}) : x);
   document.getElementById('btnFinalizarSkincarePlano').addEventListener('click', async () => {
+    if(salvandoPlano) return;
+    salvandoPlano = true;
+    const btnFinalizar = document.getElementById('btnFinalizarSkincarePlano');
+    btnFinalizar.disabled = true;
+    try{ await finalizarPlanoSkincare(); }
+    finally{ salvandoPlano = false; btnFinalizar.disabled = false; }
+  });
+
+  async function finalizarPlanoSkincare(){
     const objetivo = document.getElementById('skincareObjetivo').value.trim();
     const duracao = document.getElementById('skincareDuracao').value.trim();
     // O que vai para o plano salvo (e para o PDF da paciente): inclui o link do produto e a frequência de uso
@@ -465,6 +479,19 @@
     if(isPacienteReal(currentPatient)){
       const { data: userData } = await supabaseClient.auth.getUser();
       if(!userData || !userData.user){ showToast('Sessão expirada, faça login novamente.'); return; }
+
+      // Já existe um plano igual salvo para esta cliente? Então não duplica.
+      try{
+        const { data: ultimos } = await supabaseClient.from('planos_skincare')
+          .select('objetivo, duracao_dias, rotina_manha, rotina_noite')
+          .eq('paciente_id', currentPatient.id).order('data_gerada', { ascending: false }).limit(1);
+        const u = ultimos && ultimos[0];
+        if(u && (u.objetivo || '') === objetivo && (u.duracao_dias || null) === (parseInt(duracao, 10) || null)
+           && textoCanonico(u.rotina_manha || []) === textoCanonico(manha) && textoCanonico(u.rotina_noite || []) === textoCanonico(noite)){
+          showToast('Este plano já está salvo para a cliente. Para mudar, altere algum produto ou o objetivo.');
+          return;
+        }
+      }catch(e){ /* se não conseguir conferir, segue e salva normalmente */ }
 
       const { error } = await supabaseClient.from('planos_skincare').insert({
         paciente_id: currentPatient.id,
@@ -489,7 +516,7 @@
     await renderRecomendacoes();
     await renderPlanosSkincareHistorico();
     showToast('Plano de SkinCare salvo com sucesso!');
-  });
+  }
 
   /* ---------- Planos de SkinCare no Histórico ---------- */
   async function renderPlanosSkincareHistorico(){
