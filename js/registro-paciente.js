@@ -696,6 +696,7 @@
 
       const details = document.createElement('details');
       details.className = 'historico-entry';
+      details.style.order = String(-Math.floor((dt.getTime() || 0) / 60000));
       details.innerHTML = `
         <summary>
           <div class="historico-entry-icon">

@@ -435,6 +435,9 @@
   .historico-head-sub{ font-size:13px; color: var(--text-muted); margin-top:2px; }
   .historico-count-badge{ background: var(--gold-light); color: var(--gold-dark); font-size:12px; font-weight:700; padding:6px 13px; border-radius:999px; white-space:nowrap; }
 
+  /* Histórico em ordem de data (mais recente primeiro), misturando os tipos de registro */
+  .historico-linha{ display:flex; flex-direction:column; }
+  .historico-linha > div{ display:contents; }
   .historico-entry{ background: var(--card-bg); border:1px solid var(--border); border-radius: var(--radius); margin-bottom:14px; overflow:hidden; }
   .historico-entry summary{
     list-style:none; cursor:pointer; padding:18px 22px; display:flex; align-items:center; gap:12px;
