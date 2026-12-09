@@ -575,20 +575,41 @@
 
   function abrirExcluirPlano(plano){
     const paciente = currentPatient;
-    if(!modalExcluirPlanoOverlay){ showToast('Atualize a página (Ctrl + Shift + R) para usar a exclusão.'); return; }
     if(!paciente || !plano || !plano.id){ showToast('Não foi possível identificar este plano.'); return; }
-    excluirPlanoCtx = { plano, paciente };
     const nome = paciente.name || 'esta cliente';
-    const titulo = plano.objetivo || 'Plano de SkinCare';
-    document.getElementById('expResumo').textContent =
-      `Você vai excluir o plano "${titulo}" de ${nome}, gerado em ${plano.dataGerada}${plano.duracao ? ' (acompanhamento de ' + plano.duracao + ' dias)' : ''}. ` +
-      'Ele some da aba Recomendações, do Histórico e dos Acompanhamentos. Esta ação não pode ser desfeita.';
-    document.getElementById('expCienteTexto').textContent = `Estou ciente de que estou excluindo o plano de SkinCare de ${nome}.`;
+    abrirExcluirRegistro({
+      titulo: 'Excluir plano de SkinCare',
+      resumo: `Você vai excluir o plano "${plano.objetivo || 'Plano de SkinCare'}" de ${nome}, gerado em ${plano.dataGerada}${plano.duracao ? ' (acompanhamento de ' + plano.duracao + ' dias)' : ''}. ` +
+        'Ele some da aba Recomendações, do Histórico e dos Acompanhamentos. Esta ação não pode ser desfeita.',
+      ciente: `Estou ciente de que estou excluindo o plano de SkinCare de ${nome}.`,
+      botao: 'Excluir plano',
+      tabela: 'planos_skincare', ids: [plano.id],
+      sucesso: 'Plano de SkinCare excluído.',
+      demo: () => { const i = recomendacoesDataDemo.findIndex(pl => pl.id === plano.id); if(i >= 0) recomendacoesDataDemo.splice(i, 1); },
+      depois: async () => {
+        await renderRecomendacoes();
+        try{ await renderPlanosSkincareHistorico(); updateHistoricoCountBadge(); }catch(e){}
+        try{
+          if(modoDemonstracao) aplicarAcompanhamentoNosPacientes(), renderPacientesTable();
+          else await carregarAcompanhamentos(); // recalcula "Última rotina" e Acompanhamentos sem este plano
+        }catch(e){ console.warn('Acompanhamentos:', e); }
+      },
+    });
+  }
+
+  // Janela de exclusão (pede ciência + senha) usada pelo plano, pela avaliação cutânea e pela anamnese.
+  // cfg: { titulo, resumo, ciente, botao, tabela, ids, sucesso, demo(), depois() }
+  function abrirExcluirRegistro(cfg){
+    if(!modalExcluirPlanoOverlay){ showToast('Atualize a página (Ctrl + Shift + R) para usar a exclusão.'); return; }
+    excluirPlanoCtx = { cfg, paciente: currentPatient };
+    document.getElementById('expTitulo').textContent = cfg.titulo;
+    document.getElementById('expResumo').textContent = cfg.resumo;
+    document.getElementById('expCienteTexto').textContent = cfg.ciente;
     expCiente.checked = false;
     expSenha.value = '';
     expErro.textContent = '';
     document.getElementById('expSenhaCampo').style.display = modoDemonstracao ? 'none' : '';
-    expConfirmar.textContent = 'Excluir plano';
+    expConfirmar.textContent = cfg.botao;
     atualizarBotaoExcluirPlano();
     modalExcluirPlanoOverlay.classList.add('open');
     setTimeout(() => expCiente.focus(), 50);
@@ -602,15 +623,14 @@
 
   async function confirmarExcluirPlano(){
     if(!excluirPlanoCtx || expConfirmar.disabled) return;
-    const { plano, paciente } = excluirPlanoCtx;
+    const { cfg, paciente } = excluirPlanoCtx;
     expErro.textContent = '';
     expConfirmar.disabled = true;
     expConfirmar.textContent = 'Verificando…';
-    const voltar = () => { expConfirmar.textContent = 'Excluir plano'; atualizarBotaoExcluirPlano(); };
+    const voltar = () => { expConfirmar.textContent = cfg.botao; atualizarBotaoExcluirPlano(); };
 
     if(modoDemonstracao || !isPacienteReal(paciente)){
-      const i = recomendacoesDataDemo.findIndex(pl => pl.id === plano.id);
-      if(i >= 0) recomendacoesDataDemo.splice(i, 1);
+      try{ cfg.demo && cfg.demo(); }catch(e){}
     } else {
       // 1) confere a senha da profissional logada
       const { data: userData } = await supabaseClient.auth.getUser();
@@ -621,25 +641,18 @@
         expErro.textContent = /invalid|credenciais|credentials/i.test(erroSenha.message || '') ? 'Senha incorreta. Nada foi excluído.' : 'Não foi possível conferir a senha: ' + erroSenha.message;
         expSenha.value = ''; expSenha.focus(); voltar(); return;
       }
-      // 2) exclui só este plano
-      const { data: apagados, error } = await supabaseClient.from('planos_skincare').delete().eq('id', plano.id).select('id');
+      // 2) exclui só este registro (e cópias repetidas dele, se houver)
+      const { data: apagados, error } = await supabaseClient.from(cfg.tabela).delete().in('id', cfg.ids).select('id');
       if(error){ expErro.textContent = 'Nada foi excluído: ' + error.message; voltar(); return; }
       if(!apagados || !apagados.length){
-        expErro.textContent = 'O banco de dados não permitiu excluir (falta a permissão de exclusão em planos_skincare). Nada foi excluído.';
+        expErro.textContent = 'O banco de dados não permitiu excluir. Nada foi excluído.';
         voltar(); return;
       }
     }
 
     fecharExcluirPlano();
-    showToast('Plano de SkinCare excluído.');
-    if(currentPatient === paciente){
-      await renderRecomendacoes();
-      try{ await renderPlanosSkincareHistorico(); updateHistoricoCountBadge(); }catch(e){}
-    }
-    try{
-      if(modoDemonstracao) aplicarAcompanhamentoNosPacientes(), renderPacientesTable();
-      else await carregarAcompanhamentos(); // recalcula "Última rotina" e Acompanhamentos sem este plano
-    }catch(e){ console.warn('Acompanhamentos:', e); }
+    showToast(cfg.sucesso);
+    if(currentPatient === paciente && cfg.depois){ try{ await cfg.depois(); }catch(e){ console.warn('Depois de excluir:', e); } }
   }
 
   if(modalExcluirPlanoOverlay){ // (só liga os botões se o index.html novo, com esta janela, já estiver no ar)

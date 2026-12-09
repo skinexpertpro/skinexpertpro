@@ -711,7 +711,10 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Baixar PDF
           </button>
-          <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+<button class="historico-excluir-btn" data-excluir-registro="true" title="Excluir" aria-label="Excluir">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          </button>
+                    <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
         <div class="historico-entry-body">
           ${historicoAvaliacaoCorpoHTML(av)}
@@ -720,6 +723,19 @@
       details.querySelector('[data-pdf-avaliacao]').addEventListener('click', (e) => {
         e.preventDefault(); e.stopPropagation();
         if(typeof abrirAvaliacaoPdf === 'function') abrirAvaliacaoPdf(av, dataFormatada);
+      });
+      details.querySelector('[data-excluir-registro]').addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation(); // não abre/fecha o cartão
+        const nome = (currentPatient && currentPatient.name) || 'esta cliente';
+        abrirExcluirRegistro({
+          titulo: 'Excluir avaliação cutânea',
+          resumo: `Você vai excluir a avaliação cutânea de ${nome} feita em ${dataFormatada}. Ela some do Histórico. Esta ação não pode ser desfeita.`,
+          ciente: `Estou ciente de que estou excluindo a avaliação cutânea de ${nome}.`,
+          botao: 'Excluir avaliação',
+          tabela: 'avaliacoes_cutaneas', ids: [av.id],
+          sucesso: 'Avaliação cutânea excluída.',
+          depois: async () => { await renderAvaliacoesHistorico(); try{ updateHistoricoCountBadge(); }catch(e){} },
+        });
       });
       container.appendChild(details);
     });
