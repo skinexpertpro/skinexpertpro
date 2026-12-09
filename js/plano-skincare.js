@@ -23,10 +23,9 @@
     } else {
       basicEl.textContent = '— anos · —';
     }
-    const baumannVal = document.getElementById('baumannResult') ? document.getElementById('baumannResult').textContent : '—';
-    document.getElementById('skincareBaumannBadge').textContent = baumannVal || '—';
-    const fitzSel = document.querySelector('#panel-avaliacao .scale-card.selected[data-group="fitzpatrick"]');
-    document.getElementById('skincareFototipoBadge').textContent = fitzSel ? fitzSel.querySelector('.sc-title').textContent : '—';
+    const avRes = lerAvaliacaoDaTela();
+    document.getElementById('skincareBaumannBadge').textContent = avRes.baumann || '—';
+    document.getElementById('skincareFototipoBadge').textContent = avRes.fototipo || '—';
     try{ atualizarResumoBuscaPaciente(); }catch(e){ console.warn('Busca guiada (resumo):', e); }
   }
 
@@ -56,6 +55,35 @@
     if(ligado('rosaceaBody')) cond.push('Rosácea');
     if(ligado('discromiasBody')) cond.push('Manchas');
     if(ligado('olheirasBody')) cond.push('Olheiras');
+    if(cond.length) out.condicoes = cond;
+    // Formulário em branco (a aba abre vazia): usa a última avaliação salva da cliente
+    if(!Object.keys(out).length){ try{ return avaliacaoSalvaParaBusca(); }catch(e){} }
+    return out;
+  }
+
+  function avaliacaoSalvaParaBusca(){
+    const av = (typeof avaliacaoSalvaDaPaciente === 'function') ? avaliacaoSalvaDaPaciente() : null;
+    const out = {};
+    if(!av) return out;
+    const titulo = (grupo, valor) => {
+      if(valor == null || valor === '') return '';
+      const el = Array.from(document.querySelectorAll(`#panel-avaliacao [data-group="${grupo}"]`)).find(x => x.dataset.value === String(valor));
+      return el ? ((el.querySelector('.sc-title') || el).textContent || '').trim() : String(valor);
+    };
+    const b = String(av.baumann || '');
+    if(/^[A-Z]{4}$/.test(b)) out.baumann = b;
+    const partes = [];
+    if(b[0]) partes.push(b[0] === 'O' ? 'Oleosa' : 'Seca');
+    if(b[1]) partes.push(b[1] === 'S' ? 'sensível' : 'resistente');
+    if(partes.length) out.tipoPele = partes.join(' e ');
+    if(av.fitzpatrick) out.fototipo = titulo('fitzpatrick', av.fitzpatrick);
+    if(av.glogau) out.glogau = titulo('glogau', av.glogau);
+    if(av.hidratacao) out.hidratacao = titulo('hidratacao', av.hidratacao);
+    const cond = [];
+    if(av.acne && av.acne.presente){ const g = titulo('grau-acne', av.acne.grau); cond.push('Acne' + (g ? ' ' + g.replace(/^Grau/i, 'grau') : '')); }
+    if(av.rosacea && av.rosacea.presente) cond.push('Rosácea');
+    if(av.discromias && av.discromias.presente) cond.push('Manchas');
+    if(av.olheiras && av.olheiras.presente) cond.push('Olheiras');
     if(cond.length) out.condicoes = cond;
     return out;
   }

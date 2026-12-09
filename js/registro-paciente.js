@@ -125,73 +125,28 @@
     updateSkincareMeta();
   }
 
-  // Coloca no formulário a última avaliação cutânea salva DESTA paciente (para consultar/atualizar).
+  // A aba Avaliação Cutânea abre em branco, como a Anamnese Clínica: cada vez que salva, entra uma
+  // avaliação nova no Histórico. A última avaliação salva fica guardada aqui para o Plano de SkinCare
+  // (Baumann, fototipo e busca guiada) continuar sabendo como é a pele da cliente.
+  let ultimaAvaliacaoSalva = null; // { pacienteId, av }
   let seqAvaliacaoCarregada = 0;
   async function carregarUltimaAvaliacao(p){
     const minhaVez = ++seqAvaliacaoCarregada;
-    if(!isPacienteReal(p)) return;
+    ultimaAvaliacaoSalva = null;
+    if(!isPacienteReal(p)){ try{ updateSkincareMeta(); }catch(e){} return; }
     let av = null;
     try{
       const { data, error } = await supabaseClient.from('avaliacoes_cutaneas').select('*')
         .eq('paciente_id', p.id).order('data_avaliacao', { ascending: false }).limit(1);
-      if(error || !data || !data.length) return;
-      av = data[0];
-    }catch(e){ return; }
-    // se nesse meio tempo abriu outra paciente, não preenche
+      if(!error && data && data.length) av = data[0];
+    }catch(e){}
     if(minhaVez !== seqAvaliacaoCarregada || !currentPatient || String(currentPatient.id) !== String(p.id)) return;
-
-    const marcar = (grupo, valor) => {
-      if(valor == null || valor === '') return;
-      const el = Array.from(document.querySelectorAll(`#panel-avaliacao [data-group="${grupo}"]`)).find(x => x.dataset.value === String(valor));
-      if(el) el.classList.add('selected');
-    };
-    const marcarChips = (grupo, lista) => (lista || []).forEach(txt => {
-      const el = Array.from(document.querySelectorAll(`#panel-avaliacao .chip[data-chip-group="${grupo}"]`)).find(c => (c.dataset.valor || c.textContent.trim()) === txt);
-      if(el) el.classList.add('selected');
-    });
-    const ligar = (alvoId, ligado) => {
-      const inp = document.querySelector(`#panel-avaliacao [data-toggle-target="${alvoId}"]`);
-      if(!inp) return;
-      inp.checked = !!ligado;
-      const alvo = document.getElementById(alvoId);
-      if(alvo) alvo.classList.toggle('hidden', !inp.checked);
-    };
-    const marcarPorTexto = (seletor, textos) => {
-      const lista = Array.isArray(textos) ? textos : (textos ? [textos] : []);
-      document.querySelectorAll(seletor).forEach(inp => {
-        const item = inp.closest('.checkbox-item');
-        if(item && lista.includes(item.textContent.trim())) inp.checked = true;
-      });
-    };
-
-    marcar('fitzpatrick', av.fitzpatrick);
-    const letras = String(av.baumann || '');
-    ['oleosidade', 'sensibilidade', 'pigmentacao', 'envelhecimento'].forEach((g, i) => marcar(g, letras[i]));
-    marcar('glogau', av.glogau);
-    marcar('hidratacao', av.hidratacao);
-    marcarPorTexto('#panel-avaliacao .av-integridade', av.integridade);
-    marcarPorTexto('#panel-avaliacao input[name="textura"]', av.textura);
-    marcarPorTexto('#panel-avaliacao input[name="poros"]', av.poros);
-    const ole = av.oleosidade || {}, acne = av.acne || {}, ros = av.rosacea || {}, dis = av.discromias || {}, olh = av.olheiras || {};
-    ligar('oleosidadeBody', ole.presente); marcarChips('areas-oleosas', ole.areas); marcar('intensidade-oleosidade', ole.intensidade);
-    ligar('acneBody', acne.presente); marcar('grau-acne', acne.grau);
-    ligar('rosaceaBody', ros.presente); marcar('rosacea-subtipo', ros.subtipo);
-    ligar('discromiasBody', dis.presente); marcarChips('discromias', dis.tipos);
-    ligar('olheirasBody', olh.presente); marcar('olheiras-tipo', olh.tipo);
-    document.getElementById('avObservacoes').value = av.observacoes || '';
-    updateBaumannResult();
-    updateSkincareMeta();
-
-    let aviso = document.getElementById('avUltimaAviso');
-    if(!aviso){
-      aviso = document.createElement('div');
-      aviso.id = 'avUltimaAviso';
-      aviso.className = 'comanda-aviso';
-      document.getElementById('panel-avaliacao').prepend(aviso);
-    }
-    const dt = av.data_avaliacao ? new Date(av.data_avaliacao) : null;
-    aviso.textContent = `Mostrando a última avaliação de ${p.name}${dt && !isNaN(dt) ? ' (' + dt.toLocaleDateString('pt-BR') + ')' : ''}. Ao salvar, uma nova avaliação é registrada no histórico.`;
-    aviso.style.display = 'block';
+    ultimaAvaliacaoSalva = av ? { pacienteId: String(p.id), av } : null;
+    try{ updateSkincareMeta(); }catch(e){}
+  }
+  function avaliacaoSalvaDaPaciente(){
+    if(!ultimaAvaliacaoSalva || !currentPatient || ultimaAvaliacaoSalva.pacienteId !== String(currentPatient.id)) return null;
+    return ultimaAvaliacaoSalva.av;
   }
 
   function openPatientRegistro(patientId, tab){
@@ -623,8 +578,14 @@
     return el ? el.checked : false;
   }
 
+  let salvandoAvaliacao = false;
   document.getElementById('btnSalvarAvaliacao').addEventListener('click', async () => {
+    if(salvandoAvaliacao) return; // clique duplo não grava duas vezes
     if(!currentPatient){ showToast('Nenhuma cliente selecionada.'); return; }
+    salvandoAvaliacao = true;
+    const btnSalvarAv = document.getElementById('btnSalvarAvaliacao');
+    btnSalvarAv.disabled = true;
+    try{
 
     const payload = {
       paciente_id: currentPatient.id,
@@ -666,10 +627,12 @@
 
       const { error } = await supabaseClient.from('avaliacoes_cutaneas').insert(payload);
       if(error){ showToast('Erro ao salvar: ' + error.message); return; }
+      ultimaAvaliacaoSalva = { pacienteId: String(currentPatient.id), av: payload };
       renderAvaliacoesHistorico().then(updateHistoricoCountBadge);
     }
 
     showToast('Avaliação cutânea salva com sucesso!');
+    } finally { salvandoAvaliacao = false; btnSalvarAv.disabled = false; }
   });
 
   async function renderAvaliacoesHistorico(){
@@ -734,7 +697,7 @@
           botao: 'Excluir avaliação',
           tabela: 'avaliacoes_cutaneas', ids: [av.id],
           sucesso: 'Avaliação cutânea excluída.',
-          depois: async () => { await renderAvaliacoesHistorico(); try{ updateHistoricoCountBadge(); }catch(e){} },
+          depois: async () => { await renderAvaliacoesHistorico(); try{ updateHistoricoCountBadge(); }catch(e){} try{ await carregarUltimaAvaliacao(currentPatient); }catch(e){} },
         });
       });
       container.appendChild(details);
