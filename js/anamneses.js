@@ -27,12 +27,6 @@
         .order('respondida_em', { ascending: false });
       if(error || !rows) return;
       data = semAnamnesesRepetidas(rows);
-      // Cópias repetidas escondidas (mesmo link ou mesmo conteúdo no mesmo dia) são excluídas junto
-      data.forEach(a => {
-        const sig = assinaturaAnamnese(a), quando = new Date(a.respondida_em || 0).getTime();
-        a._ids = rows.filter(r => r.id === a.id || (a.token && r.token && String(r.token) === String(a.token))
-          || (assinaturaAnamnese(r) === sig && Math.abs(new Date(r.respondida_em || 0).getTime() - quando) < 24 * 3600 * 1000)).map(r => r.id);
-      });
     } else {
       data = demoAnamnesesPorPaciente[currentPatient.id] || [];
     }
@@ -98,7 +92,7 @@
         const paciente = currentPatient;
         abrirExcluirRegistro({
           titulo: 'Excluir anamnese',
-          resumo: `Você vai excluir a anamnese de ${nome} de ${dataFormatada}. Ela some do Histórico, junto com as respostas e o registro de consentimento. Esta ação não pode ser desfeita.`,
+          resumo: `Você vai excluir a anamnese de ${nome} de ${dataFormatada}. Ela some do Histórico, junto com as respostas e o registro de consentimento.${a._ids && a._ids.length > 1 ? ` Também serão excluídas ${a._ids.length - 1 === 1 ? '1 cópia repetida' : (a._ids.length - 1) + ' cópias repetidas'} desta mesma anamnese (enviada mais de uma vez), que não aparecem no Histórico.` : ''} Esta ação não pode ser desfeita.`,
           ciente: `Estou ciente de que estou excluindo a anamnese de ${nome}.`,
           botao: 'Excluir anamnese',
           tabela: 'anamneses', ids: (a._ids && a._ids.length) ? a._ids : [a.id],
@@ -625,19 +619,21 @@
   }
   // Remove repetições: mesmo link (token) ou mesmo conteúdo da mesma paciente em até 24h.
   // Fica a primeira enviada. A lista deve vir da mais recente para a mais antiga.
+  // Cada cópia escondida fica anotada em _ids da anamnese que ela repete (para excluir só as cópias dela).
   function semAnamnesesRepetidas(lista){
-    const porToken = new Set(), porConteudo = new Map(), saida = [];
+    const porToken = new Map(), porConteudo = new Map(), saida = [];
     lista.slice().reverse().forEach(a => { // da mais antiga para a mais recente
+      a._ids = [a.id];
       if(a.token){
         const t = String(a.token);
-        if(porToken.has(t)) return;
-        porToken.add(t);
+        if(porToken.has(t)){ porToken.get(t)._ids.push(a.id); return; }
       }
       const sig = assinaturaAnamnese(a);
       const quando = new Date(a.respondida_em || 0).getTime();
       const anterior = porConteudo.get(sig);
-      if(anterior != null && Math.abs(quando - anterior) < 24 * 3600 * 1000) return;
-      porConteudo.set(sig, quando);
+      if(anterior && Math.abs(quando - anterior.quando) < 24 * 3600 * 1000){ anterior.a._ids.push(a.id); if(a.token) porToken.set(String(a.token), anterior.a); return; }
+      if(a.token) porToken.set(String(a.token), a);
+      porConteudo.set(sig, { quando, a });
       saida.push(a);
     });
     return saida.reverse();
