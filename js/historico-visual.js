@@ -169,3 +169,107 @@
         </div>
       </div>`;
   }
+
+/* ---------- Plano de SkinCare aberto no Histórico ----------
+   Mesmas informações do PDF em cada produto: preço aproximado, onde comprar, modo de uso,
+   quando usar e "Por que foi sugerido". Manhã e noite em seções, etapas numeradas. */
+function historicoPlanoCorpoHTML(plano){
+  const esc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const doCatalogo = p => {
+    try{
+      const lista = (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+      const n = norm(p.name), b = norm(p.brand);
+      return lista.find(x => norm(x.name) === n && norm(x.brand) === b) || lista.find(x => norm(x.name) === n) || null;
+    }catch(e){ return null; }
+  };
+  const preco = p => {
+    try{
+      const c = doCatalogo(p);
+      const v = c && c.price != null ? c.price : p.price;
+      if(v == null || isNaN(v)) return '';
+      const i = faixaIndex(v);
+      if(c ? c.apenasBrasil : p.apenasBrasil) return faixasPrecoBRL[i] + ' · venda somente no Brasil';
+      const todas = { BRL: faixasPrecoBRL[i], USD: faixasPrecoUSD[i], EUR: faixasPrecoEUR[i] };
+      return todas[moedaAnamnesePaciente()] || todas.BRL;
+    }catch(e){ return ''; }
+  };
+  const etapaDe = p => { try{ return categoriaCanonica(p.categoria) || 'Outros'; }catch(e){ return p.categoria || 'Outros'; } };
+  const ordemEtapas = (typeof skincareCategories !== 'undefined') ? skincareCategories : [];
+  const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+  const card = p => {
+    const c = doCatalogo(p);
+    const foto = (c && c.image) || p.image || '';
+    let s = foto ? `<img class="hp-foto" src="${esc(foto)}" alt="" loading="lazy">`
+                 : '<div class="hp-foto hp-sem"></div>';
+    s += `<div class="hp-nome">${esc(p.name)}</div><div class="hp-marca">${esc(p.brand)}</div>`;
+    const pr = preco(p);
+    if(pr) s += `<div class="hp-linha"><b>Preço aproximado:</b> ${esc(pr)}</div>`;
+    const link = String(p.link || '').trim();
+    if(link){
+      const url = /^https?:\/\//i.test(link) ? link : 'https://' + link;
+      let site = url; try{ site = new URL(url).hostname.replace(/^www\./, ''); }catch(e){}
+      s += `<div class="hp-linha"><b>Onde comprar:</b> <a href="${esc(url)}" target="_blank" rel="noopener">${esc(site)} ↗</a></div>`;
+    }
+    if(p.cupom) s += `<div class="hp-linha"><b>Cupom:</b> ${esc(p.cupom)}</div>`;
+    if(p.usage) s += `<div class="hp-tit">Modo de uso</div><div class="hp-texto">${esc(p.usage)}</div>`;
+    if(p.frequencia === 'personalizar' && p.dias && p.dias.length)
+      s += `<div class="hp-freq">Quando usar: ${p.dias.map(d => DIAS[d]).filter(Boolean).join(', ')}</div>`;
+    const why = Array.isArray(p.why) ? p.why : [];
+    if(why.length || p.func){
+      s += `<div class="hp-why"><div class="hp-why-tit">${why.length ? 'Por que foi sugerido' : 'Por que foi indicado'}</div>`;
+      if(why.length) s += `<div class="hp-why-it"><b>Contém:</b> ${esc(why.map(w => w.nome).join(', '))}</div>`;
+      if(p.func) s += `<div class="hp-why-it">${esc(p.func)}</div>`;
+      s += '</div>';
+    }
+    return `<div class="hp-op">${s}</div>`;
+  };
+
+  const secao = (lista, titulo, classe, icone) => {
+    lista = lista || [];
+    if(!lista.length) return `<div class="hp-sec"><div class="hp-sec-h"><span class="hp-ic ${classe}">${icone}</span>${titulo}</div><p class="hv-nao">Nenhum produto adicionado.</p></div>`;
+    const grupos = [];
+    lista.forEach(p => {
+      const e = etapaDe(p);
+      let g = grupos.find(x => x.etapa === e);
+      if(!g){ g = { etapa: e, itens: [] }; grupos.push(g); }
+      g.itens.push(p);
+    });
+    const ord = e => { const i = ordemEtapas.indexOf(e); return i === -1 ? ordemEtapas.length : i; };
+    grupos.sort((a, b) => ord(a.etapa) - ord(b.etapa));
+    const etapas = grupos.map((g, i) => `<div class="hp-etapa">
+        <div class="hp-etapa-h"><span class="hp-num">${i + 1}</span><span class="hp-etapa-n">${esc(g.etapa)}</span>${g.itens.length > 1 ? `<span class="hp-escolher">${g.itens.length} opções · escolher 1</span>` : ''}</div>
+        <div class="hp-ops">${g.itens.map(card).join('')}</div>
+      </div>`).join('');
+    return `<div class="hp-sec"><div class="hp-sec-h"><span class="hp-ic ${classe}">${icone}</span>${titulo}<span class="hp-cont">${grupos.length} ${grupos.length === 1 ? 'etapa' : 'etapas'} · ${lista.length} ${lista.length === 1 ? 'produto' : 'produtos'}</span></div>${etapas}</div>`;
+  };
+
+  // Topo: objetivo, acompanhamento (com data de término) e total de indicações
+  let fim = '';
+  try{
+    if(plano.duracao && plano.dataISO){
+      const d = new Date(plano.dataISO); d.setDate(d.getDate() + parseInt(plano.duracao, 10));
+      fim = `até ${d.getDate()} de ${monthNames[d.getMonth()].toLowerCase()}`;
+    }
+  }catch(e){}
+  const total = (plano.manha || []).length + (plano.noite || []).length;
+  const topo = `<div class="hp-topo">
+      <div class="hv-it"><span class="hv-r">Objetivo</span><span class="hv-v${plano.objetivo ? '' : ' vazio'}">${esc(plano.objetivo || 'Não informado')}</span></div>
+      <div class="hv-it"><span class="hv-r">Acompanhamento</span><span class="hv-v${plano.duracao ? '' : ' vazio'}">${plano.duracao ? esc(plano.duracao) + ' dias' : 'Não informado'}</span>${fim ? `<span class="hv-x">${fim}</span>` : ''}</div>
+      <div class="hv-it"><span class="hv-r">Produtos no plano</span><span class="hv-v">${total} ${total === 1 ? 'indicação' : 'indicações'}</span><span class="hv-x">manhã e noite</span></div>
+    </div>`;
+
+  const SOL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const LUA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
+  return { topo, rotinas: secao(plano.manha, 'Rotina da manhã', 'manha', SOL) + secao(plano.noite, 'Rotina da noite', 'noite', LUA) };
+}
+
+// Foto que não carrega vira um quadro bege (o filtro de segurança tira "onerror" do HTML).
+function protegerFotosPlanoHistorico(el){
+  el.querySelectorAll('img.hp-foto').forEach(img => {
+    const trocar = () => { const d = document.createElement('div'); d.className = 'hp-foto hp-sem'; img.replaceWith(d); };
+    img.addEventListener('error', trocar, { once: true });
+    if(img.complete && img.naturalWidth === 0 && img.getAttribute('src')) trocar();
+  });
+}

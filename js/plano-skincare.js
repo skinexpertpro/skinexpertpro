@@ -305,13 +305,7 @@
   }
 
   function planoCardHTML(plano){
-    const manhaHTML = plano.manha.length
-      ? plano.manha.map(p => `<div class="rotina-summary-item">${p.name} — ${p.brand}</div>`).join('')
-      : '<div class="rotina-summary-item" style="color:var(--text-muted);">Nenhum produto adicionado.</div>';
-    const noiteHTML = plano.noite.length
-      ? plano.noite.map(p => `<div class="rotina-summary-item">${p.name} — ${p.brand}</div>`).join('')
-      : '<div class="rotina-summary-item" style="color:var(--text-muted);">Nenhum produto adicionado.</div>';
-
+    const corpo = historicoPlanoCorpoHTML(plano);
     return `
       <summary>
         <div class="historico-entry-icon">
@@ -332,6 +326,7 @@
         <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
       </summary>
       <div class="historico-entry-body">
+        ${corpo.topo}
         <div class="plano-enviar">
           <span>Enviar para a cliente ver no celular:</span>
           <button type="button" class="plano-enviar-btn" data-enviar-plano="whatsapp">
@@ -343,21 +338,13 @@
             Copiar link
           </button>
         </div>
-        <div class="rotina-summary-cols">
-          <div>
-            <div class="rotina-summary-title">Rotina da Manhã</div>
-            ${manhaHTML}
-          </div>
-          <div>
-            <div class="rotina-summary-title">Rotina da Noite</div>
-            ${noiteHTML}
-          </div>
-        </div>
+        <div class="hp-rotinas">${corpo.rotinas}</div>
       </div>
     `;
   }
 
   function attachPlanoPdfButton(details, plano){
+    try{ protegerFotosPlanoHistorico(details); }catch(e){}
     details.querySelector('[data-pdf-plano]').addEventListener('click', (e) => {
       e.preventDefault();
       openPlanoPdf(plano);
@@ -416,6 +403,7 @@
             objetivo: row.objetivo,
             duracao: row.duracao_dias,
             dataGerada: `${dt.getDate()} de ${monthNames[dt.getMonth()]}, ${dt.getFullYear()}`,
+            dataISO: row.data_gerada,
             manha: row.rotina_manha || [],
             noite: row.rotina_noite || [],
             token: row.token || null,
@@ -539,6 +527,7 @@
         objetivo: row.objetivo,
         duracao: row.duracao_dias,
         dataGerada: `${dt.getDate()} de ${monthNames[dt.getMonth()]}, ${dt.getFullYear()}`,
+        dataISO: row.data_gerada,
         manha: row.rotina_manha || [],
         noite: row.rotina_noite || [],
         token: row.token || null,

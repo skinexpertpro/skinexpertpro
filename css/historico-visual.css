@@ -47,3 +47,36 @@
   .hv-prod{ flex-wrap:wrap; }
   .hv-tags{ margin-left:0; }
 }
+
+/* Plano de SkinCare aberto no Histórico */
+.hp-topo{ margin-top:16px; display:grid; grid-template-columns:minmax(0,2fr) repeat(2, minmax(0,1fr)); gap:10px; margin-bottom:0; }
+.hp-rotinas{ display:flex; flex-direction:column; gap:18px; margin-top:16px; }
+.hp-sec{ border:1px solid #ecdfd0; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+.hp-sec-h{ display:flex; align-items:center; gap:8px; font-family:'Outfit', sans-serif; font-weight:600; font-size:16px; color: var(--text-dark, #2c1b20); }
+.hp-ic{ width:30px; height:30px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.hp-ic.manha{ background:#fff3cd; color:#e08a00; }
+.hp-ic.noite{ background:#e3e6f5; color:#3b4a9c; }
+.hp-cont{ margin-left:auto; font-family:inherit; font-weight:500; font-size:12px; color: var(--text-muted, #8a7560); }
+.hp-etapa{ border-top:1px solid #f3ebe1; padding-top:10px; }
+.hp-etapa-h{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.hp-num{ width:22px; height:22px; border-radius:50%; background: var(--sidebar-bg, #4a1524); color:#f6ead2; font-size:11.5px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+.hp-etapa-n{ font-weight:600; font-size:13.5px; color: var(--text-dark, #2c1b20); }
+.hp-escolher{ margin-left:auto; font-size:11.5px; color: var(--text-muted, #8a7560); }
+.hp-ops{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+.hp-op{ border:1px solid #ecdfd0; border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:3px; background:#fff; min-width:0; }
+.hp-foto{ width:100%; height:110px; object-fit:contain; border-radius:8px; background:#fff; margin-bottom:6px; }
+.hp-sem{ background:#fcf9f5; }
+.hp-nome{ font-weight:600; font-size:13px; line-height:1.3; color: var(--text-dark, #2c1b20); }
+.hp-marca{ font-size:12px; color: var(--text-muted, #8a7560); margin-bottom:2px; }
+.hp-linha{ font-size:12px; color: var(--text-dark, #2c1b20); overflow-wrap:anywhere; }
+.hp-linha b, .hp-freq{ color: var(--gold-dark, #7e5520); }
+.hp-linha a{ color: var(--sidebar-bg, #4a1524); font-weight:700; text-decoration:underline; }
+.hp-tit{ font-size:10px; font-weight:700; color: var(--text-muted, #8a7560); text-transform:uppercase; letter-spacing:.03em; margin-top:6px; }
+.hp-texto{ font-size:12px; line-height:1.5; color: var(--text-dark, #2c1b20); }
+.hp-freq{ font-size:12px; font-weight:700; margin-top:4px; }
+.hp-why{ margin-top:8px; padding:8px 10px; background: var(--gold-light, #f6ead2); border-radius:8px; }
+.hp-why-tit{ font-size:10px; font-weight:700; color: var(--gold-dark, #7e5520); text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px; }
+.hp-why-it{ font-size:11.5px; line-height:1.45; color: var(--text-dark, #2c1b20); margin-bottom:3px; }
+.hp-why-it b{ color: var(--gold-dark, #7e5520); }
+@media (max-width: 900px){ .hp-ops{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@media (max-width: 760px){ .hp-topo, .hp-ops{ grid-template-columns:minmax(0,1fr); } }
