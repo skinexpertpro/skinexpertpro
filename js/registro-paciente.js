@@ -931,7 +931,7 @@
       dia.innerHTML = `
         <div class="evo-dia-head">
           <div><span class="evo-dia-data">${escHTML(dataFormatada)}</span>${etiquetas.length ? ` <span class="evo-dia-etiqueta">· ${escHTML(etiquetas.join(' · '))}</span>` : ''}</div>
-          <span class="evo-dia-aval" hidden>Avaliação feita</span>
+          <span class="evo-dia-aval" hidden>Com avaliação cutânea</span>
         </div>
         <div class="fotos-evolucao-grid"></div>`;
       const gradeDia = dia.querySelector('.fotos-evolucao-grid');
@@ -966,7 +966,7 @@
       });
       grid.appendChild(dia);
     });
-    if(window.evoAoCarregarFotos) window.evoAoCarregarFotos(fotos); // comparação e "Avaliação feita"
+    if(window.evoAoCarregarFotos) window.evoAoCarregarFotos(fotos); // comparação e "Com avaliação cutânea"
   }
 
   function openFotoEvolucaoLightbox(f, dataFormatada){

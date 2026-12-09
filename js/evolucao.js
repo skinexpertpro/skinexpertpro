@@ -193,7 +193,7 @@
     desenharLado($('evoLadoAntes'), 'antes', da, mapa.get(da), 'Antes');
     desenharLado($('evoLadoDepois'), 'depois', dd, mapa.get(dd), 'Depois');
     desenharTabela((mapa.get(da) || {}).aval, (mapa.get(dd) || {}).aval, da, dd);
-    // "Avaliação feita" nas datas da linha do tempo
+    // "Com avaliação cutânea" nas datas da linha do tempo
     painel.querySelectorAll('.evo-dia').forEach(dia => { const b = dia.querySelector('.evo-dia-aval'); if(b) b.hidden = !(mapa.get(dia.dataset.data) || {}).aval; });
   }
   ['evoAntes', 'evoDepois'].forEach(id => $(id).addEventListener('change', () => { escolhaFoto[id === 'evoAntes' ? 'antes' : 'depois'] = 0; desenhar(); }));
