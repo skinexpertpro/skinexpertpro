@@ -227,6 +227,8 @@
         nota: a.nota || '',
         inciGrupos: Array.isArray(a.inci_grupos) ? a.inci_grupos : [],
         buscaInci: a.busca_inci !== false,
+        // fração máxima da lista de ingredientes em que o INCI conta (ex.: 0.25 = só no primeiro quarto)
+        buscaInciPosicaoMax: (a.busca_inci_posicao_max != null && Number(a.busca_inci_posicao_max) > 0) ? Number(a.busca_inci_posicao_max) : null,
       }));
 
       renderAll();
@@ -620,7 +622,9 @@
         const casa = (item, t) => item === t || (item.startsWith(t) && /^\s*[(\/*]/.test(item.slice(t.length)));
         // posição do ativo na lista (a lista vai da maior para a menor quantidade)
         const idx = lista.findIndex(item => termos.some(t => casa(item, t)));
-        if(idx >= 0){
+        // Ingredientes de formulação (ex.: dimeticona) só contam quando estão no topo da lista
+        const foraDoLimite = idx >= 0 && a.buscaInciPosicaoMax && lista.length >= 6 && (idx + 1) / lista.length > a.buscaInciPosicaoMax;
+        if(idx >= 0 && !foraDoLimite){
           pelaInci = true;
           baixaConc = lista.length >= 6 && (idx + 1) / lista.length > 2/3; // último terço da lista
         }
