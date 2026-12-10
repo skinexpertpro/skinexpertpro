@@ -91,7 +91,7 @@
 
       let filtered = ativosData.filter(a => {
         if(term && !a.nome.toLowerCase().includes(term)) return false;
-        if(gestante && !a.gestantes) return false;
+        if(gestante && nivelGestantes(a) === 'nao') return false; // "sem estudos" aparece, com aviso
         if(vegano && !a.vegano) return false;
         if(organico && !a.organico) return false;
         if(periodo && a.periodo !== periodo && a.periodo !== 'Ambos') return false;
@@ -216,6 +216,7 @@
         vegano: !!a.vegano,
         organico: !!a.organico,
         gestantes: !!a.gestantes,
+        gestantesNivel: a.gestantes_nivel || (a.gestantes ? 'sim' : 'nao'), // sim | sem_estudos | nao
         favorito: !!a.favorito,
         anotacao: a.anotacao || '',
         inci: a.inci || '',
@@ -289,7 +290,7 @@
     const classesAtivas = Array.from(skcClassesContainer.querySelectorAll('.chip.selected')).map(c => c.dataset.classe);
 
     const filtered = ativosData.filter(a => {
-      if(gestante && !a.gestantes) return false;
+      if(gestante && nivelGestantes(a) === 'nao') return false; // "sem estudos" aparece, com aviso
       if(classesAtivas.length > 0 && !classesAtivas.some(c => a.classe.includes(c))) return false;
       return true;
     }).sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR'));
@@ -303,6 +304,13 @@
       const chip = document.createElement('div');
       chip.className = 'chip' + (skcAtivosDesejados.has(a.id) ? ' selected' : '');
       chip.textContent = a.nome;
+      if(gestante && nivelGestantes(a) === 'sem_estudos'){
+        const av = document.createElement('span');
+        av.className = 'chip-aviso-gestante';
+        av.textContent = ' · sem estudos na gestação';
+        chip.title = 'Sem estudos de segurança na gestação/lactação: usar com orientação médica.';
+        chip.appendChild(av);
+      }
       chip.addEventListener('click', () => {
         if(skcAtivosDesejados.has(a.id)) skcAtivosDesejados.delete(a.id);
         else skcAtivosDesejados.add(a.id);
@@ -490,6 +498,7 @@
      da lista de ingredientes (pontosDeAtencao, em catalogo.js). Não julga o produto: diz se serve
      para ESTA cliente agora. Evitar agora > Usar com atenção > Combina. */
   const ATIVOS_IRRITANTES = ['retinol', 'retinal', 'acido-glicolico', 'acido-salicilico', 'acido-latico', 'acido-mandelico', 'acido-azelaico', 'vitamina-c', 'lha'];
+  function nivelGestantes(a){ return a.gestantesNivel || (a.gestantes ? 'sim' : 'nao'); }
   function perfilDaClienteAtual(){
     const perf = (typeof skcPerfilCliente !== 'undefined') ? skcPerfilCliente : null;
     return (perf && currentPatient && perf.pid === currentPatient.id) ? perf : null;
@@ -506,9 +515,11 @@
     const evitar = t => ({ nivel: 'evitar', ordem: 2, icone: '✕', texto: '<b>Evitar agora:</b> ' + t });
     const atencao = t => ({ nivel: 'atencao', ordem: 1, icone: '!', texto: '<b>Usar com atenção:</b> ' + t });
 
+    const fase = perf.gestante ? 'na gestação' : 'na lactação';
+    const semEstudos = (perf.gestante || perf.lactante) ? ativos.filter(a => nivelGestantes(a) === 'sem_estudos') : [];
     if(perf.gestante || perf.lactante){
-      const proibidos = ativos.filter(a => !a.gestantes);
-      if(proibidos.length) return evitar(`tem ${esc(proibidos.map(nomeAtivo).join(', '))}, sem liberação ${perf.gestante ? 'na gestação' : 'na lactação'} no Dicionário de Ativos.`);
+      const proibidos = ativos.filter(a => nivelGestantes(a) === 'nao');
+      if(proibidos.length) return evitar(`tem ${esc(proibidos.map(nomeAtivo).join(', '))}, contraindicado ${fase} no Dicionário de Ativos.`);
     }
     if(perf.alergia){
       const al = perf.alergia.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -523,6 +534,7 @@
         if(hit) return evitar(`contém ${esc(hit)}, e ${esc(perf.nome)} tem alergia declarada (${esc(perf.alergia)}).`);
       }
     }
+    if(semEstudos.length) return atencao(`tem ${esc(semEstudos.map(nomeAtivo).join(', '))}, sem estudos de segurança ${fase}. Usar com orientação médica.`);
     if(perf.sensivel || perf.rosacea){
       const pele = perf.rosacea ? 'com rosácea' : 'sensível';
       for(const id of ['fragrancia', 'alergenos', 'alcool', 'oleos', 'conservantes']){
