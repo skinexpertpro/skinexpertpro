@@ -485,6 +485,64 @@
     showToast('Sugestões aplicadas com base no objetivo!');
   });
 
+  /* ---------- Compatibilidade do produto com a cliente (Plano de SkinCare) ----------
+     Vem da anamnese e da avaliação (skcPerfilCliente, em plano-skincare.js) e dos pontos de atenção
+     da lista de ingredientes (pontosDeAtencao, em catalogo.js). Não julga o produto: diz se serve
+     para ESTA cliente agora. Evitar agora > Usar com atenção > Combina. */
+  const ATIVOS_IRRITANTES = ['retinol', 'retinal', 'acido-glicolico', 'acido-salicilico', 'acido-latico', 'acido-mandelico', 'acido-azelaico', 'vitamina-c', 'lha'];
+  function perfilDaClienteAtual(){
+    const perf = (typeof skcPerfilCliente !== 'undefined') ? skcPerfilCliente : null;
+    return (perf && currentPatient && perf.pid === currentPatient.id) ? perf : null;
+  }
+  function compatibilidadeComCliente(prod){
+    const perf = perfilDaClienteAtual();
+    if(!perf) return null;
+    const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const nomeAtivo = a => String(a.nome || '').split(' (')[0];
+    const ativos = (prod.ativos || []).map(id => ativosData.find(a => a.id === id)).filter(Boolean);
+    const pontos = (typeof pontosDeAtencao === 'function') ? pontosDeAtencao(prod.outrosIngredientes) : [];
+    const achou = id => { const r = pontos.find(x => x.id === id); return r && r.achados.length ? r : null; };
+    const lista = r => r.achados.map(a => a.nome).slice(0, 3).join(', ');
+    const evitar = t => ({ nivel: 'evitar', ordem: 2, icone: '✕', texto: '<b>Evitar agora:</b> ' + t });
+    const atencao = t => ({ nivel: 'atencao', ordem: 1, icone: '!', texto: '<b>Usar com atenção:</b> ' + t });
+
+    if(perf.gestante || perf.lactante){
+      const proibidos = ativos.filter(a => !a.gestantes);
+      if(proibidos.length) return evitar(`tem ${esc(proibidos.map(nomeAtivo).join(', '))}, sem liberação ${perf.gestante ? 'na gestação' : 'na lactação'} no Dicionário de Ativos.`);
+    }
+    if(perf.alergia){
+      const al = perf.alergia.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      if(/fragr|perfum|parfum|cheiro/.test(al)){
+        const r = achou('fragrancia') || achou('alergenos');
+        if(r) return evitar(`contém ${esc(lista(r))}, e ${esc(perf.nome)} tem alergia declarada a fragrância.`);
+      } else {
+        const palavras = al.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        const itens = (typeof separarInci === 'function') ? separarInci(prod.outrosIngredientes) : [];
+        const hit = itens.find(it => { const n = inciNormalizado(it); return palavras.some(w => n.includes(w)); })
+          || ativos.map(nomeAtivo).find(n => palavras.some(w => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(w)));
+        if(hit) return evitar(`contém ${esc(hit)}, e ${esc(perf.nome)} tem alergia declarada (${esc(perf.alergia)}).`);
+      }
+    }
+    if(perf.sensivel || perf.rosacea){
+      const pele = perf.rosacea ? 'com rosácea' : 'sensível';
+      for(const id of ['fragrancia', 'alergenos', 'alcool', 'oleos', 'conservantes']){
+        const r = achou(id);
+        if(r && !(id === 'alcool' && r.achados.every(a => a.noFim))) return atencao(`contém ${esc(r.rotulo.toLowerCase())} (${esc(lista(r))}), pode sensibilizar pele ${pele}. Fazer teste antes.`);
+      }
+      const fortes = ativos.filter(a => ATIVOS_IRRITANTES.includes(a.id));
+      if(fortes.length) return atencao(`tem ${esc(fortes.map(nomeAtivo).join(', '))}: em pele ${pele}, começar 2 a 3 vezes por semana e observar.`);
+    }
+    if(perf.acne || perf.oleosa){
+      const r = achou('comedogenicos');
+      if(r) return atencao(`contém ${esc(lista(r))}, que pode obstruir poros em pele ${perf.acne ? 'com acne' : 'oleosa'}.`);
+    }
+    const porque = [];
+    if(perf.gestante) porque.push('liberado na gestação');
+    else if(perf.lactante) porque.push('liberado na lactação');
+    if(perf.sensivel || perf.rosacea) porque.push('sem fragrância nem álcool secante');
+    return { nivel: 'ok', ordem: 0, icone: '✓', texto: `<b>Combina com ${esc(perf.nome)}</b>${porque.length ? ': ' + porque.join(', ') : ''}.` };
+  }
+
   function renderSkcProdutosEncontrados(){
     const container = document.getElementById('skcProdutosEncontrados');
     container.innerHTML = '';
@@ -522,8 +580,12 @@
     });
     const ativosDoProduto = p => (ativosPorProduto.get(p.id) || { ids: [] }).ids;
     const qtdAtivosDoProduto = p => ativosDoProduto(p).length;
+    const compatCache = new Map();
+    const compatDe = p => { if(!compatCache.has(p.id)) compatCache.set(p.id, compatibilidadeComCliente(p)); return compatCache.get(p.id); };
+    const ordemCompat = p => { const c = compatDe(p); return c ? c.ordem : 0; };
     const ordenar = (a, b) => (qtdAtivosDoProduto(b) - qtdAtivosDoProduto(a)) ||
-      (((ativosPorProduto.get(b.id) || {}).marcados || 0) - ((ativosPorProduto.get(a.id) || {}).marcados || 0));
+      (((ativosPorProduto.get(b.id) || {}).marcados || 0) - ((ativosPorProduto.get(a.id) || {}).marcados || 0)) ||
+      (ordemCompat(a) - ordemCompat(b)) || ((b.nota || 0) - (a.nota || 0));
     let encontrados;
     if(funcoesAtivas.length > 0){
       // Tipo de produto escolhido: mostra TODOS desse tipo (ex.: os 14 protetores solares).
@@ -550,7 +612,8 @@
     if(funcoesAtivas.length > 0){
       const comAtivos = skcAtivosDesejados.size ? encontrados.filter(p => qtdAtivosDoProduto(p) > 0).length : 0;
       resumo.textContent = `${encontrados.length} produto(s) de ${funcoesAtivas.join(', ')}` +
-        (skcAtivosDesejados.size ? ` · ${comAtivos} com os ativos escolhidos (aparecem primeiro)` : '');
+        (skcAtivosDesejados.size ? ` · ${comAtivos} com os ativos escolhidos (aparecem primeiro)` : '') +
+        (perfilDaClienteAtual() ? ' · ordenados por compatibilidade com a cliente e nota' : '');
       resumo.hidden = false;
     }
 
@@ -562,7 +625,8 @@
       const onNoite = routineEntries.some(e => e.product.id === prod.id && e.period === 'noite');
 
       const card = document.createElement('div');
-      card.className = 'product-detail-card';
+      const compat = compatDe(prod);
+      card.className = 'product-detail-card' + (compat && compat.nivel === 'evitar' ? ' compat-evitar' : '');
       const imgSrc = prod.image || 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2216%22%20fill%3D%22%23f4ede8%22/%3E%3Cpath%20d%3D%22M40%2028h20v9l7%207v42a5%205%200%2001-5%205H38a5%205%200%2001-5-5V44l7-7z%22%20fill%3D%22none%22%20stroke%3D%22%238a7060%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Cline%20x1%3D%2240%22%20y1%3D%2250%22%20x2%3D%2260%22%20y2%3D%2250%22%20stroke%3D%22%238a7060%22%20stroke-width%3D%224%22/%3E%3C/svg%3E';
 
       const whyItems = ativosMatch.map(a => `<div class="product-detail-why-item"><b>${a.nome}:</b> ${a.mecanismo || 'Ativo relacionado ao objetivo informado.'}</div>`).join('');
@@ -573,8 +637,10 @@
           <div class="product-detail-top">
             <div class="product-detail-name">${prod.name}</div>
             <div class="product-detail-brand">${prod.brand}${prod.price ? ' · ' + faixaDePrecoUnica(prod.price, prod.apenasBrasil) : ''}</div>
+            ${prod.nota != null && typeof notaLinhaHTML === 'function' ? notaLinhaHTML(prod.nota) : ''}
             ${prod.category ? `<span class="category-chip" style="margin-top:4px;">${prod.category}</span>` : ''}
           </div>
+          ${compat ? `<div class="compat ${compat.nivel}"><span aria-hidden="true">${compat.icone}</span><span>${compat.texto}</span></div>` : ''}
           ${prod.func ? `<div class="product-detail-func">${prod.func}</div>` : ''}
           ${ativosMatch.length > 0 ? `
           <div class="product-detail-why">

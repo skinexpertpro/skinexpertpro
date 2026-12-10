@@ -33,6 +33,7 @@
      Junta o que já se sabe (última anamnese, avaliação da pele e país de residência),
      mostra um resumo "Buscando para" e já liga o filtro de gestante/lactante. */
   let skcResumoSeq = 0;
+  let skcPerfilCliente = null; // o que a anamnese e a avaliação dizem da cliente, para a compatibilidade dos produtos
   let skcGestanteAutoPara = null; // paciente para quem o filtro de gestante já foi ligado automaticamente
 
   function lerAvaliacaoDaTela(){
@@ -126,6 +127,20 @@
     if(gestante) itens.push({ txt: 'Gestante', cls: 'atencao' });
     if(lactante) itens.push({ txt: 'Lactante', cls: 'atencao' });
     if(sist && sist.alergias === 'Sim') itens.push({ rot: 'Alergia', txt: sist.alergia_tipo || 'não especificada', cls: 'alergia' });
+
+    // Perfil para o selo de compatibilidade dos Produtos Encontrados (Combina / Usar com atenção / Evitar agora)
+    const condicoes = av.condicoes || [];
+    skcPerfilCliente = {
+      pid: p.id,
+      nome: String(p.name || 'a cliente').trim().split(/\s+/)[0],
+      gestante, lactante,
+      sensivel: /sens[ií]vel/i.test(av.tipoPele || ''),
+      rosacea: condicoes.includes('Rosácea'),
+      acne: condicoes.some(c => /^Acne/.test(c)),
+      oleosa: /oleosa/i.test(av.tipoPele || ''),
+      alergia: (sist && sist.alergias === 'Sim') ? String(sist.alergia_tipo || '').trim() : '',
+    };
+    try{ if(typeof renderSkcProdutosEncontrados === 'function') renderSkcProdutosEncontrados(); }catch(e){}
 
     const pais = String(p.pais || '').trim();
     if(pais) itens.push({ txt: 'Mora ' + (/brasil|brazil/i.test(pais) ? 'no Brasil' : 'em ' + pais) });

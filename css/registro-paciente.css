@@ -675,3 +675,11 @@
 .cfg-logo-remover{ border:0; background:none; padding:0; color:#8c2440; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; }
 .cfg-logo-remover[hidden]{ display:none; }
 .cfg-logo-dica{ margin:0; font-size:12px; color: var(--text-muted); line-height:1.45; }
+
+/* ---------- Plano de SkinCare: compatibilidade do produto com a cliente ---------- */
+.compat{ display:flex; align-items:flex-start; gap:6px; margin-top:8px; padding:7px 9px; border-radius:9px; font-size:11px; line-height:1.4; font-weight:600; }
+.compat b{ font-weight:800; }
+.compat.ok{ background: var(--green-bg); color: var(--green-text); }
+.compat.atencao{ background:#fff4e5; color:#8a4b00; }
+.compat.evitar{ background:#fdecec; color:#a12a2a; }
+.product-detail-card.compat-evitar{ opacity:.72; }
