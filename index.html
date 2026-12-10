@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261203a">
 <link rel="stylesheet" href="css/anamnese.css?v=20261203c">
 <link rel="stylesheet" href="css/rotina-skincare.css?v=20261204b">
-<link rel="stylesheet" href="css/catalogo.css?v=20261207d">
+<link rel="stylesheet" href="css/catalogo.css?v=20261210n">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
 <link rel="stylesheet" href="css/mensagens.css?v=20261122e">
@@ -2001,6 +2001,20 @@
               <option>Protetor Solar</option>
             </select>
           </div>
+          <div class="select-box">
+            <select id="catalogoNota" aria-label="Filtrar por nota" style="border:none; outline:none; background:transparent; font-family:inherit; font-size:14px; font-weight:600; color: var(--text-dark); appearance:none; padding-right:4px;">
+              <option value="">Nota: Todas</option>
+              <option value="4.5">Nota: 4,5 ou mais</option>
+              <option value="4">Nota: 4 estrelas ou mais</option>
+              <option value="3">Nota: 3 estrelas ou mais</option>
+            </select>
+          </div>
+          <div class="select-box">
+            <select id="catalogoOrdenar" aria-label="Ordenar produtos" style="border:none; outline:none; background:transparent; font-family:inherit; font-size:14px; font-weight:600; color: var(--text-dark); appearance:none; padding-right:4px;">
+              <option value="nome">Ordenar: A–Z</option>
+              <option value="nota">Ordenar: Maior nota</option>
+            </select>
+          </div>
           <div class="spacer-flex"></div>
         </div>
 
@@ -2050,6 +2064,7 @@
           <div class="produto-header-info">
             <div class="produto-title" id="produtoNome">—</div>
             <div class="produto-brand" id="produtoMarca">—</div>
+            <div class="nota-wrap" id="produtoNotaWrap" hidden></div>
             <div class="produto-meta-row">
               <span class="category-chip" id="produtoCategoria">—</span>
             </div>
@@ -3495,7 +3510,7 @@
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261209a"></script>
 <script src="js/plano-skincare.js?v=20261209e"></script>
-<script src="js/catalogo.js?v=20261207c"></script>
+<script src="js/catalogo.js?v=20261210n"></script>
 <script src="js/planos.js?v=20261126c"></script>
 <script src="js/agenda.js?v=20261127e"></script>
 <script src="js/agenda-estudio.js?v=20261104a"></script>

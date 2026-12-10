@@ -323,8 +323,13 @@
       const matchesSearch = !termo || semAcentoCat(p.name).includes(termo) || semAcentoCat(p.brand).includes(termo)
         || (p.ativos || []).some(a => semAcentoCat(a).includes(termoAtivo));
       const matchesCategory = !categoryFilter || p.category === categoryFilter;
-      return matchesSearch && matchesCategory;
+      const notaMin = parseFloat((document.getElementById('catalogoNota') || {}).value || '0') || 0;
+      const matchesNota = !notaMin || (p.nota != null && p.nota >= notaMin);
+      return matchesSearch && matchesCategory && matchesNota;
     }).sort((x, y) => String(x.name).localeCompare(String(y.name), 'pt-BR'));
+    if(((document.getElementById('catalogoOrdenar') || {}).value) === 'nota'){
+      filtered.sort((x, y) => (y.nota || 0) - (x.nota || 0) || String(x.name).localeCompare(String(y.name), 'pt-BR'));
+    }
     renderFaixaMarcas(filtered);
     if(catalogoMarca){
       const soDaMarca = filtered.filter(p => semAcentoCat(p.brand) === catalogoMarca);
@@ -386,7 +391,7 @@
             ${p.image
               ? `<span class="img-zoomavel mini cat-thumb produto-card-foto" role="button" tabindex="0" title="Ver imagem maior"><img src="${p.image}" alt="${escCat(p.name)}"><span class="img-zoom-hint">${ICONE_LUPA}</span></span>`
               : `<div class="produto-card-foto vazio"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2h6v3.5l2 2V20a2 2 0 01-2 2H9a2 2 0 01-2-2V7.5l2-2z"/></svg></div>`}
-            <div class="produto-card-id"><div class="ativo-card-name">${escCat(p.name)}</div><div class="produto-card-marca">${escCat(p.brand)}</div></div>
+            <div class="produto-card-id"><div class="ativo-card-name">${escCat(p.name)}</div><div class="produto-card-marca">${escCat(p.brand)}</div>${p.nota != null ? notaLinhaHTML(p.nota) : ''}</div>
           </div>
           <div class="ativo-card-desc produto-card-desc">${escCat(p.func || '')}</div>
           <div class="produto-card-preco">${faixaDePrecoCompacta(p.price, p.apenasBrasil)}</div>
@@ -420,6 +425,7 @@
     });
   });
   document.getElementById('catalogoCategoria').addEventListener('change', () => renderCatalogo());
+  ['catalogoNota', 'catalogoOrdenar'].forEach(id => { const el = document.getElementById(id); if(el) el.addEventListener('change', () => renderCatalogo()); });
 
   /* ---------- Visualizar imagem em tela cheia (produtos do catálogo) ---------- */
   function abrirImagemTelaCheia(src, titulo, subtitulo){
@@ -479,6 +485,125 @@
 
   const ICONE_LUPA = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>';
 
+  /* ---------- Nota Skin Expert ----------
+     A nota (1 a 5) é igual para todas as clientes: eficácia da fórmula 50% + sinergia dos ativos 25% + custo-benefício 25%.
+     É calculada no cadastro do produto (skill cadastrar-produto-catalogo) e fica nas colunas nota*, nota_motivos.
+     Os pontos de atenção (fragrância, alérgenos etc.) são detectados aqui pela lista de ingredientes e NÃO mudam a nota. */
+  const ESTRELA_PATH = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
+  function estrelasHTML(n, tam){
+    tam = tam || 14;
+    let out = '';
+    for(let i = 0; i < 5; i++){
+      const r = n - i;
+      const pct = r >= 1 ? 100 : (r >= 0.5 ? 50 : 0);
+      out += `<span class="nota-estrela" style="width:${tam}px;height:${tam}px"><svg viewBox="0 0 24 24" width="${tam}" height="${tam}"><path d="${ESTRELA_PATH}" fill="#e3d6c3"/></svg><span class="nota-estrela-cheia" style="width:${pct}%"><svg viewBox="0 0 24 24" width="${tam}" height="${tam}"><path d="${ESTRELA_PATH}" fill="currentColor"/></svg></span></span>`;
+    }
+    return `<span class="nota-estrelas" role="img" aria-label="${notaTexto(n)} de 5 estrelas">${out}</span>`;
+  }
+  function notaTexto(n){ return Number(n).toFixed(1).replace('.', ','); }
+  function notaLinhaHTML(n){
+    return `<div class="nota-linha">${estrelasHTML(n)}<span class="nota-valor">${notaTexto(n)}</span></div>`;
+  }
+
+  const PONTOS_ATENCAO = [
+    { id: 'fragrancia', sem: 'Sem fragrância', rotulo: 'Fragrância',
+      termos: ['parfum', 'fragrance', 'aroma', 'perfume'] },
+    { id: 'alergenos', sem: 'Sem alérgenos', rotulo: 'Alérgenos de fragrância',
+      termos: ['limonene', 'linalool', 'citronellol', 'geraniol', 'citral', 'eugenol', 'isoeugenol', 'coumarin', 'benzyl alcohol',
+        'benzyl salicylate', 'benzyl benzoate', 'benzyl cinnamate', 'hexyl cinnamal', 'butylphenyl methylpropional',
+        'alpha isomethyl ionone', 'hydroxycitronellal', 'cinnamal', 'cinnamyl alcohol', 'farnesol', 'amyl cinnamal',
+        'amylcinnamyl alcohol', 'anise alcohol', 'methyl 2 octynoate', 'evernia prunastri', 'evernia furfuracea',
+        'hydroxyisohexyl 3 cyclohexene carboxaldehyde'] },
+    { id: 'alcool', sem: 'Sem álcool secante', rotulo: 'Álcool secante',
+      termos: ['alcohol denat', 'sd alcohol', 'isopropyl alcohol', 'ethanol'], exatos: ['alcohol'] },
+    { id: 'conservantes', sem: 'Sem conservantes sensibilizantes', rotulo: 'Conservantes sensibilizantes',
+      termos: ['methylisothiazolinone', 'methylchloroisothiazolinone', 'dmdm hydantoin', 'imidazolidinyl urea', 'diazolidinyl urea',
+        'quaternium 15', 'formaldehyde', 'sodium hydroxymethylglycinate', '2 bromo 2 nitropropane', 'iodopropynyl butylcarbamate'] },
+    { id: 'oleos', sem: 'Sem óleos essenciais', rotulo: 'Óleos essenciais', oleoEssencial: true,
+      termos: ['lavandula', 'citrus', 'mentha', 'eucalyptus', 'melaleuca', 'rosmarinus', 'pelargonium', 'cymbopogon', 'cananga',
+        'origanum', 'cinnamomum', 'eugenia caryophyllus', 'salvia', 'juniperus', 'cupressus', 'ocimum', 'rosa damascena',
+        'boswellia', 'pogostemon', 'thymus', 'litsea', 'chamomilla recutita flower oil', 'santalum'] },
+    { id: 'comedogenicos', sem: 'Sem comedogênicos', rotulo: 'Comedogênicos', soRelevante: true,
+      termos: ['isopropyl myristate', 'isopropyl palmitate', 'isopropyl isostearate', 'cocos nucifera oil', 'theobroma cacao seed butter',
+        'ethylhexyl palmitate', 'myristyl myristate', 'laureth 4', 'acetylated lanolin', 'triticum vulgare germ oil', 'octyl palmitate'] },
+  ];
+  function pontosDeAtencao(inciTexto){
+    const partes = separarInci(inciTexto);
+    const itens = partes.map(inciNormalizado);
+    const n = itens.length;
+    return PONTOS_ATENCAO.map(regra => {
+      const achados = [];
+      itens.forEach((item, idx) => {
+        const bate = (regra.exatos || []).some(t => item === t)
+          || regra.termos.some(t => item === t || (item.startsWith(t) && /^[ (\/*]/.test(item.slice(t.length))));
+        if(!bate) return;
+        if(regra.oleoEssencial && !/\boil\b/.test(item)) return;              // só óleos (não extratos)
+        if(regra.oleoEssencial && /seed oil|kernel oil|fruit oil/.test(item)) return; // óleos vegetais, não essenciais
+        const noFim = n >= 6 && (idx + 1) / n > 2 / 3;
+        if(regra.soRelevante && noFim) return;                               // comedogênico em traço não conta
+        achados.push({ nome: partes[idx], noFim });
+      });
+      return Object.assign({}, regra, { achados });
+    });
+  }
+
+  function fecharNotaPopover(){
+    const pop = document.querySelector('.nota-popover');
+    if(pop) pop.hidden = true;
+    const btn = document.querySelector('.nota-botao');
+    if(btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function renderNotaProduto(p){
+    const wrap = document.getElementById('produtoNotaWrap');
+    if(!wrap) return;
+    if(p.nota == null){ wrap.innerHTML = ''; wrap.hidden = true; return; }
+    wrap.hidden = false;
+    const m = p.notaMotivos || {};
+    const barra = (rot, peso, v, motivo) => v == null ? '' : `
+      <div class="nota-pop-barra">
+        <div class="nota-pop-barra-topo"><span>${rot} <span class="nota-pop-peso">· peso ${peso}</span></span><span>${notaTexto(v)}</span></div>
+        <div class="nota-barra"><div style="width:${Math.round(v / 5 * 100)}%"></div></div>
+        ${motivo ? `<div class="nota-pop-motivo">${escCat(motivo)}</div>` : ''}
+      </div>`;
+    const pontos = pontosDeAtencao(p.outrosIngredientes).map(r => r.achados.length
+      ? `<span class="nota-ponto atencao" title="${escCat(r.achados.map(a => a.nome + (a.noFim ? ' (fim da lista)' : '')).join(', '))}">! ${escCat(r.rotulo)}: ${escCat(r.achados.map(a => a.nome).join(', '))}</span>`
+      : `<span class="nota-ponto">✓ ${escCat(r.sem)}</span>`).join('');
+    const revisada = p.notaRevisadaEm ? new Date(p.notaRevisadaEm + 'T12:00:00').toLocaleDateString('pt-BR') : '';
+    wrap.innerHTML = `
+      <button type="button" class="nota-linha nota-botao" aria-expanded="false" aria-haspopup="dialog">
+        ${estrelasHTML(p.nota)}<span class="nota-valor">${notaTexto(p.nota)}</span><span class="nota-fonte">Nota Skin Expert</span>
+        <svg class="nota-seta" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="nota-popover" role="dialog" aria-label="Por que essa nota" hidden>
+        <div class="nota-pop-topo">
+          <div class="nota-pop-resumo"><div class="nota-pop-num">${notaTexto(p.nota)}</div><div>${estrelasHTML(p.nota, 16)}<div class="nota-pop-sub">Por que essa nota</div></div></div>
+          <button type="button" class="nota-pop-fechar" aria-label="Fechar">×</button>
+        </div>
+        <div class="nota-pop-barras">
+          ${barra('Eficácia da fórmula', '50%', p.notaEficacia, m.eficacia)}
+          ${barra('Sinergia dos ativos', '25%', p.notaSinergia, m.sinergia)}
+          ${barra('Custo-benefício', '25%', p.notaCusto, m.custo)}
+        </div>
+        <div class="nota-pop-pontos">
+          <div class="nota-pop-titulo">Pontos de atenção</div>
+          <div class="nota-pop-chips">${pontos}</div>
+        </div>
+        <div class="nota-pop-rodape">Os pontos de atenção não mudam a nota. Média: eficácia 50%, sinergia 25%, custo-benefício 25%.${revisada ? ' Revisada em ' + revisada + '.' : ''}</div>
+      </div>`;
+    const btn = wrap.querySelector('.nota-botao');
+    const pop = wrap.querySelector('.nota-popover');
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const abrir = pop.hidden;
+      pop.hidden = !abrir;
+      btn.setAttribute('aria-expanded', String(abrir));
+    });
+    pop.addEventListener('click', (e) => e.stopPropagation());
+    wrap.querySelector('.nota-pop-fechar').addEventListener('click', fecharNotaPopover);
+  }
+  document.addEventListener('click', fecharNotaPopover);
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') fecharNotaPopover(); });
+
   function openProduto(productId){
     const p = products.find(x => x.id === productId);
     if(!p) return;
@@ -489,6 +614,7 @@
     document.getElementById('produtoMarca').textContent = p.brand;
     document.getElementById('produtoCategoria').textContent = p.category;
     document.getElementById('produtoPreco').innerHTML = faixaDePrecoLinhas(p.price, p.apenasBrasil);
+    renderNotaProduto(p);
     document.getElementById('produtoDescricao').textContent = p.func;
     document.getElementById('produtoInstrucoes').textContent = p.usage;
 
@@ -567,6 +693,12 @@
         usage: p.modo_uso,
         ativos: p.ativos || [],
         outrosIngredientes: p.outros_ingredientes,
+        nota: p.nota != null ? parseFloat(p.nota) : null,
+        notaEficacia: p.nota_eficacia != null ? parseFloat(p.nota_eficacia) : null,
+        notaSinergia: p.nota_sinergia != null ? parseFloat(p.nota_sinergia) : null,
+        notaCusto: p.nota_custo != null ? parseFloat(p.nota_custo) : null,
+        notaMotivos: p.nota_motivos || {},
+        notaRevisadaEm: p.nota_revisada_em || null,
       }));
 
       produtosCarregadosEm = Date.now();
