@@ -253,11 +253,15 @@ function historicoPlanoCorpoHTML(plano){
       fim = `até ${d.getDate()} de ${monthNames[d.getMonth()].toLowerCase()}`;
     }
   }catch(e){}
-  const total = (plano.manha || []).length + (plano.noite || []).length;
+  // Conta cada produto uma vez só (o mesmo produto de manhã e à noite não conta em dobro)
+  const chaveProd = p => String(p.id || p.productId || ((p.name || '') + '|' + (p.brand || ''))).trim().toLowerCase();
+  const nManha = (plano.manha || []).length, nNoite = (plano.noite || []).length;
+  const total = new Set([...(plano.manha || []), ...(plano.noite || [])].map(chaveProd)).size;
+  const detTotal = nManha && nNoite ? `${nManha} de manhã · ${nNoite} à noite` : (nManha ? 'só de manhã' : (nNoite ? 'só à noite' : ''));
   const topo = `<div class="hp-topo">
       <div class="hv-it"><span class="hv-r">Objetivo</span><span class="hv-v${plano.objetivo ? '' : ' vazio'}">${esc(plano.objetivo || 'Não informado')}</span></div>
       <div class="hv-it"><span class="hv-r">Acompanhamento</span><span class="hv-v${plano.duracao ? '' : ' vazio'}">${plano.duracao ? esc(plano.duracao) + ' dias' : 'Não informado'}</span>${fim ? `<span class="hv-x">${fim}</span>` : ''}</div>
-      <div class="hv-it"><span class="hv-r">Produtos no plano</span><span class="hv-v">${total} ${total === 1 ? 'indicação' : 'indicações'}</span><span class="hv-x">manhã e noite</span></div>
+      <div class="hv-it"><span class="hv-r">Produtos no plano</span><span class="hv-v">${total} ${total === 1 ? 'produto' : 'produtos'}</span>${detTotal ? `<span class="hv-x">${detTotal}</span>` : ''}</div>
     </div>`;
 
   const SOL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
