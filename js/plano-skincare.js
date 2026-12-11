@@ -332,7 +332,10 @@
     const badges = [];
     if(sist.gestante === 'Sim') badges.push({ tipo:'atencao', label:'Atenção', valor:'Gestante' });
     if(sist.lactante === 'Sim') badges.push({ tipo:'atencao', label:'Atenção', valor:'Lactante' });
-    if(sist.alergias === 'Sim') badges.push({ tipo:'alergia', label:'Alergia', valor: sist.alergia_tipo || 'Não especificada' });
+    if(sist.alergias === 'Sim'){
+      const alergiaTxt = String(sist.alergia_tipo || '').trim().replace(/[\s,;.\-]+$/, '');
+      badges.push({ tipo:'alergia', label:'Alergia', valor: alergiaTxt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') || 'Não especificada' });
+    }
 
     badgesEl.innerHTML = badges.map(b => `
       <div class="patient-alert-badge ${b.tipo}">

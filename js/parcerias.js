@@ -412,8 +412,8 @@
     b = document.createElement('button');
     b.type = 'button'; b.id = 'btnIndicarColega'; b.className = 'parc-btn-indicar'; b.hidden = true;
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 00-6 6v5"/></svg>Indicar para colega';
-    const badges = document.getElementById('patientHeaderBadges');
-    if(badges) badges.insertAdjacentElement('afterend', b); else linha.appendChild(b);
+    const status = linha.querySelector('.dd-status');
+    if(status) linha.insertBefore(b, status); else linha.appendChild(b);
     b.addEventListener('click', abrirIndicar);
     return b;
   }
