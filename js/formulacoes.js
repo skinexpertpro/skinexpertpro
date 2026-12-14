@@ -766,6 +766,8 @@
     grupos.forEach(g => {
       const itens = Array.isArray(g.itens) ? g.itens : [];
       if(!itens.length) return;
+      // Grupos fora da busca ("Não confundir", relacionados etc.) são só controle interno: não aparecem na ficha
+      if(g.detectar === false) return;
       totalInci += itens.length;
       const t = document.createElement('div'); t.className = 'inci-grupo-titulo' + (g.detectar === false && g.alerta !== false ? ' alerta' : ''); t.textContent = g.titulo || '';
       corpoGrupos.appendChild(t);
