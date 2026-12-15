@@ -760,8 +760,8 @@
           else if(h > maxSize){ w = Math.round(w * maxSize / h); h = maxSize; }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
+          const ctx2d = canvas.getContext('2d'); ctx2d.imageSmoothingQuality = 'high'; ctx2d.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.88));
         };
         img.onerror = reject;
         img.src = e.target.result;
@@ -783,10 +783,10 @@
           else if(h > maxSize){ w = Math.round(w * maxSize / h); h = maxSize; }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const ctx2d = canvas.getContext('2d'); ctx2d.imageSmoothingQuality = 'high'; ctx2d.drawImage(img, 0, 0, w, h);
           canvas.toBlob((blob) => {
             if(blob) resolve(blob); else reject(new Error('Falha ao gerar imagem'));
-          }, 'image/jpeg', 0.82);
+          }, 'image/jpeg', 0.88);
         };
         img.onerror = reject;
         img.src = e.target.result;
@@ -833,7 +833,7 @@
       if(isPacienteReal(currentPatient)){
         // Paciente real: a foto vai pro Supabase Storage (bucket fotos-evolucao)
         let blob;
-        try { blob = await resizeImageFileToBlob(await prepararImagem(file), 900); }
+        try { blob = await resizeImageFileToBlob(await prepararImagem(file), 2048); }
         catch(e){ falhas.push(file.name + (ehHeic(file) ? ' (foto HEIC do iPhone que não conseguimos converter)' : ' (não foi possível processar)')); continue; }
 
         const fotoPath = `${userId}/${currentPatient.id}/${Date.now()}-${i}.jpg`;
@@ -859,7 +859,7 @@
       } else {
         // Paciente de demonstração: só em memória
         let fotoDataUrl;
-        try { fotoDataUrl = await resizeImageFile(await prepararImagem(file), 900); }
+        try { fotoDataUrl = await resizeImageFile(await prepararImagem(file), 2048); }
         catch(e){ falhas.push(file.name + (ehHeic(file) ? ' (foto HEIC do iPhone que não conseguimos converter)' : ' (não foi possível processar)')); continue; }
         fotosEvolucaoDemo.push({ id: 'demo-' + Date.now() + '-' + i, data_foto: dataFoto, etiqueta, observacoes, foto_url: fotoDataUrl });
       }
