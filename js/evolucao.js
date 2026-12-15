@@ -353,25 +353,25 @@
     if(sub){ ctx.font = '500 30px Inter, Arial, sans-serif'; ctx.fillStyle = '#f0dcc0'; ctx.fillText(sub, cx, yy + 124); }
   }
   // Monta a imagem 1080×1920 (ou a prévia, em escala menor) num canvas.
-  function montarStories(c, ia, idp, fa, fd, da, dd, escala){
+  function montarStories(c, ia, idp, fa, fd, da, dd, escala, invertido){
     const W = Math.round(1080 * escala), H = Math.round(1920 * escala), meio = H / 2, gap = Math.max(2, Math.round(4 * escala));
     c.width = W; c.height = H;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
     const caixas = {
-      antes: desenharFoto(ctx, ia, 0, 0, W, meio - gap, ajusteDe(fa)),
-      depois: desenharFoto(ctx, idp, 0, meio + gap, W, meio - gap, ajusteDe(fd))
+      antes: desenharFoto(ctx, ia, 0, invertido ? meio + gap : 0, W, meio - gap, ajusteDe(fa)),
+      depois: desenharFoto(ctx, idp, 0, invertido ? 0 : meio + gap, W, meio - gap, ajusteDe(fd))
     };
     ctx.save(); ctx.scale(escala, escala);
     const lw = Math.max(larguraRotulo(ctx, 'Antes', dataCurta(da)), larguraRotulo(ctx, 'Depois', dataCurta(dd)));
-    rotulo(ctx, 'Antes', dataCurta(da), 1080, 960 - 44, true, lw);
-    rotulo(ctx, 'Depois', dataCurta(dd), 1080, 960 + 44, false, lw);
+    rotulo(ctx, 'Antes', dataCurta(da), 1080, invertido ? 960 + 44 : 960 - 44, !invertido, lw);
+    rotulo(ctx, 'Depois', dataCurta(dd), 1080, invertido ? 960 - 44 : 960 + 44, !!invertido, lw);
     ctx.restore();
     return { W, H, meio, caixas };
   }
 
   // ---------- Janela "Ajustar fotos" ----------
-  const aj = { aberto: false, lado: 'antes', ia: null, idp: null, fa: null, fd: null, da: '', dd: '', info: null, toques: new Map(), dist0: 0, z0: 1 };
+  const aj = { aberto: false, lado: 'antes', ia: null, idp: null, fa: null, fd: null, da: '', dd: '', info: null, toques: new Map(), dist0: 0, z0: 1, invertido: false };
   const ajCanvas = $('evoAjCanvas');
   function ajFotoAtual(){ return aj.lado === 'antes' ? aj.fa : aj.fd; }
   function ajGarantir(f){ if(f && !ajustes[f.id]) ajustes[f.id] = AJ_PADRAO(); return f ? ajustes[f.id] : AJ_PADRAO(); }
@@ -380,17 +380,20 @@
     const larg = ajCanvas.clientWidth || 270;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const escala = (larg * dpr) / 1080;
-    aj.info = montarStories(ajCanvas, aj.ia, aj.idp, aj.fa, aj.fd, aj.da, aj.dd, escala);
+    aj.info = montarStories(ajCanvas, aj.ia, aj.idp, aj.fa, aj.fd, aj.da, aj.dd, escala, aj.invertido);
     aj.info.escalaCss = larg / aj.info.W; // px na tela por px do canvas
     // contorno dourado na foto escolhida
     const ctx = ajCanvas.getContext('2d'), m = aj.info.meio, W = aj.info.W, lw = Math.max(3, 3 * dpr);
     ctx.save(); ctx.strokeStyle = '#c9a063'; ctx.lineWidth = lw;
-    if(aj.lado === 'antes') ctx.strokeRect(lw / 2, lw / 2, W - lw, m - lw - 2); else ctx.strokeRect(lw / 2, m + 2 + lw / 2, W - lw, m - lw - 2);
+    const emCima = (aj.lado === 'antes') !== aj.invertido;
+    if(emCima) ctx.strokeRect(lw / 2, lw / 2, W - lw, m - lw - 2); else ctx.strokeRect(lw / 2, m + 2 + lw / 2, W - lw, m - lw - 2);
     ctx.restore();
     const a = ajGarantir(ajFotoAtual());
     $('evoAjZoom').value = Math.round(a.z * 100);
     $('evoAjZoomValor').textContent = Math.round(a.z * 100) + '%';
-    $('evoAjDica').classList.toggle('depois', aj.lado === 'depois');
+    $('evoAjDica').classList.toggle('depois', !emCima);
+    const inv = $('evoAjInverter');
+    if(inv){ inv.setAttribute('aria-pressed', String(aj.invertido)); inv.lastChild.textContent = aj.invertido ? ' Colocar Antes em cima' : ' Colocar Depois em cima'; }
     document.querySelectorAll('.evo-aj-abas [role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.lado === aj.lado)));
   }
   function ajEscolherLado(lado){ aj.lado = lado; ajDesenhar(); }
@@ -430,7 +433,7 @@
     btn.disabled = true;
     try{
       const c = document.createElement('canvas');
-      montarStories(c, aj.ia, aj.idp, aj.fa, aj.fd, aj.da, aj.dd, 1);
+      montarStories(c, aj.ia, aj.idp, aj.fa, aj.fd, aj.da, aj.dd, 1, aj.invertido);
       const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92));
       if(!blob) throw new Error('blob');
       const cli = (typeof currentPatient !== 'undefined' && currentPatient) ? currentPatient.name : '';
@@ -451,7 +454,7 @@
   }
   if(ajCanvas){
     // Qual foto está sob o dedo (em cima = Antes, embaixo = Depois)
-    const ladoNoPonto = (ev) => { const r = ajCanvas.getBoundingClientRect(); return (ev.clientY - r.top) < r.height / 2 ? 'antes' : 'depois'; };
+    const ladoNoPonto = (ev) => { const r = ajCanvas.getBoundingClientRect(); const cima = (ev.clientY - r.top) < r.height / 2; return (cima !== aj.invertido) ? 'antes' : 'depois'; };
     ajCanvas.addEventListener('pointerdown', (ev) => {
       if(!aj.aberto) return;
       ajCanvas.setPointerCapture(ev.pointerId);
@@ -491,6 +494,7 @@
     document.querySelectorAll('.evo-aj-abas [role="tab"]').forEach(b => b.addEventListener('click', () => ajEscolherLado(b.dataset.lado)));
     $('evoAjZoom').addEventListener('input', (e) => { ajGarantir(ajFotoAtual()).z = (+e.target.value) / 100; ajDesenhar(); });
     $('evoAjGirar').addEventListener('click', () => { const a = ajGarantir(ajFotoAtual()); a.r = (a.r + 90) % 360; a.fx = 0; a.fy = 0; ajDesenhar(); });
+    if($('evoAjInverter')) $('evoAjInverter').addEventListener('click', () => { aj.invertido = !aj.invertido; ajDesenhar(); });
     $('evoAjRecomecar').addEventListener('click', () => { const f = ajFotoAtual(); if(f) ajustes[f.id] = AJ_PADRAO(); ajDesenhar(); });
     $('evoAjFechar').addEventListener('click', fecharAjuste);
     $('evoAjCancelar').addEventListener('click', fecharAjuste);
