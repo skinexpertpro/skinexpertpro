@@ -142,11 +142,11 @@
     if(real(p)){
       try{
         const { data } = await supabaseClient.from('anamneses').select('respondida_em, confirmada_em, estilo_vida, sistemica')
-          .eq('paciente_id', p.id).order('respondida_em', { ascending: false }).limit(1);
+          .eq('paciente_id', p.id).or('blocos.is.null,blocos.cs.["saude"]').order('respondida_em', { ascending: false }).limit(1);
         an = data && data[0] ? data[0] : null;
       }catch(e){}
     } else {
-      try{ const l = demoAnamnesesPorPaciente[p.id] || []; an = l[0] ? { respondida_em: l[0].respondida_em || null, estilo_vida: l[0].estilo_vida, sistemica: l[0].sistemica } : null; }catch(e){}
+      try{ const l = (demoAnamnesesPorPaciente[p.id] || []).filter(x => !Array.isArray(x.blocos) || x.blocos.includes('saude')); an = l[0] ? { respondida_em: l[0].respondida_em || null, estilo_vida: l[0].estilo_vida, sistemica: l[0].sistemica } : null; }catch(e){}
     }
     if(minhaVez !== seq || pac() !== p) return;
     const anItem = an

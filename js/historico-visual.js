@@ -190,6 +190,7 @@
         </div>` : ''}
         ${temFacial && temCorporal ? `<div class="hv-bloco"><div class="hv-sec">Corporal</div><div class="hv-mini">${corp || '<p class="hv-nao">Nada respondido.</p>'}</div></div>` : ''}
         ${!temFacial && obsHTML ? `<div class="hv-bloco">${obsHTML}</div>` : ''}
+        ${(a.extras || []).length ? `<div class="hv-bloco"><div class="hv-sec">Perguntas da profissional</div><div class="hv-mini">${a.extras.map(x => hvCartao(x.pergunta, x.resposta)).join('')}</div></div>` : ''}
       </div>`;
   }
 

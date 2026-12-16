@@ -93,10 +93,10 @@
     try{
       if(isPacienteReal(p)){
         const { data, error } = await supabaseClient.from('anamneses').select('sistemica')
-          .eq('paciente_id', p.id).order('respondida_em', { ascending: false }).limit(1);
+          .eq('paciente_id', p.id).or('blocos.is.null,blocos.cs.["saude"]').order('respondida_em', { ascending: false }).limit(1);
         if(!error && data && data[0]) return data[0].sistemica || {};
       } else {
-        const lista = demoAnamnesesPorPaciente[p.id] || [];
+        const lista = (demoAnamnesesPorPaciente[p.id] || []).filter(x => !Array.isArray(x.blocos) || x.blocos.includes('saude'));
         if(lista[0]) return lista[0].sistemica || {};
       }
     }catch(e){ console.warn('Busca guiada (anamnese):', e); }
@@ -319,12 +319,12 @@
       const { data, error } = await supabaseClient
         .from('anamneses')
         .select('sistemica')
-        .eq('paciente_id', p.id)
+        .eq('paciente_id', p.id).or('blocos.is.null,blocos.cs.["saude"]')
         .order('respondida_em', { ascending: false })
         .limit(1);
       if(!error && data && data[0]) sist = data[0].sistemica || {};
     } else {
-      const lista = demoAnamnesesPorPaciente[p.id] || [];
+      const lista = (demoAnamnesesPorPaciente[p.id] || []).filter(x => !Array.isArray(x.blocos) || x.blocos.includes('saude'));
       if(lista[0]) sist = lista[0].sistemica || {};
     }
     if(!sist || currentPatient !== p) return;

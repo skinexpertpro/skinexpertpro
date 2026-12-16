@@ -164,3 +164,37 @@
   .an-bloco-enviar{ margin-left:auto; height:32px; padding:0 14px; border-radius:999px; border:1px solid #94662a; background:#fff; color:#94662a; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
   .an-bloco-enviar:hover{ background:#fbf6ef; }
   @media (max-width:600px){ .an-bloco-nome{ min-width:0; flex:1 1 100%; } .an-bloco-enviar{ margin-left:0; } }
+
+  /* Aba Anamneses: cartões, troca Clínica/Facial/Corporal e perguntas da profissional */
+  .an-resumo{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+  .an-card{ background:#fff; border:1px solid var(--border); border-radius:18px; padding:18px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+  .an-card.ativo{ border:2px solid #94662a; padding:17px; }
+  .an-card-topo{ display:flex; gap:12px; align-items:center; }
+  .an-card-ic{ width:44px; height:44px; border-radius:12px; background:#f3e6d3; display:flex; align-items:center; justify-content:center; flex:none; }
+  .an-card-nome{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .an-card-nome b{ font-family:'Outfit', sans-serif; font-weight:600; font-size:17px; color:var(--text-dark); }
+  .an-card-nome small{ font-size:12.5px; color:var(--text-muted); line-height:1.35; }
+  .an-card .an-bloco-estado{ align-self:flex-start; }
+  .an-card-acoes{ display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+  .an-card-btn{ height:36px; padding:0 14px; border-radius:999px; border:1px solid #94662a; background:#fff; color:#94662a; font:inherit; font-size:13px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .an-card-btn:hover{ background:#fbf6ef; }
+  .an-card-btn.forte{ background:#7a1f3d; border-color:#7a1f3d; color:#fff; }
+  .an-card-btn.forte:hover{ background:#651834; }
+  .an-seg-linha{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:22px 0 16px; }
+  .an-seg{ display:inline-flex; gap:4px; padding:4px; background:#efe5d8; border-radius:999px; }
+  .an-seg button{ height:40px; padding:0 22px; border:none; border-radius:999px; background:transparent; color:var(--text-muted); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .an-seg button[aria-selected="true"]{ background:#fff; color:var(--text-dark); box-shadow:0 1px 4px rgba(74,21,36,.12); }
+  .an-seg-linha #btnEnviarVariasAn{ margin-left:auto; }
+  .an-extras-vazio{ font-size:13.5px; color:var(--text-muted); margin:0; }
+  .an-env-nota{ font-size:13px; line-height:1.45; color:#7a5320; background:#fdf3dc; border-radius:10px; padding:10px 12px; }
+  .perg-an-lista{ display:flex; flex-direction:column; gap:8px; max-height:46vh; overflow-y:auto; }
+  .perg-an-item{ display:flex; align-items:center; gap:12px; padding:10px 12px; border:1px solid var(--border); border-radius:12px; }
+  .perg-an-item.inativa .perg-an-txt b{ color:var(--text-muted); }
+  .perg-an-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .perg-an-txt b{ font-weight:600; font-size:14px; overflow-wrap:anywhere; }
+  .perg-an-txt small{ font-size:12px; color:var(--text-muted); }
+  .perg-an-nova{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .perg-an-nova input{ flex:1 1 220px; min-width:0; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:14px; }
+  .perg-an-nova select{ padding:10px 12px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:14px; background:#fff; }
+  @media (max-width:900px){ .an-resumo{ grid-template-columns:1fr; } .an-seg-linha #btnEnviarVariasAn{ margin-left:0; } }
+  .serv-an-item[hidden]{ display:none !important; }

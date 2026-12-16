@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/meu-negocio.css?v=20261127b">
 <link rel="stylesheet" href="css/parcerias.css?v=20261127b">
 <link rel="stylesheet" href="css/tutoriais.css?v=20261127b">
-<link rel="stylesheet" href="css/modais.css?v=20261216c">
+<link rel="stylesheet" href="css/modais.css?v=20261216d">
 <link rel="stylesheet" href="css/assinatura.css?v=20261127b">
 <link rel="stylesheet" href="css/plano-cliente.css?v=20261127b">
 <link rel="stylesheet" href="css/celular.css?v=20261129a">
@@ -182,13 +182,13 @@
   <div class="public-container">
     <div class="public-header">
       <div class="public-marca"><div class="brand-logo"></div><img class="marca-nome" src="img/logo-nome-escuro.png" alt="Skin Expert Pro"></div>
-      <h1>Ficha de Anamnese</h1>
+      <h1 id="publicAnamneseTitulo">Ficha de Anamnese</h1>
       <p id="publicPacienteSaudacao">Preencha com calma — suas respostas vão direto para a sua profissional.</p>
     </div>
 
     <div id="publicFormContent">
 
-      <div class="anamnese-card">
+      <div class="anamnese-card" data-bloco="saude">
         <div class="anamnese-title" style="margin-bottom:20px;">Anamnese Clínica</div>
                     <div class="form-grid">
               <div class="form-field">
@@ -300,7 +300,7 @@
             </div>
       </div>
 
-      <div class="anamnese-card">
+      <div class="anamnese-card" data-bloco="saude">
         <div class="anamnese-title" style="margin-bottom:20px;">Estilo de Vida</div>
                     <div class="form-grid">
               <div class="form-field">
@@ -546,6 +546,11 @@
                 <input type="text" id="pubCorpSensivel" placeholder="Ex: pés, abdômen">
               </div>
             </div>
+      </div>
+
+      <div class="anamnese-card" id="pubExtrasCard" style="display:none;">
+        <div class="anamnese-title" style="margin-bottom:16px;">Mais algumas perguntas</div>
+        <div class="form-grid" id="pubExtrasCampos"></div>
       </div>
 
       <div class="anamnese-card">
@@ -872,7 +877,7 @@
           </div>
           <div class="registro-tab" data-tab="anamnese">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3v2h6V3"/></svg>
-            <span class="rt-nome">Anamnese Clínica</span><span class="rt-curto" aria-hidden="true">Anamnese</span>
+            <span class="rt-nome">Anamneses</span><span class="rt-curto" aria-hidden="true">Anamneses</span>
           </div>
           <div class="registro-tab tab-especialidade" data-tab="hof" style="display:none;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-4 0-7 3.2-7 8 0 5.5 3.6 10 7 10s7-4.5 7-10c0-4.8-3-8-7-8z"/><path d="M9 15c1.7 1.2 4.3 1.2 6 0"/></svg>
@@ -1070,15 +1075,24 @@
         <!-- ---------- ANAMNESE CLÍNICA PANEL ---------- -->
         <div class="registro-panel" id="panel-anamnese">
 
-          <div class="anamnese-card">
+          <div class="an-resumo" id="anResumo"></div>
+          <div class="an-seg-linha">
+            <div class="an-seg" role="tablist" aria-label="Anamnese aberta">
+              <button type="button" role="tab" data-an-seg="clinica" aria-selected="true">Clínica</button>
+              <button type="button" role="tab" data-an-seg="facial" aria-selected="false">Facial</button>
+              <button type="button" role="tab" data-an-seg="corporal" aria-selected="false">Corporal</button>
+            </div>
+            <button type="button" class="btn-link-outline" id="btnEnviarVariasAn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.07 0l1.93-1.93a5 5 0 00-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 00-7.07 0l-1.93 1.93a5 5 0 007.07 7.07L13.5 18.5"/></svg> Enviar várias de uma vez</button>
+          </div>
+
+          <div class="anamnese-card" data-an="clinica">
             <div class="anamnese-card-head">
-              <div class="anamnese-title"><span class="an-num" aria-hidden="true">1</span>Anamnese Clínica</div>
-              <button class="btn-link-outline" id="btnGerarLinkPaciente">
+              <div class="anamnese-title"><span class="an-num" aria-hidden="true">1</span>Saúde</div>
+              <button class="btn-link-outline" id="btnGerarLinkPaciente" data-an-link="clinica">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.07 0l1.93-1.93a5 5 0 00-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 00-7.07 0l-1.93 1.93a5 5 0 007.07 7.07L13.5 18.5"/></svg>
-                Gerar link para a cliente
+                Gerar link da Anamnese Clínica
               </button>
             </div>
-            <div class="an-blocos-status" id="anBlocosStatus" hidden></div>
             <div class="form-grid">
               <div class="form-field">
                 <label>Diabético</label>
@@ -1189,7 +1203,7 @@
             </div>
           </div>
 
-          <div class="anamnese-card">
+          <div class="anamnese-card" data-an="clinica">
             <div class="anamnese-title" style="margin-bottom:20px;"><span class="an-num" aria-hidden="true">2</span>Estilo de vida</div>
             <div class="form-grid">
               <div class="form-field">
@@ -1271,8 +1285,11 @@
             <div id="questionsContainer"></div>
           </div>
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:20px;"><span class="an-num" aria-hidden="true">3</span>Descobrindo a sua pele</div>
+          <div class="anamnese-card" data-an="facial">
+            <div class="anamnese-card-head">
+              <div class="anamnese-title"><span class="an-num" aria-hidden="true">1</span>Descobrindo a sua pele</div>
+              <button class="btn-link-outline" type="button" data-an-link="facial"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.07 0l1.93-1.93a5 5 0 00-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 00-7.07 0l-1.93 1.93a5 5 0 007.07 7.07L13.5 18.5"/></svg> Gerar link da Anamnese Facial</button>
+            </div>
             <div class="form-field" style="margin-bottom:18px;">
               <label>Principal Queixa <span class="required">*</span></label>
               <textarea class="anamnese-textarea" id="paPrincipalQueixa" placeholder="Descreva o motivo principal da consulta..."></textarea>
@@ -1342,8 +1359,8 @@
             </div>
           </div>
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:20px;"><span class="an-num" aria-hidden="true">4</span>Rotina atual de skincare</div>
+          <div class="anamnese-card" data-an="facial">
+            <div class="anamnese-title" style="margin-bottom:20px;"><span class="an-num" aria-hidden="true">2</span>Rotina atual de skincare</div>
             <div class="rs-grade">
               <div class="rs-quadro">
                 <div class="rs-quadro-topo"><span class="rs-icone" aria-hidden="true">✦</span><div class="rs-quadro-tit"><div class="rs-titulo">O que usa hoje</div><div class="rs-sub">Produtos e quando usa</div></div><span class="rs-contador" hidden></span></div>
@@ -1370,8 +1387,8 @@
             </div>
           </div>
 
-          <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:16px;"><span class="an-num" aria-hidden="true">5</span>Investimento confortável</div>
+          <div class="anamnese-card" data-an="facial">
+            <div class="anamnese-title" style="margin-bottom:16px;"><span class="an-num" aria-hidden="true">3</span>Investimento confortável</div>
             <div class="form-grid">
               <div class="form-field">
                 <label>Moeda</label>
@@ -1388,8 +1405,80 @@
             </div>
           </div>
 
+          <div class="anamnese-card" data-an="corporal" style="display:none;">
+            <div class="anamnese-card-head">
+              <div class="anamnese-title"><span class="an-num" aria-hidden="true">1</span>Seu corpo</div>
+              <button class="btn-link-outline" type="button" data-an-link="corporal"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.07 0l1.93-1.93a5 5 0 00-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 00-7.07 0l-1.93 1.93a5 5 0 007.07 7.07L13.5 18.5"/></svg> Gerar link da Anamnese Corporal</button>
+            </div>
+            <div class="form-grid">
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label>O que você busca com o atendimento?</label>
+                <div class="an-chips"><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Relaxar</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Aliviar dores ou tensões</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Reduzir inchaço e retenção</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Pós-operatório</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Gordura localizada</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Celulite</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Flacidez</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-objetivo"> Outro</label></div>
+              </div>
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label>Onde você sente mais incômodo?</label>
+                <div class="an-chips"><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Pescoço</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Ombros</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Costas</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Lombar</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Braços</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Abdômen</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Glúteos</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Pernas</label><label class="checkbox-item an-chip"><input type="checkbox" class="pa-corp-regiao"> Pés</label></div>
+              </div>
+              <div class="form-field">
+                <label>Tem alguma dor que já dura algum tempo?</label>
+                <select class="anamnese-select" id="paCorpDor"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field" id="paCorpDorQualWrap" style="display:none;">
+                <label>Onde e há quanto tempo?</label>
+                <input type="text" id="paCorpDorQual" placeholder="Ex: lombar, há 2 anos">
+              </div>
+              <div class="form-field">
+                <label>Fez alguma cirurgia nos últimos 6 meses?</label>
+                <select class="anamnese-select" id="paCorpCirurgia"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field" id="paCorpCirurgiaQualWrap" style="display:none;">
+                <label>Qual cirurgia, quando, e o médico liberou drenagem ou massagem?</label>
+                <input type="text" id="paCorpCirurgiaQual" placeholder="Ex: lipo de abdômen em 10/11, médico liberou">
+              </div>
+              <div class="form-field">
+                <label>Tem implantes, próteses ou placas de metal no corpo?</label>
+                <select class="anamnese-select" id="paCorpImplantes"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field" id="paCorpImplantesQualWrap" style="display:none;">
+                <label>Onde?</label>
+                <input type="text" id="paCorpImplantesQual" placeholder="Ex: prótese de silicone nos seios">
+              </div>
+              <div class="form-field">
+                <label>Tem varizes ou vasinhos?</label>
+                <select class="anamnese-select" id="paCorpVarizes"><option>Selecionar</option><option>Não</option><option>Vasinhos</option><option>Varizes</option></select>
+              </div>
+              <div class="form-field">
+                <label>Costuma ter inchaço nas pernas ou nos pés?</label>
+                <select class="anamnese-select" id="paCorpInchaco"><option>Selecionar</option><option>Não</option><option>Às vezes</option><option>Com frequência</option></select>
+              </div>
+              <div class="form-field">
+                <label>Fica roxa com facilidade?</label>
+                <select class="anamnese-select" id="paCorpRoxos"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field">
+                <label>Que pressão você prefere na massagem?</label>
+                <select class="anamnese-select" id="paCorpPressao"><option>Selecionar</option><option>Leve</option><option>Média</option><option>Forte</option><option>Não sei</option></select>
+              </div>
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label>Alguma região que prefere que não seja tocada ou é muito sensível?</label>
+                <input type="text" id="paCorpSensivel" placeholder="Ex: pés, abdômen">
+              </div>
+            </div>
+          </div>
+
+          <div class="anamnese-card an-extras-card" id="anExtrasCard">
+            <div class="anamnese-card-head">
+              <div class="anamnese-title"><span class="an-num" aria-hidden="true">4</span>Suas perguntas</div>
+              <button class="btn-link-outline" type="button" id="btnEditarPerguntasAn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4z"/></svg>
+                Editar minhas perguntas
+              </button>
+            </div>
+            <div id="anExtrasCampos"></div>
+          </div>
+
           <div class="anamnese-card">
-            <div class="anamnese-title" style="margin-bottom:16px;"><span class="an-num" aria-hidden="true">6</span>Observações adicionais</div>
+            <div class="anamnese-title" style="margin-bottom:16px;"><span class="an-num" aria-hidden="true">5</span>Observações adicionais</div>
             <textarea class="anamnese-textarea" id="paObservacoes" placeholder="Outras informações relevantes sobre a cliente..."></textarea>
           </div>
 
@@ -1908,12 +1997,14 @@
 
           <h2>Ficha de Anamnese</h2>
 
+          <div id="pdfBlocoClinica">
           <div class="pdf-section-title">Anamnese Clínica</div>
           <p id="pdfSistemica">—</p>
           <p id="pdfTireoideExplicacao" style="display:none; font-size:12.5px; color:var(--text-muted); margin-top:-6px;"></p>
 
           <div class="pdf-section-title">Estilo de Vida</div>
           <p id="pdfEstiloVida">—</p>
+          </div>
 
           <div id="pdfIntegrativaBloco" style="display:none;">
             <div class="pdf-section-title">Anamnese Integrativa</div>
@@ -1936,6 +2027,11 @@
           <div id="pdfBlocoCorporal" style="display:none;">
             <div class="pdf-section-title">Corporal</div>
             <p id="pdfCorporal">—</p>
+          </div>
+
+          <div id="pdfBlocoExtras" style="display:none;">
+            <div class="pdf-section-title">Perguntas da profissional</div>
+            <p id="pdfExtras">—</p>
           </div>
 
           <div class="pdf-section-title">Observações Adicionais</div>
@@ -3568,9 +3664,10 @@
     <div class="modal-field">
       <label>O que ela vai responder</label>
       <div class="serv-an-lista">
-        <label class="serv-an-item fixo"><input type="checkbox" checked disabled><span><b>Saúde e estilo de vida <span class="serv-an-tag" id="envAnTagSaude">Sempre</span></b><small>Doenças, medicamentos, gestação, alergias e hábitos.</small></span></label>
-        <label class="serv-an-item"><input type="checkbox" id="envAnFacial"><span><b>Facial <span class="serv-an-tag" id="envAnTagFacial" hidden></span></b><small>Descobrindo a sua pele, rotina de skincare e investimento.</small></span></label>
-        <label class="serv-an-item"><input type="checkbox" id="envAnCorporal"><span><b>Corporal <span class="serv-an-tag" id="envAnTagCorporal" hidden></span></b><small>Incômodos, dores, retenção, cirurgias e pressão preferida.</small></span></label>
+        <label class="serv-an-item" id="envAnItemSaude"><input type="checkbox" id="envAnSaude"><span><b><span id="envAnNomeSaude">Anamnese Clínica</span> <span class="serv-an-tag" id="envAnTagSaude" hidden></span></b><small>Saúde e estilo de vida: doenças, medicamentos, gestação, alergias e hábitos.</small></span></label>
+        <label class="serv-an-item" id="envAnItemFacial"><input type="checkbox" id="envAnFacial"><span><b><span id="envAnNomeFacial">Anamnese Facial</span> <span class="serv-an-tag" id="envAnTagFacial" hidden></span></b><small>Descobrindo a sua pele, rotina de skincare e investimento.</small></span></label>
+        <label class="serv-an-item" id="envAnItemCorporal"><input type="checkbox" id="envAnCorporal"><span><b><span id="envAnNomeCorporal">Anamnese Corporal</span> <span class="serv-an-tag" id="envAnTagCorporal" hidden></span></b><small>Incômodos, dores, retenção, cirurgias e pressão preferida.</small></span></label>
+        <div id="envAnNota" class="an-env-nota" hidden></div>
       </div>
     </div>
     <p id="envAnTempo" style="font-size:13px; color:var(--text-muted); margin:4px 0 0;"></p>
@@ -3578,6 +3675,23 @@
       <button class="modal-btn-cancel" type="button" id="envAnCancelar">Cancelar</button>
       <button class="modal-btn-cancel" type="button" id="envAnCopiar">Copiar link</button>
       <button class="modal-btn-confirm" type="button" id="envAnWhats">Enviar pelo WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalPerguntasAnOverlay">
+  <div class="modal-box" style="width:560px;" role="dialog" aria-modal="true" aria-labelledby="pergAnTitulo">
+    <h3 id="pergAnTitulo" style="margin-bottom:4px;">Minhas perguntas</h3>
+    <p id="pergAnSub" style="font-size:13.5px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.45;"></p>
+    <div id="pergAnLista" class="perg-an-lista"></div>
+    <div class="perg-an-nova">
+      <input type="text" id="pergAnTexto" placeholder="Escreva a pergunta. Ex: Usa algum aparelho ortodôntico?" maxlength="200">
+      <select id="pergAnTipo" aria-label="Tipo de resposta"><option value="texto">Resposta escrita</option><option value="sn">Sim ou Não</option></select>
+      <button type="button" class="modal-btn-confirm" id="pergAnAdicionar">Adicionar</button>
+    </div>
+    <p style="font-size:12.5px; color:var(--text-muted); margin:10px 0 0; line-height:1.45;">As perguntas ativas aparecem para a cliente no link e aqui no "Preencher". Desativar não apaga as respostas que já foram dadas.</p>
+    <div class="modal-actions">
+      <button class="modal-btn-confirm" type="button" id="pergAnFechar">Pronto</button>
     </div>
   </div>
 </div>
@@ -3603,11 +3717,11 @@
 <script src="js/nucleo.js?v=20261204b"></script>
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/rotina-skincare.js?v=20261204a"></script>
-<script src="js/historico-visual.js?v=20261216b"></script>
-<script src="js/registro-paciente.js?v=20261216b"></script>
+<script src="js/historico-visual.js?v=20261216d"></script>
+<script src="js/registro-paciente.js?v=20261216d"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261215a"></script>
-<script src="js/plano-skincare.js?v=20261211a"></script>
+<script src="js/plano-skincare.js?v=20261216d"></script>
 <script src="js/catalogo.js?v=20261210n"></script>
 <script src="js/planos.js?v=20261126c"></script>
 <script src="js/agenda.js?v=20261127e"></script>
@@ -3621,17 +3735,17 @@
 <script src="js/parcerias.js?v=20261211a"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
 <script src="js/formulacoes.js?v=20261214a"></script>
-<script src="js/anamneses.js?v=20261216b"></script>
+<script src="js/anamneses.js?v=20261216d"></script>
 <script src="js/avaliacao-pdf.js?v=20261209a"></script>
 <script src="js/login.js?v=20261204a"></script>
 <script src="js/assinatura.js?v=20261127a"></script>
 <script src="js/lgpd.js?v=20261204a"></script>
-<script src="js/anamneses-especificas.js?v=20261216b"></script>
+<script src="js/anamneses-especificas.js?v=20261216d"></script>
 <script src="js/termos.js?v=20261216a"></script>
 <script src="js/plano-cliente.js?v=20261118b"></script>
 <script src="js/paginacao.js?v=20261112a"></script>
 <script src="js/anamnese-form.js?v=20261203a"></script>
-<script src="js/dados-cliente.js?v=20261203a"></script>
+<script src="js/dados-cliente.js?v=20261216d"></script>
 <script src="js/primeiros-passos.js?v=20261129c"></script>
 <script src="js/celular.js?v=20261129a"></script>
 

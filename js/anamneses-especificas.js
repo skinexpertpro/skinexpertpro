@@ -428,6 +428,8 @@
         secaoConfHTML('Saúde', linhasDeObjeto(dados.sistemica)) +
         secaoConfHTML('Estilo de vida', linhasDeObjeto(dados.estilo_vida)) +
         secaoConfHTML('Cuidados com a pele', linhasDeObjeto(sk).concat([['Investimento confortável', dados.investimento]])) +
+        secaoConfHTML('Corporal', dados.corporal ? corporalLinhas(dados.corporal) : []) +
+        secaoConfHTML('Perguntas da profissional', (dados.extras || []).map(x => [x.pergunta, x.resposta])) +
         secaoConfHTML('Observações', [['Observações', dados.observacoes]]);
       document.getElementById('confVeracidadeTexto').innerHTML = escHTML(DECLARACAO_ANAMNESE) + ' <span class="required">*</span>';
       document.getElementById('confConsentTexto').textContent = CONSENTIMENTO_TEXTO;
@@ -469,8 +471,23 @@
      "Saúde e estilo de vida" vai sempre; 'facial' e 'corporal' são opcionais.
      Link antigo (sem blocos) = como era antes: Saúde + Facial. */
   function blocosDoLinkAnamnese(linkRow){
-    const b = linkRow && Array.isArray(linkRow.blocos) ? linkRow.blocos.filter(x => x === 'facial' || x === 'corporal') : ['facial'];
-    return b;
+    if(!linkRow || !Array.isArray(linkRow.blocos)) return ['saude', 'facial'];
+    const b = linkRow.blocos.filter(x => x === 'saude' || x === 'facial' || x === 'corporal');
+    return b.length ? b : ['saude', 'facial'];
+  }
+  // Perguntas da profissional que vieram no link
+  function montarExtrasPublicos(perguntas){
+    const card = document.getElementById('pubExtrasCard'), box = document.getElementById('pubExtrasCampos');
+    if(!card || !box) return [];
+    const lista = Array.isArray(perguntas) ? perguntas.filter(q => q && q.texto) : [];
+    card.style.display = lista.length ? '' : 'none';
+    box.innerHTML = lista.map((q, i) => `<div class="form-field"${q.tipo === 'sn' ? '' : ' style="grid-column:1 / -1;"'}>
+      <label for="pubExtra${i}">${escHTML(q.texto)}</label>
+      ${q.tipo === 'sn'
+        ? `<select class="anamnese-select" id="pubExtra${i}"><option>Selecionar</option><option>Não</option><option>Sim</option></select>`
+        : `<input type="text" id="pubExtra${i}">`}
+    </div>`).join('');
+    return lista;
   }
   function aplicarBlocosAnamnesePublica(blocos){
     document.querySelectorAll('#publicFormContent [data-bloco]').forEach(card => {
@@ -578,6 +595,10 @@
 
       const blocosAnamnese = blocosDoLinkAnamnese(linkRow);
       aplicarBlocosAnamnesePublica(blocosAnamnese);
+      const perguntasExtras = montarExtrasPublicos(linkRow.perguntas);
+      const NOMES_AN = { saude: 'Anamnese Clínica', facial: 'Anamnese Facial', corporal: 'Anamnese Corporal' };
+      const tituloAn = document.getElementById('publicAnamneseTitulo');
+      if(tituloAn) tituloAn.textContent = blocosAnamnese.length === 1 ? NOMES_AN[blocosAnamnese[0]] : 'Ficha de Anamnese';
       document.getElementById('pubConsentimentoTexto').textContent = CONSENTIMENTO_TEXTO;
       document.getElementById('pubConsentimento').addEventListener('change', () => document.getElementById('pubConsentimentoCard').classList.remove('consentimento-alerta'));
       prepararObrigatoriosAnamnesePublica();
@@ -681,8 +702,12 @@
           },
           investimento: pubValor('pubInvestimento'),
           observacoes: pubValor('pubObservacoes'),
-          blocos: ['saude'].concat(blocosAnamnese),
+          blocos: blocosAnamnese.slice(),
         };
+        if(!blocosAnamnese.includes('saude')){ payload.sistemica = {}; payload.estilo_vida = {}; payload.integrativa = ''; }
+        if(perguntasExtras.length){
+          payload.extras = perguntasExtras.map((q, i) => ({ bloco: q.bloco, pergunta: q.texto, tipo: q.tipo, resposta: pubValor('pubExtra' + i) })).filter(x => x.resposta);
+        }
         if(blocosAnamnese.includes('corporal')){
           const marcados = cls => Array.from(document.querySelectorAll('.' + cls + ':checked')).map(el => el.closest('.checkbox-item').textContent.trim());
           payload.corporal = {

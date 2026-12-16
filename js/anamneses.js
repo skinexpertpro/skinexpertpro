@@ -53,7 +53,7 @@
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 3v2h6V3"/></svg>
           </div>
           <div>
-            <div class="historico-entry-title">${a.token ? 'Anamnese respondida pela cliente' : 'Anamnese preenchida pela profissional'}</div>
+            <div class="historico-entry-title">${(Array.isArray(a.blocos) && a.blocos.length === 1 ? ({ saude: 'Anamnese Clínica', facial: 'Anamnese Facial', corporal: 'Anamnese Corporal' })[a.blocos[0]] : 'Anamnese')} ${a.token ? 'respondida pela cliente' : 'preenchida pela profissional'}</div>
             <div class="historico-entry-date">${dataFormatada}${Array.isArray(a.blocos) ? ' · ' + a.blocos.map(b => ({ saude: 'Saúde', facial: 'Facial', corporal: 'Corporal' })[b] || b).join(' + ') : ''}</div>
           </div>
           <div class="historico-entry-spacer"></div>
@@ -144,6 +144,10 @@
     document.getElementById('pdfObservacoes').textContent = a.observacoes || '—';
     const blocosPdf = Array.isArray(a.blocos) ? a.blocos : ['saude', 'facial'];
     document.getElementById('pdfBlocoFacial').style.display = blocosPdf.includes('facial') ? '' : 'none';
+    document.getElementById('pdfBlocoClinica').style.display = blocosPdf.includes('saude') ? '' : 'none';
+    const extrasPdf = (a.extras || []).filter(x => x && x.resposta);
+    document.getElementById('pdfBlocoExtras').style.display = extrasPdf.length ? '' : 'none';
+    document.getElementById('pdfExtras').textContent = extrasPdf.map(x => x.pergunta + ': ' + x.resposta).join(' · ');
     const corpPdf = blocosPdf.includes('corporal') && a.corporal ? corporalLinhas(a.corporal) : [];
     document.getElementById('pdfBlocoCorporal').style.display = blocosPdf.includes('corporal') ? '' : 'none';
     document.getElementById('pdfCorporal').textContent = corpPdf.length ? corpPdf.map(([r, v]) => r + ': ' + v).join(' · ') : '—';
