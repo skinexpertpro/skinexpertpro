@@ -147,7 +147,9 @@
   .serv-an-item.fixo{ cursor:default; }
   .serv-an-tag{ font-size:11px; font-weight:600; color:#7a5320; background:#f3e6d3; padding:2px 8px; border-radius:999px; }
   .serv-an-tag.ok{ color:#2f5a2a; background:#eef5ec; }
-  #modalServicoOverlay .modal-box{ width:420px; }
+  #modalServicoOverlay .modal-box{ width:640px; max-width:calc(100vw - 32px); }
+  #modalServicoOverlay .serv-an-lista{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+  @media (max-width:640px){ #modalServicoOverlay .serv-an-lista{ grid-template-columns:1fr; } }
   .an-env-aviso{ font-size:13px; line-height:1.45; color:#2f5a2a; background:#eef5ec; border:1px solid #cfe3c9; border-radius:10px; padding:10px 12px; margin:0 0 14px; }
   #modalEnvioAnamneseOverlay .modal-actions{ flex-wrap:wrap; }
   #modalEnvioAnamneseOverlay #envAnCancelar{ margin-right:auto; }
