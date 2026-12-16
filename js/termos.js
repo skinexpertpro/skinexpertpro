@@ -99,6 +99,69 @@ CUIDADOS DEPOIS
 Comprometo-me a beber água e a seguir as orientações recebidas.
 
 ${''}`.trim() },
+    { titulo: 'Contrato de Prestação de Serviços', chaves: [], semFecho: true, texto:
+`CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE ESTÉTICA
+
+CONTRATANTE (cliente): {paciente}, documento nº ____________________, com endereço em ________________________________________.
+
+CONTRATADA (profissional): {profissional}, documento/registro nº ____________________, com endereço profissional em ________________________________________.
+
+As partes acima combinam este contrato, que se rege pelas cláusulas a seguir.
+
+1. O QUE ESTÁ SENDO CONTRATADO
+1.1. A CONTRATADA vai realizar na CONTRATANTE o(s) seguinte(s) serviço(s): ________________________________________.
+1.2. Quantidade de sessões: ______, com intervalo recomendado de ______ entre elas.
+1.3. O protocolo (técnicas, produtos e aparelhos) é definido pela CONTRATADA depois da avaliação e pode ser ajustado ao longo do tratamento, sempre com a explicação à CONTRATANTE.
+
+2. VALOR E PAGAMENTO
+2.1. Valor total: ____________ (________________________________).
+2.2. Forma de pagamento: ( ) à vista  ( ) parcelado em ______ vezes de ____________  ( ) por sessão, no dia do atendimento.
+2.3. Meio de pagamento: ________________________________.
+2.4. Em caso de atraso no pagamento, a CONTRATADA pode suspender os atendimentos até a regularização.
+
+3. AGENDAMENTO, ATRASOS E FALTAS
+3.1. As sessões são marcadas com antecedência, conforme a agenda da CONTRATADA.
+3.2. A CONTRATANTE pode remarcar ou cancelar uma sessão avisando com pelo menos ______ horas de antecedência.
+3.3. Se a CONTRATANTE faltar sem esse aviso, a sessão será considerada realizada (no caso de pacote) ou poderá ser cobrada uma taxa de ____________ (no caso de pagamento por sessão).
+3.4. Atrasos da CONTRATANTE são descontados do tempo da sessão, para não prejudicar as próximas clientes. Atrasos acima de ______ minutos podem levar à remarcação.
+3.5. Se a CONTRATADA precisar desmarcar, avisará o quanto antes e a sessão será remarcada sem custo.
+
+4. VALIDADE DO PACOTE
+4.1. As sessões contratadas devem ser usadas em até ______ meses a contar da data deste contrato. Depois desse prazo, as sessões não usadas perdem a validade, salvo acordo por escrito entre as partes ou impedimento por motivo de saúde comprovado.
+
+5. RESULTADOS
+5.1. A CONTRATANTE declara que entendeu que a estética trabalha com obrigação de meio: a CONTRATADA se compromete a usar as técnicas e os produtos adequados, com cuidado e conhecimento, mas os resultados dependem da resposta de cada organismo e dos cuidados em casa, e por isso não podem ser garantidos.
+5.2. Fotos de antes e depois mostradas como exemplo não são promessa de resultado.
+
+6. OBRIGAÇÕES DA CONTRATADA
+6.1. Realizar os serviços com técnica adequada, produtos regularizados e materiais limpos, esterilizados ou descartáveis.
+6.2. Explicar o procedimento, os cuidados antes e depois e os possíveis efeitos, e responder às dúvidas da CONTRATANTE.
+6.3. Recusar ou adiar um procedimento quando houver contraindicação, encaminhando a CONTRATANTE a um médico quando necessário.
+6.4. Guardar com sigilo os dados, a ficha de anamnese e as fotos da CONTRATANTE.
+
+7. OBRIGAÇÕES DA CONTRATANTE
+7.1. Informar com verdade o seu estado de saúde, medicamentos, alergias, gestação e procedimentos recentes, e avisar qualquer mudança durante o tratamento.
+7.2. Seguir as orientações de cuidados em casa passadas pela CONTRATADA.
+7.3. Avisar a CONTRATADA se notar qualquer reação fora do esperado.
+7.4. Pagar os valores combinados nas datas acertadas.
+
+8. DESISTÊNCIA E CANCELAMENTO DO CONTRATO
+8.1. A CONTRATANTE pode desistir do tratamento a qualquer momento, avisando a CONTRATADA.
+8.2. Em caso de desistência de um pacote pago adiantado, serão devolvidas as sessões não realizadas, calculadas pelo valor ______________ (valor da sessão avulsa / valor proporcional do pacote), descontada uma taxa administrativa de ______%.
+8.3. Se a CONTRATADA identificar uma contraindicação que impeça continuar o tratamento, o valor das sessões não realizadas será devolvido integralmente.
+8.4. Ficam garantidos à CONTRATANTE os direitos de arrependimento e de reembolso previstos na lei do consumidor aplicável.
+
+9. DADOS PESSOAIS E IMAGEM
+9.1. Os dados da CONTRATANTE são usados apenas para o atendimento e guardados com sigilo, conforme a legislação de proteção de dados aplicável (LGPD no Brasil / RGPD na União Europeia).
+9.2. Fotos para acompanhar o tratamento e o uso de imagem em redes sociais dependem de autorizações próprias, assinadas à parte.
+
+10. DISPOSIÇÕES FINAIS
+10.1. Qualquer mudança neste contrato só vale se for combinada por escrito entre as partes.
+10.2. Fica eleito o foro da comarca de ____________________ para resolver qualquer questão sobre este contrato.
+
+Por estarem de acordo, as partes assinam este contrato.
+
+Local: ____________________   Data: {data}`.trim() },
     { titulo: 'Autorização de Registro Fotográfico', chaves: [], texto:
 `Eu, {paciente}, autorizo {profissional} a fotografar a minha pele (antes, durante e depois dos tratamentos) para acompanhar a evolução e registrar os atendimentos na minha ficha.
 
@@ -112,7 +175,7 @@ A autorização é gratuita. O meu nome não será divulgado sem a minha permiss
 
 Sei que posso retirar esta autorização a qualquer momento, falando com a profissional; a partir daí, nenhuma imagem nova será publicada e as publicações já feitas serão apagadas assim que possível.`.trim() },
   ];
-  TERMOS_PADRAO.forEach(t => { t.texto = t.texto + '\n\n' + TERMO_FECHO; });
+  TERMOS_PADRAO.forEach(t => { if(!t.semFecho) t.texto = t.texto + '\n\n' + TERMO_FECHO; });
 
   /* ================= DADOS ================= */
   // modelo: { id, titulo, texto, servicos:[nomes], ativo }
@@ -162,8 +225,16 @@ Sei que posso retirar esta autorização a qualquer momento, falando com a profi
     if(!termosModelos.length && !(await lerConfig('termos_semeados'))){
       const novos = TERMOS_PADRAO.map(t => ({ profissional_id: user.id, titulo: t.titulo, texto: t.texto, servicos: servicosQueCombinam(t.chaves) }));
       const { data, error } = await supabaseClient.from('termos_modelos').insert(novos).select();
-      if(!error){ termosModelos = (data || []).map(termoModeloDoBanco); await salvarConfig('termos_semeados', true); }
+      if(!error){ termosModelos = (data || []).map(termoModeloDoBanco); await salvarConfig('termos_semeados', true); await salvarConfig('termos_contrato_semeado', true); }
       else avisarErroTermos(error);
+    }
+    // Contas antigas: recebem o modelo de contrato uma vez só (se apagarem, não volta)
+    else if(!(await lerConfig('termos_contrato_semeado'))){
+      const modelo = TERMOS_PADRAO.find(t => t.titulo === 'Contrato de Prestação de Serviços');
+      if(modelo && !termosModelos.some(m => m.titulo === modelo.titulo)){
+        const { data, error } = await supabaseClient.from('termos_modelos').insert({ profissional_id: user.id, titulo: modelo.titulo, texto: modelo.texto, servicos: [] }).select().single();
+        if(!error && data){ termosModelos.push(termoModeloDoBanco(data)); await salvarConfig('termos_contrato_semeado', true); }
+      } else await salvarConfig('termos_contrato_semeado', true);
     }
     termosCarregados = true;
     renderTermosModelos(); renderTermosDaPaciente();
