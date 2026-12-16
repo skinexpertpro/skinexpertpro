@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/meu-negocio.css?v=20261127b">
 <link rel="stylesheet" href="css/parcerias.css?v=20261127b">
 <link rel="stylesheet" href="css/tutoriais.css?v=20261127b">
-<link rel="stylesheet" href="css/modais.css?v=20261112a">
+<link rel="stylesheet" href="css/modais.css?v=20261216b">
 <link rel="stylesheet" href="css/assinatura.css?v=20261127b">
 <link rel="stylesheet" href="css/plano-cliente.css?v=20261127b">
 <link rel="stylesheet" href="css/celular.css?v=20261129a">
@@ -373,7 +373,7 @@
         </div>
       </div>
 
-      <div class="anamnese-card">
+      <div class="anamnese-card" data-bloco="facial">
         <div class="anamnese-title" style="margin-bottom:16px;">Descobrindo a Sua Pele</div>
         <div class="form-field" style="margin-bottom:18px;">
           <label>Principal Queixa <span class="required">*</span></label>
@@ -444,7 +444,7 @@
         </div>
       </div>
 
-      <div class="anamnese-card">
+      <div class="anamnese-card" data-bloco="facial">
         <div class="anamnese-title" style="margin-bottom:16px;">Rotina atual de skincare</div>
         <div class="rs-grade">
               <div class="rs-quadro">
@@ -472,7 +472,7 @@
             </div>
       </div>
 
-      <div class="anamnese-card">
+      <div class="anamnese-card" data-bloco="facial">
         <div class="anamnese-title" style="margin-bottom:16px;">Investimento Confortável</div>
         <div class="form-grid">
           <div class="form-field">
@@ -488,6 +488,64 @@
             <select class="anamnese-select" id="pubInvestimento"></select>
           </div>
         </div>
+      </div>
+
+      <div class="anamnese-card" data-bloco="corporal" style="display:none;">
+        <div class="anamnese-title" style="margin-bottom:16px;">Seu corpo</div>
+            <div class="form-grid">
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label>O que você busca com o atendimento?</label>
+                <div class="an-chips"><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Relaxar</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Aliviar dores ou tensões</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Reduzir inchaço e retenção</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Pós-operatório</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Gordura localizada</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Celulite</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Flacidez</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-objetivo"> Outro</label></div>
+              </div>
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label>Onde você sente mais incômodo?</label>
+                <div class="an-chips"><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Pescoço</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Ombros</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Costas</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Lombar</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Braços</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Abdômen</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Glúteos</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Pernas</label><label class="checkbox-item an-chip"><input type="checkbox" class="pub-corp-regiao"> Pés</label></div>
+              </div>
+              <div class="form-field">
+                <label>Tem alguma dor que já dura algum tempo?</label>
+                <select class="anamnese-select" id="pubCorpDor"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field" id="pubCorpDorQualWrap" style="display:none;">
+                <label>Onde e há quanto tempo?</label>
+                <input type="text" id="pubCorpDorQual" placeholder="Ex: lombar, há 2 anos">
+              </div>
+              <div class="form-field">
+                <label>Fez alguma cirurgia nos últimos 6 meses?</label>
+                <select class="anamnese-select" id="pubCorpCirurgia"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field" id="pubCorpCirurgiaQualWrap" style="display:none;">
+                <label>Qual cirurgia, quando, e o médico liberou drenagem ou massagem?</label>
+                <input type="text" id="pubCorpCirurgiaQual" placeholder="Ex: lipo de abdômen em 10/11, médico liberou">
+              </div>
+              <div class="form-field">
+                <label>Tem implantes, próteses ou placas de metal no corpo?</label>
+                <select class="anamnese-select" id="pubCorpImplantes"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field" id="pubCorpImplantesQualWrap" style="display:none;">
+                <label>Onde?</label>
+                <input type="text" id="pubCorpImplantesQual" placeholder="Ex: prótese de silicone nos seios">
+              </div>
+              <div class="form-field">
+                <label>Tem varizes ou vasinhos?</label>
+                <select class="anamnese-select" id="pubCorpVarizes"><option>Selecionar</option><option>Não</option><option>Vasinhos</option><option>Varizes</option></select>
+              </div>
+              <div class="form-field">
+                <label>Costuma ter inchaço nas pernas ou nos pés?</label>
+                <select class="anamnese-select" id="pubCorpInchaco"><option>Selecionar</option><option>Não</option><option>Às vezes</option><option>Com frequência</option></select>
+              </div>
+              <div class="form-field">
+                <label>Fica roxa com facilidade?</label>
+                <select class="anamnese-select" id="pubCorpRoxos"><option>Selecionar</option><option>Não</option><option>Sim</option></select>
+              </div>
+              <div class="form-field">
+                <label>Que pressão você prefere na massagem?</label>
+                <select class="anamnese-select" id="pubCorpPressao"><option>Selecionar</option><option>Leve</option><option>Média</option><option>Forte</option><option>Não sei</option></select>
+              </div>
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label>Alguma região que prefere que não seja tocada ou é muito sensível?</label>
+                <input type="text" id="pubCorpSensivel" placeholder="Ex: pés, abdômen">
+              </div>
+            </div>
       </div>
 
       <div class="anamnese-card">
@@ -1020,6 +1078,7 @@
                 Gerar link para a cliente
               </button>
             </div>
+            <div class="an-blocos-status" id="anBlocosStatus" hidden></div>
             <div class="form-grid">
               <div class="form-field">
                 <label>Diabético</label>
@@ -1861,6 +1920,7 @@
             <p id="pdfIntegrativa">—</p>
           </div>
 
+          <div id="pdfBlocoFacial">
           <div class="pdf-section-title">Descobrindo a Sua Pele</div>
           <p><b>Principal Queixa:</b> <span id="pdfPrincipalQueixa">—</span></p>
           <p><b>Tratamentos Anteriores:</b> <span id="pdfTratamentosAnteriores">—</span></p>
@@ -1871,6 +1931,12 @@
 
           <div class="pdf-section-title">Investimento Confortável</div>
           <p id="pdfInvestimento">—</p>
+          </div>
+
+          <div id="pdfBlocoCorporal" style="display:none;">
+            <div class="pdf-section-title">Corporal</div>
+            <p id="pdfCorporal">—</p>
+          </div>
 
           <div class="pdf-section-title">Observações Adicionais</div>
           <p id="pdfObservacoes">—</p>
@@ -3260,6 +3326,14 @@
       </div>
       <input type="hidden" id="servDuracao" value="1h">
     </div>
+    <div class="modal-field serv-anamnese">
+      <label>Anamnese que este serviço pede</label>
+      <div class="serv-an-lista">
+        <label class="serv-an-item fixo"><input type="checkbox" checked disabled><span><b>Saúde e estilo de vida</b><small>Saúde, medicamentos, gestação, alergias e hábitos. Todo serviço pede.</small></span></label>
+        <label class="serv-an-item"><input type="checkbox" id="servAnFacial"><span><b>Facial</b><small>Descobrindo a sua pele, rotina de skincare e investimento.</small></span></label>
+        <label class="serv-an-item"><input type="checkbox" id="servAnCorporal"><span><b>Corporal</b><small>Incômodos no corpo, dores, retenção, cirurgias e preferência de pressão.</small></span></label>
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="modal-btn-cancel" id="modalServicoCancel">Cancelar</button>
       <button class="modal-btn-confirm" id="modalServicoConfirm">Salvar</button>
@@ -3486,6 +3560,28 @@
 </div>
 
 <!-- MODAL: link gerado -->
+<div class="modal-overlay" id="modalEnvioAnamneseOverlay">
+  <div class="modal-box" style="width:480px;" role="dialog" aria-modal="true" aria-labelledby="envAnTitulo">
+    <h3 id="envAnTitulo" style="margin-bottom:4px;">Enviar anamnese</h3>
+    <p id="envAnSub" style="font-size:13.5px; color:var(--text-muted); margin:0 0 16px 0; line-height:1.45;"></p>
+    <div id="envAnAviso"></div>
+    <div class="modal-field">
+      <label>O que ela vai responder</label>
+      <div class="serv-an-lista">
+        <label class="serv-an-item fixo"><input type="checkbox" checked disabled><span><b>Saúde e estilo de vida <span class="serv-an-tag" id="envAnTagSaude">Sempre</span></b><small>Doenças, medicamentos, gestação, alergias e hábitos.</small></span></label>
+        <label class="serv-an-item"><input type="checkbox" id="envAnFacial"><span><b>Facial <span class="serv-an-tag" id="envAnTagFacial" hidden></span></b><small>Descobrindo a sua pele, rotina de skincare e investimento.</small></span></label>
+        <label class="serv-an-item"><input type="checkbox" id="envAnCorporal"><span><b>Corporal <span class="serv-an-tag" id="envAnTagCorporal" hidden></span></b><small>Incômodos, dores, retenção, cirurgias e pressão preferida.</small></span></label>
+      </div>
+    </div>
+    <p id="envAnTempo" style="font-size:13px; color:var(--text-muted); margin:4px 0 0;"></p>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" type="button" id="envAnCancelar">Cancelar</button>
+      <button class="modal-btn-cancel" type="button" id="envAnCopiar">Copiar link</button>
+      <button class="modal-btn-confirm" type="button" id="envAnWhats">Enviar pelo WhatsApp</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalLinkGeradoOverlay">
   <div class="modal-box">
     <h3>Link gerado com sucesso!</h3>
@@ -3507,8 +3603,8 @@
 <script src="js/nucleo.js?v=20261204b"></script>
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/rotina-skincare.js?v=20261204a"></script>
-<script src="js/historico-visual.js?v=20261211a"></script>
-<script src="js/registro-paciente.js?v=20261215a"></script>
+<script src="js/historico-visual.js?v=20261216b"></script>
+<script src="js/registro-paciente.js?v=20261216b"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261215a"></script>
 <script src="js/plano-skincare.js?v=20261211a"></script>
@@ -3516,21 +3612,21 @@
 <script src="js/planos.js?v=20261126c"></script>
 <script src="js/agenda.js?v=20261127e"></script>
 <script src="js/agenda-estudio.js?v=20261104a"></script>
-<script src="js/lembretes-mensagens.js?v=20261126c"></script>
+<script src="js/lembretes-mensagens.js?v=20261216b"></script>
 <script src="js/dashboard.js?v=20261127c"></script>
 <script src="js/financeiro.js?v=20261126d"></script>
 <script src="js/relatorios.js?v=20261122b"></script>
-<script src="js/meu-negocio.js?v=20261111a"></script>
+<script src="js/meu-negocio.js?v=20261216b"></script>
 <script src="js/pacotes-paciente.js?v=20261126c"></script>
 <script src="js/parcerias.js?v=20261211a"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
 <script src="js/formulacoes.js?v=20261214a"></script>
-<script src="js/anamneses.js?v=20261209e"></script>
+<script src="js/anamneses.js?v=20261216b"></script>
 <script src="js/avaliacao-pdf.js?v=20261209a"></script>
 <script src="js/login.js?v=20261204a"></script>
 <script src="js/assinatura.js?v=20261127a"></script>
 <script src="js/lgpd.js?v=20261204a"></script>
-<script src="js/anamneses-especificas.js?v=20261204a"></script>
+<script src="js/anamneses-especificas.js?v=20261216b"></script>
 <script src="js/termos.js?v=20261216a"></script>
 <script src="js/plano-cliente.js?v=20261118b"></script>
 <script src="js/paginacao.js?v=20261112a"></script>

@@ -195,6 +195,7 @@
     else { document.getElementById('panel-placeholder').classList.add('active'); }
     if(tabName === 'planoskincare'){ updateSkincareMeta(); atualizarProdutosSeAntigo(); }
     if(tabName === 'fotos') renderFotosEvolucao();
+    if(tabName === 'anamnese'){ try{ renderBlocosAnamnese(); }catch(e){} }
     if(tabName === 'recomendacoes') renderRecomendacoes(); // busca os planos da paciente aberta (inclusive os antigos)
     if(typeof ESPECIALIDADES !== 'undefined' && ESPECIALIDADES[tabName]){
       if(!areasAtuacao[tabName]){ switchRegistroTab('dados'); return; }
@@ -275,23 +276,157 @@
   });
   // Excluir cadastro e Exportar dados (LGPD): ver o bloco "LGPD — DIREITOS DA PACIENTE" mais abaixo.
 
-  document.getElementById('btnGerarLinkPaciente').addEventListener('click', async () => {
+  /* ================= ANAMNESE POR BLOCOS: status na ficha + janela de envio =================
+     Blocos: 'saude' (sempre), 'facial', 'corporal'. Anamnese antiga (sem "blocos") = saúde + facial. */
+  const BLOCOS_AN = { saude: 'Saúde e estilo de vida', facial: 'Facial', corporal: 'Corporal' };
+  const MIN_AN = { saude: 4, facial: 5, corporal: 2 };
+  let anStatusCache = { pid: null, status: {} }; // { bloco: { estado: 'respondida'|'pendente', em: Date } }
+
+  function blocosDaFicha(a){ return Array.isArray(a.blocos) ? a.blocos : ['saude', 'facial']; }
+  async function statusBlocosAnamnese(p){
+    const status = {};
+    if(!p || !isPacienteReal(p)){
+      (demoAnamnesesPorPaciente[p && p.id] || []).forEach(a => blocosDaFicha(a).forEach(b => { if(!status[b]) status[b] = { estado: 'respondida', em: new Date(a.respondida_em) }; }));
+      return status;
+    }
+    const [{ data: fichas }, { data: links }] = await Promise.all([
+      supabaseClient.from('anamneses').select('blocos, respondida_em').eq('paciente_id', p.id).order('respondida_em', { ascending: false }),
+      supabaseClient.from('links_anamnese').select('blocos, respondida, created_at').eq('paciente_id', p.id).eq('respondida', false).order('created_at', { ascending: false }),
+    ]);
+    (fichas || []).forEach(a => blocosDaFicha(a).forEach(b => { if(!status[b]) status[b] = { estado: 'respondida', em: new Date(a.respondida_em) }; }));
+    (links || []).forEach(l => {
+      const bl = ['saude'].concat(Array.isArray(l.blocos) ? l.blocos : ['facial']);
+      const em = new Date(l.created_at);
+      bl.forEach(b => { if(!status[b] || (status[b].estado === 'respondida' && status[b].em < em)) status[b] = { estado: 'pendente', em }; });
+    });
+    return status;
+  }
+  const dataCurtaAn = d => (d && !isNaN(d)) ? d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+
+  async function renderBlocosAnamnese(){
+    const box = document.getElementById('anBlocosStatus');
+    const p = currentPatient;
+    if(!box || !p) return;
+    const status = await statusBlocosAnamnese(p);
+    if(currentPatient !== p) return;
+    anStatusCache = { pid: p.id, status };
+    box.hidden = false;
+    box.innerHTML = Object.keys(BLOCOS_AN).map(b => {
+      const st = status[b];
+      const txt = !st ? 'Não pedida' : st.estado === 'pendente' ? 'Link enviado ' + dataCurtaAn(st.em) : 'Respondida ' + dataCurtaAn(st.em);
+      const cls = !st ? 'nao' : st.estado;
+      const botao = b !== 'saude' && (!st || st.estado === 'respondida')
+        ? `<button type="button" class="an-bloco-enviar" data-bloco="${b}">${st ? 'Pedir de novo' : 'Enviar só este bloco'}</button>` : '';
+      return `<div class="an-bloco-linha"><span class="an-bloco-nome">${BLOCOS_AN[b]}</span><span class="an-bloco-estado ${cls}">${txt}</span>${botao}</div>`;
+    }).join('');
+    box.querySelectorAll('[data-bloco]').forEach(btn => btn.addEventListener('click', () => abrirEnvioAnamnese([btn.dataset.bloco])));
+  }
+
+  // Próximo atendimento da cliente (hoje em diante), com os serviços dele
+  function proximoAtendimentoDaPaciente(pid){
+    const hoje = dateKey(new Date());
+    let melhor = null;
+    Object.keys(appointments || {}).forEach(k => {
+      if(k < hoje) return;
+      (appointments[k] || []).forEach(a => {
+        if(a.type === 'block' || a.status === 'cancelado' || String(a.pacienteId) !== String(pid)) return;
+        const chave = k + ' ' + (a.time || '');
+        if(!melhor || chave < melhor.chave) melhor = { chave, key: k, hora: a.time || '', servicos: String(a.servico || '').split(',').map(x => x.trim()).filter(Boolean) };
+      });
+    });
+    return melhor;
+  }
+  function blocosDosServicos(nomes){
+    const r = new Set(), porServico = {};
+    nomes.forEach(n => {
+      const sv = (servicosData || []).find(x => semAcento(x.nome) === semAcento(n));
+      const bl = sv ? blocosAnamneseDoServico(sv) : blocosAnamnesePeloNome(n);
+      bl.forEach(b => { r.add(b); if(!porServico[b]) porServico[b] = n; });
+    });
+    return { blocos: [...r], porServico };
+  }
+
+  let envAnPaciente = null;
+  function atualizarTempoEnvioAn(){
+    const bl = ['saude'].concat(['facial', 'corporal'].filter(b => document.getElementById(b === 'facial' ? 'envAnFacial' : 'envAnCorporal').checked));
+    const min = bl.reduce((t, b) => t + MIN_AN[b], 0);
+    document.getElementById('envAnTempo').textContent = `Leva cerca de ${min} minutos para a cliente responder.`;
+  }
+  ['envAnFacial', 'envAnCorporal'].forEach(id => document.getElementById(id).addEventListener('change', atualizarTempoEnvioAn));
+
+  async function abrirEnvioAnamnese(blocosForcados){
     if(!currentPatient){ showToast('Selecione uma cliente primeiro.'); return; }
+    const p = currentPatient;
+    envAnPaciente = p;
+    const status = anStatusCache.pid === p.id ? anStatusCache.status : await statusBlocosAnamnese(p);
+    const prox = proximoAtendimentoDaPaciente(p.id);
+    let sugestao, porServico = {};
+    if(prox && prox.servicos.length){
+      const r = blocosDosServicos(prox.servicos);
+      porServico = r.porServico;
+      sugestao = r.blocos.filter(b => !(status[b] && status[b].estado === 'respondida'));
+      const [a, m, d] = prox.key.split('-');
+      document.getElementById('envAnSub').innerHTML = `Para <b>${escHTML(p.name)}</b> · próximo atendimento: <b>${escHTML(prox.servicos.join(', '))}</b>, ${d}/${m}${prox.hora ? ' às ' + escHTML(prox.hora) : ''}`;
+    } else {
+      const r = blocosDosServicos((servicosData || []).filter(sv => { try{ return servicoAtivo(sv); }catch(e){ return true; } }).map(sv => sv.nome));
+      sugestao = (r.blocos.length ? r.blocos : ['facial']).filter(b => !(status[b] && status[b].estado === 'respondida'));
+      document.getElementById('envAnSub').innerHTML = `Para <b>${escHTML(p.name)}</b> · sem atendimento agendado. Escolha o que ela vai responder.`;
+    }
+    if(blocosForcados) sugestao = blocosForcados;
+    const respondidos = ['saude', 'facial', 'corporal'].filter(b => status[b] && status[b].estado === 'respondida');
+    document.getElementById('envAnAviso').innerHTML = respondidos.length
+      ? `<div class="an-env-aviso">Ela já respondeu: ${respondidos.map(b => `<b>${BLOCOS_AN[b]}</b> (${dataCurtaAn(status[b].em)})`).join(', ')}.${respondidos.includes('saude') ? ' A parte de saúde vai de novo, para manter os dados atualizados.' : ''}</div>`
+      : '';
+    ['facial', 'corporal'].forEach(b => {
+      const cap = b === 'facial' ? 'Facial' : 'Corporal';
+      document.getElementById('envAn' + cap).checked = sugestao.includes(b);
+      const tag = document.getElementById('envAnTag' + cap);
+      const st = status[b];
+      if(st && st.estado === 'respondida'){ tag.textContent = 'Respondido ' + dataCurtaAn(st.em); tag.className = 'serv-an-tag ok'; tag.hidden = false; }
+      else if(porServico[b]){ tag.textContent = porServico[b]; tag.className = 'serv-an-tag'; tag.hidden = false; }
+      else tag.hidden = true;
+    });
+    atualizarTempoEnvioAn();
+    document.getElementById('modalEnvioAnamneseOverlay').classList.add('open');
+  }
+  function fecharEnvioAnamnese(){ document.getElementById('modalEnvioAnamneseOverlay').classList.remove('open'); }
+  document.getElementById('envAnCancelar').addEventListener('click', fecharEnvioAnamnese);
+  document.getElementById('modalEnvioAnamneseOverlay').addEventListener('click', e => { if(e.target.id === 'modalEnvioAnamneseOverlay') fecharEnvioAnamnese(); });
+
+  async function criarLinkAnamnese(){
+    const p = envAnPaciente;
+    if(!p) return null;
     const { data: userData } = await supabaseClient.auth.getUser();
-    if(!userData || !userData.user){ showToast('Faça login com uma conta real (fora do modo demonstração) para gerar o link.'); return; }
-
-    const { data, error } = await supabaseClient
-      .from('links_anamnese')
-      .insert({ paciente_id: currentPatient.id, paciente_nome: currentPatient.name, profissional_id: userData.user.id })
-      .select()
-      .single();
-
-    if(error){ showToast('Não foi possível gerar o link: ' + error.message); return; }
-
-    const link = enderecoPublico() + '?anamnese=' + data.token;
-    document.getElementById('linkGeradoInput').value = link;
-    document.getElementById('modalLinkGeradoOverlay').classList.add('open');
+    if(!userData || !userData.user){ showToast('Faça login com uma conta real (fora do modo demonstração) para gerar o link.'); return null; }
+    const blocos = ['facial', 'corporal'].filter(b => document.getElementById(b === 'facial' ? 'envAnFacial' : 'envAnCorporal').checked);
+    let { data, error } = await supabaseClient.from('links_anamnese')
+      .insert({ paciente_id: p.id, paciente_nome: p.name, profissional_id: userData.user.id, blocos })
+      .select().single();
+    if(error){ showToast('Não foi possível gerar o link: ' + error.message); return null; }
+    renderBlocosAnamnese();
+    return enderecoPublico() + '?anamnese=' + data.token;
+  }
+  document.getElementById('envAnCopiar').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try{
+      const link = await criarLinkAnamnese();
+      if(!link) return;
+      fecharEnvioAnamnese();
+      document.getElementById('linkGeradoInput').value = link;
+      document.getElementById('modalLinkGeradoOverlay').classList.add('open');
+    } finally { btn.disabled = false; }
   });
+  document.getElementById('envAnWhats').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; btn.disabled = true;
+    try{
+      const p = envAnPaciente;
+      const link = await criarLinkAnamnese();
+      if(!link) return;
+      fecharEnvioAnamnese();
+      abrirEnvioMensagem({ paciente: p, modelo: 'enviar_anamnese', link });
+    } finally { btn.disabled = false; }
+  });
+  document.getElementById('btnGerarLinkPaciente').addEventListener('click', () => abrirEnvioAnamnese());
 
   document.getElementById('modalLinkGeradoFechar').addEventListener('click', () => {
     document.getElementById('modalLinkGeradoOverlay').classList.remove('open');

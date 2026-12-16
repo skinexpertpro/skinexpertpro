@@ -54,7 +54,7 @@
           </div>
           <div>
             <div class="historico-entry-title">${a.token ? 'Anamnese respondida pela cliente' : 'Anamnese preenchida pela profissional'}</div>
-            <div class="historico-entry-date">${dataFormatada}</div>
+            <div class="historico-entry-date">${dataFormatada}${Array.isArray(a.blocos) ? ' · ' + a.blocos.map(b => ({ saude: 'Saúde', facial: 'Facial', corporal: 'Corporal' })[b] || b).join(' + ') : ''}</div>
           </div>
           <div class="historico-entry-spacer"></div>
           <button class="historico-pdf-btn" data-pdf-anamnese="true">
@@ -142,6 +142,11 @@
       `O que usa hoje: ${sk.atual || '—'}${sk.parado ? ' · Produtos parados: ' + sk.parado : ''} · Regularidade: ${sk.regularidade || '—'} · Como gostaria: ${sk.como_gostaria || '—'}`;
     document.getElementById('pdfInvestimento').textContent = a.investimento || '—';
     document.getElementById('pdfObservacoes').textContent = a.observacoes || '—';
+    const blocosPdf = Array.isArray(a.blocos) ? a.blocos : ['saude', 'facial'];
+    document.getElementById('pdfBlocoFacial').style.display = blocosPdf.includes('facial') ? '' : 'none';
+    const corpPdf = blocosPdf.includes('corporal') && a.corporal ? corporalLinhas(a.corporal) : [];
+    document.getElementById('pdfBlocoCorporal').style.display = blocosPdf.includes('corporal') ? '' : 'none';
+    document.getElementById('pdfCorporal').textContent = corpPdf.length ? corpPdf.map(([r, v]) => r + ': ' + v).join(' · ') : '—';
 
     navItems.forEach(i => i.classList.remove('active'));
     const pacientesNavForPdf = document.querySelector('.nav-item[data-view="pacientes"]');

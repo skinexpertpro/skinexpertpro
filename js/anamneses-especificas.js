@@ -463,7 +463,27 @@
   /* ---------- Formulário público: o que é obrigatório e aviso do que falta ---------- */
   // Textos livres que a paciente pode deixar em branco (nem toda paciente tem algo a dizer aqui).
   const PUB_OPCIONAIS = new Set(['pubIntegrativa', 'pubTratamentosAnteriores', 'pubMedicamentos', 'pubOutrasDoencas',
-    'pubObservacoes']);
+    'pubObservacoes', 'pubCorpSensivel']);
+
+  /* Anamnese por blocos: o link diz quais partes a cliente responde.
+     "Saúde e estilo de vida" vai sempre; 'facial' e 'corporal' são opcionais.
+     Link antigo (sem blocos) = como era antes: Saúde + Facial. */
+  function blocosDoLinkAnamnese(linkRow){
+    const b = linkRow && Array.isArray(linkRow.blocos) ? linkRow.blocos.filter(x => x === 'facial' || x === 'corporal') : ['facial'];
+    return b;
+  }
+  function aplicarBlocosAnamnesePublica(blocos){
+    document.querySelectorAll('#publicFormContent [data-bloco]').forEach(card => {
+      card.style.display = blocos.includes(card.dataset.bloco) ? '' : 'none';
+    });
+    // detalhes que só aparecem com "Sim"
+    [['pubCorpDor', 'pubCorpDorQualWrap'], ['pubCorpCirurgia', 'pubCorpCirurgiaQualWrap'], ['pubCorpImplantes', 'pubCorpImplantesQualWrap']].forEach(([sel, wrap]) => {
+      const s = document.getElementById(sel), w = document.getElementById(wrap);
+      if(!s || !w) return;
+      const atualizar = () => { w.style.display = s.value === 'Sim' ? '' : 'none'; };
+      s.addEventListener('change', atualizar); atualizar();
+    });
+  }
   function campoVisivel(el){ return !!el && el.offsetParent !== null; }
   function nomeDoCampoPublico(el){
     const f = el.closest('.form-field');
@@ -556,6 +576,8 @@
         ? `Oi, ${primeiroNome}! Preencha com calma — suas respostas vão direto para a sua profissional.`
         : 'Preencha com calma — suas respostas vão direto para a sua profissional.';
 
+      const blocosAnamnese = blocosDoLinkAnamnese(linkRow);
+      aplicarBlocosAnamnesePublica(blocosAnamnese);
       document.getElementById('pubConsentimentoTexto').textContent = CONSENTIMENTO_TEXTO;
       document.getElementById('pubConsentimento').addEventListener('change', () => document.getElementById('pubConsentimentoCard').classList.remove('consentimento-alerta'));
       prepararObrigatoriosAnamnesePublica();
@@ -593,7 +615,7 @@
         // responder "Não") ou se ficou em "Selecionar". Assim nunca vai uma resposta antiga ou sem sentido.
         const pubValor = id => {
           const el = document.getElementById(id);
-          if(!el || (el.offsetParent === null && el.id !== 'pubInvestimento')) return '';
+          if(!el || (el.offsetParent === null && !(el.id === 'pubInvestimento' && blocosAnamnese.includes('facial')))) return '';
           const v = String(el.value || '').trim();
           return /^Selecionar/.test(v) ? '' : v;
         };
@@ -659,7 +681,27 @@
           },
           investimento: pubValor('pubInvestimento'),
           observacoes: pubValor('pubObservacoes'),
+          blocos: ['saude'].concat(blocosAnamnese),
         };
+        if(blocosAnamnese.includes('corporal')){
+          const marcados = cls => Array.from(document.querySelectorAll('.' + cls + ':checked')).map(el => el.closest('.checkbox-item').textContent.trim());
+          payload.corporal = {
+            objetivos: marcados('pub-corp-objetivo'),
+            regioes: marcados('pub-corp-regiao'),
+            dor: pubValor('pubCorpDor'), dor_qual: pubValor('pubCorpDorQual'),
+            cirurgia: pubValor('pubCorpCirurgia'), cirurgia_qual: pubValor('pubCorpCirurgiaQual'),
+            implantes: pubValor('pubCorpImplantes'), implantes_qual: pubValor('pubCorpImplantesQual'),
+            varizes: pubValor('pubCorpVarizes'),
+            inchaco: pubValor('pubCorpInchaco'),
+            roxos: pubValor('pubCorpRoxos'),
+            pressao: pubValor('pubCorpPressao'),
+            sensivel: pubValor('pubCorpSensivel'),
+          };
+        }
+        if(!blocosAnamnese.includes('facial')){
+          payload.principal_queixa = ''; payload.tratamentos_anteriores = ''; payload.autopercepcao = [];
+          payload.skincare = {}; payload.investimento = '';
+        }
 
         const btn = document.getElementById('btnEnviarAnamnesePublica');
         btn.disabled = true;

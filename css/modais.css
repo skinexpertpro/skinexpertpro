@@ -134,3 +134,31 @@
   .schedule-block.dragging, .week-block.dragging{
     cursor:grabbing; opacity:0.85; box-shadow:0 4px 14px rgba(0,0,0,0.22); z-index:5;
   }
+
+  /* Anamnese por blocos: quadro no serviço e na janela de envio */
+  .serv-an-lista{ display:flex; flex-direction:column; gap:8px; }
+  .modal-field .serv-an-item, .serv-an-item{ display:flex; gap:11px; align-items:flex-start; margin:0; padding:11px 13px; border:1.5px solid var(--border); border-radius:12px;
+    background:#fff; cursor:pointer; font-size:14px; font-weight:400; color:var(--text-dark); }
+  .modal-field .serv-an-item input, .serv-an-item input{ width:18px; height:18px; margin:1px 0 0; padding:0; flex:none; accent-color:#94662a; }
+  .serv-an-item > span{ display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+  .serv-an-item b{ font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .serv-an-item small{ font-size:12.5px; color:var(--text-muted); line-height:1.4; }
+  .serv-an-item:has(input:checked){ border-color:#94662a; background:#fbf6ef; }
+  .serv-an-item.fixo{ cursor:default; }
+  .serv-an-tag{ font-size:11px; font-weight:600; color:#7a5320; background:#f3e6d3; padding:2px 8px; border-radius:999px; }
+  .serv-an-tag.ok{ color:#2f5a2a; background:#eef5ec; }
+  #modalServicoOverlay .modal-box{ width:420px; }
+  .an-env-aviso{ font-size:13px; line-height:1.45; color:#2f5a2a; background:#eef5ec; border:1px solid #cfe3c9; border-radius:10px; padding:10px 12px; margin:0 0 14px; }
+  #modalEnvioAnamneseOverlay .modal-actions{ flex-wrap:wrap; }
+  #modalEnvioAnamneseOverlay #envAnCancelar{ margin-right:auto; }
+
+  /* Ficha → Anamnese: estado de cada bloco */
+  .an-blocos-status{ display:flex; flex-direction:column; gap:6px; margin:-6px 0 20px; padding:12px 14px; background:#fbf8f3; border:1px solid var(--border); border-radius:12px; }
+  .an-bloco-linha{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13.5px; min-height:34px; }
+  .an-bloco-nome{ font-weight:600; color:var(--text-dark); min-width:170px; }
+  .an-bloco-estado{ font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:#f1ebe3; color:#6b5a4e; }
+  .an-bloco-estado.respondida{ background:#eef5ec; color:#2f5a2a; }
+  .an-bloco-estado.pendente{ background:#fdf3dc; color:#7a5320; }
+  .an-bloco-enviar{ margin-left:auto; height:32px; padding:0 14px; border-radius:999px; border:1px solid #94662a; background:#fff; color:#94662a; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+  .an-bloco-enviar:hover{ background:#fbf6ef; }
+  @media (max-width:600px){ .an-bloco-nome{ min-width:0; flex:1 1 100%; } .an-bloco-enviar{ margin-left:0; } }

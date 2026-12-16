@@ -110,6 +110,23 @@
     return `<div class="hv-prods">${lista.map(p => `<div class="hv-prod"><div><div class="hv-pn">${hvEsc(p.nome)}</div>${p.marca ? `<div class="hv-pm">${hvEsc(p.marca)}</div>` : ''}</div>${p.periodos.length ? `<div class="hv-tags">${p.periodos.map(x => `<span>${/manh/i.test(x) ? '☀ Manhã' : '☾ Noite'}</span>`).join('')}</div>` : ''}</div>`).join('')}</div>`;
   }
 
+  // Respostas do bloco Corporal, em pares [rótulo, valor] (só o que foi respondido)
+  function corporalLinhas(c){
+    c = c || {};
+    const det = (v, q) => v === 'Sim' && q ? 'Sim · ' + q : v;
+    return [
+      ['O que busca', (c.objetivos || []).join(', ')],
+      ['Onde sente mais incômodo', (c.regioes || []).join(', ')],
+      ['Dor que já dura algum tempo', det(c.dor, c.dor_qual)],
+      ['Cirurgia nos últimos 6 meses', det(c.cirurgia, c.cirurgia_qual)],
+      ['Implantes, próteses ou placas', det(c.implantes, c.implantes_qual)],
+      ['Varizes ou vasinhos', c.varizes],
+      ['Inchaço nas pernas ou pés', c.inchaco],
+      ['Fica roxa com facilidade', c.roxos],
+      ['Pressão preferida', c.pressao],
+      ['Regiões sensíveis ou que prefere não tocar', c.sensivel],
+    ].filter(([, v]) => v);
+  }
   function historicoAnamneseCorpoHTML(a, sist, ev, sk){
     sist = sist || {}; ev = ev || {}; sk = sk || {};
     // Pontos de atenção: tudo o que foi respondido "Sim" (ou tem valor) + hábitos que pedem cuidado
@@ -140,6 +157,10 @@
     ].filter(([, v]) => v).map(([r, v]) => hvCartao(r, v)).join('');
 
     const auto = (a.autopercepcao || []).map(t => `<li>${hvEsc(t)}</li>`).join('');
+    const blocos = Array.isArray(a.blocos) ? a.blocos : ['saude', 'facial'];
+    const temFacial = blocos.includes('facial'), temCorporal = blocos.includes('corporal') && a.corporal;
+    const corp = temCorporal ? corporalLinhas(a.corporal).map(([r, v]) => hvCartao(r, v)).join('') : '';
+    const obsHTML = a.observacoes ? `<div class="hv-sub">Observações adicionais</div><p class="hv-texto">${hvEsc(a.observacoes)}</p>` : '';
 
     return `
       <div class="hv-corpo">
@@ -150,23 +171,25 @@
         </div>` : ''}
         <div class="hv-duas">
           ${estilo ? `<div class="hv-bloco"><div class="hv-sec">Estilo de vida</div><div class="hv-mini">${estilo}</div></div>` : ''}
-          <div class="hv-bloco"><div class="hv-sec">Descobrindo a sua pele</div>
+          ${temFacial ? `<div class="hv-bloco"><div class="hv-sec">Descobrindo a sua pele</div>
             ${a.principal_queixa ? `<div class="hv-queixa"><b>Principal queixa:</b> ${hvEsc(a.principal_queixa)}</div>` : ''}
             ${a.tratamentos_anteriores ? `<p class="hv-texto"><b>Tratamentos anteriores:</b> ${hvEsc(a.tratamentos_anteriores)}</p>` : ''}
             ${auto ? `<ul class="hv-lista">${auto}</ul>` : '<p class="hv-nao">Nenhum item marcado.</p>'}
-          </div>
+          </div>` : (temCorporal ? `<div class="hv-bloco"><div class="hv-sec">Corporal</div><div class="hv-mini">${corp || '<p class="hv-nao">Nada respondido.</p>'}</div></div>` : '')}
         </div>
         ${a.integrativa ? `<div class="hv-bloco"><div class="hv-sec">Anamnese integrativa</div><p class="hv-texto">${hvEsc(a.integrativa)}</p></div>` : ''}
-        <div class="hv-duas">
+        ${temFacial ? `<div class="hv-duas">
           <div class="hv-bloco"><div class="hv-sec">Rotina atual de skincare</div>
             ${hvListaProdutos(sk.atual)}
             ${sk.parado ? `<div class="hv-sub">Tem, mas não está usando</div>${hvListaProdutos(sk.parado)}` : ''}
             ${sk.regularidade || sk.como_gostaria ? `<p class="hv-nao">${sk.regularidade ? `Consegue manter a rotina: <b>${hvEsc(sk.regularidade)}</b>` : ''}${sk.regularidade && sk.como_gostaria ? ' · ' : ''}${sk.como_gostaria ? `Gostaria de uma rotina: <b>${hvEsc(String(sk.como_gostaria).toLowerCase())}</b>` : ''}</p>` : ''}
           </div>
           <div class="hv-bloco"><div class="hv-sec">Investimento confortável</div>${hvCartao('Valor', a.investimento || '')}
-            ${a.observacoes ? `<div class="hv-sub">Observações adicionais</div><p class="hv-texto">${hvEsc(a.observacoes)}</p>` : ''}
+            ${obsHTML}
           </div>
-        </div>
+        </div>` : ''}
+        ${temFacial && temCorporal ? `<div class="hv-bloco"><div class="hv-sec">Corporal</div><div class="hv-mini">${corp || '<p class="hv-nao">Nada respondido.</p>'}</div></div>` : ''}
+        ${!temFacial && obsHTML ? `<div class="hv-bloco">${obsHTML}</div>` : ''}
       </div>`;
   }
 

@@ -123,7 +123,7 @@
     }catch(e){}
     // Conta real: mostra só os serviços dela (lista vazia se ainda não cadastrou nenhum).
     // Os serviços de exemplo ficam só para o modo demonstração.
-    servicosData = (data || []).map(s => ({ id: s.id, nome: s.nome, categoria: s.categoria, moeda: s.moeda, preco: parseFloat(s.preco), duracao: s.duracao }));
+    servicosData = (data || []).map(s => ({ id: s.id, nome: s.nome, categoria: s.categoria, moeda: s.moeda, preco: parseFloat(s.preco), duracao: s.duracao, anamneseBlocos: Array.isArray(s.anamnese_blocos) ? s.anamnese_blocos : null }));
     renderServicos();
   }
 
@@ -176,8 +176,31 @@
   const seletorDuracaoServico = criarSeletorDuracao('servDurPicker', 'servDuracao', 'texto');
   seletorDuracaoServico.definir(60);
 
+  /* Anamnese por blocos: cada serviço diz quais partes da anamnese pede.
+     "Saúde e estilo de vida" vai sempre; os blocos opcionais são 'facial' e 'corporal'. */
+  function blocosAnamnesePeloNome(nome){
+    const n = semAcento(String(nome || ''));
+    const corpo = /(drenagem|massagem|massoterap|corporal|celulite|gordura|modelad|pos-operat|pos operat|reflexolog|ventosa|liberacao miofascial|pedra)/.test(n);
+    const rosto = /(facial|face|rosto|olheira|papada|labio)/.test(n);
+    return corpo && !rosto ? ['corporal'] : ['facial'];
+  }
+  function blocosAnamneseDoServico(s){
+    if(s && Array.isArray(s.anamneseBlocos)) return s.anamneseBlocos;
+    return blocosAnamnesePeloNome(s && s.nome);
+  }
+  let servAnTocado = false;
+  function marcarBlocosServico(blocos){
+    document.getElementById('servAnFacial').checked = blocos.includes('facial');
+    document.getElementById('servAnCorporal').checked = blocos.includes('corporal');
+  }
+  document.getElementById('servNome').addEventListener('input', () => {
+    if(editingServicoIndex < 0 && !servAnTocado) marcarBlocosServico(blocosAnamnesePeloNome(document.getElementById('servNome').value));
+  });
+  ['servAnFacial', 'servAnCorporal'].forEach(id => document.getElementById(id).addEventListener('change', () => { servAnTocado = true; }));
+
   function openServicoModal(idx){
     editingServicoIndex = idx;
+    servAnTocado = false;
     if(idx >= 0){
       const s = servicosData[idx];
       modalServicoTitleEl.textContent = 'Editar Serviço';
@@ -195,6 +218,7 @@
       }
       document.getElementById('servPreco').value = String(s.preco).replace('.', ',');
       seletorDuracaoServico.definir(duracaoServicoParaMinutos(s.duracao) || 60);
+      marcarBlocosServico(blocosAnamneseDoServico(s));
     } else {
       modalServicoTitleEl.textContent = 'Novo Serviço';
       document.getElementById('servNome').value = '';
@@ -203,6 +227,7 @@
       document.getElementById('servMoedaAviso').style.display = 'none';
       document.getElementById('servPreco').value = '';
       seletorDuracaoServico.definir(60);
+      marcarBlocosServico(['facial']);
     }
     modalServicoOverlay.classList.add('open');
   }
@@ -220,6 +245,7 @@
       moeda: document.getElementById('servMoeda').value,
       preco: parseFloat(precoRaw) || 0,
       duracao: document.getElementById('servDuracao').value,
+      anamnese_blocos: ['facial', 'corporal'].filter(b => document.getElementById(b === 'facial' ? 'servAnFacial' : 'servAnCorporal').checked),
     };
 
     const usuarioReal = await usuarioParaSalvar();
@@ -232,6 +258,7 @@
         if(error){ showToast('Erro ao salvar: ' + error.message); return; }
         dadosServico.id = existente.id;
       }
+      dadosServico.anamneseBlocos = dadosServico.anamnese_blocos;
       servicosData[editingServicoIndex] = dadosServico;
       showToast('Serviço atualizado com sucesso!');
     } else {
@@ -241,6 +268,7 @@
         if(error){ showToast('Erro ao salvar: ' + error.message); return; }
         dadosServico.id = data.id;
       }
+      dadosServico.anamneseBlocos = dadosServico.anamnese_blocos;
       servicosData.push(dadosServico);
       showToast('Serviço adicionado com sucesso!');
     }

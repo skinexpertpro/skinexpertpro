@@ -182,6 +182,7 @@
     { id: 'retorno',     titulo: 'Hora do retorno',            texto: 'Oi, {nome}! Já está na época do seu retorno de {servico}. Quer que eu reserve um horário para você esta semana?' },
     { id: 'sumida',      titulo: 'Cliente sumida',            texto: 'Oi, {nome}! Senti sua falta por aqui 💕 Que tal agendarmos um cuidado para a sua pele? Tenho horários disponíveis esta semana.' },
     { id: 'aniversario', titulo: 'Aniversário',                texto: 'Feliz aniversário, {nome}! 🎉 Desejo um novo ciclo cheio de saúde, alegria e muito autocuidado. Obrigada por confiar no meu trabalho!\n\nCom carinho, {profissional}' },
+    { id: 'enviar_anamnese', titulo: 'Enviar anamnese', texto: 'Olá, {nome}! 😊 Antes do seu atendimento, preencha a sua ficha neste link (leva poucos minutos):\n{link}\n\nAs suas respostas vão direto para mim e ficam guardadas com sigilo.\n\n{profissional}' },
     { id: 'confirmar_anamnese', titulo: 'Confirmar anamnese', texto: 'Olá, {nome}! 😊 Preenchemos juntas a sua ficha de anamnese. Por favor, confira as informações e confirme neste link:\n{link}\n\nSe algo estiver errado, é só me avisar por aqui.\n\n{profissional}' },
     { id: 'boasvindas',  titulo: 'Boas-vindas',                texto: 'Olá, {nome}! Seja muito bem-vinda 💕 Fico feliz em cuidar da sua pele. Qualquer dúvida antes do seu atendimento, é só me chamar por aqui.\n\n{profissional}' },
   ];
