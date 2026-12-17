@@ -291,11 +291,12 @@
     facial: '<circle cx="12" cy="12" r="8"/><path d="M9 14c1.5 1.2 4.5 1.2 6 0M9.5 10h.01M14.5 10h.01"/>',
     corporal: '<circle cx="12" cy="5" r="2"/><path d="M12 7v7M8 10h8M10 21l2-7 2 7"/>',
   };
-  // Ícones novos (estilo 2D Linha, contorno vinho e sem fundo): Clínica e Corporal.
+  // Ícones novos (estilo 2D Linha, contorno vinho e sem fundo): Clínica, Facial e Corporal.
   const ICONE_AN_2D = {
     saude: '<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M50 86C26 70 14 57 14 40a18 18 0 0136-6 18 18 0 0136 6c0 17-12 30-36 46z" stroke-width="6"/>'
       + '<path d="M30 50h10l5-10 8 20 5-10h12" stroke-width="5.5"/></svg>',
+    facial: '<img src="img/icone-anamnese-facial.png" width="44" height="44" alt="">',
     corporal: '<svg width="44" height="44" viewBox="-6 -4 112 112" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" aria-hidden="true">'
       + '<path d="M27 1C27 6 22 11 23 17C24 23 31 25 42 22"/><path d="M73 1C73 6 78 11 77 17C76 23 69 25 58 22"/>'
       + '<path d="M31 25C34 33 35 43 32 49C29 55 23 62 22 72C21 82 23 92 25 101"/><path d="M69 25C66 33 65 43 68 49C71 55 77 62 78 72C79 82 77 92 75 101"/>'
