@@ -295,12 +295,12 @@
   const ICONE_AN_2D = {
     saude: '<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M50 86C26 70 14 57 14 40a18 18 0 0136-6 18 18 0 0136 6c0 17-12 30-36 46z" stroke-width="6"/>'
-      + '<path d="M30 50h10l5-10 8 20 5-10h12" stroke-width="5.5"/></svg>',
+      + '<path d="M30 50h10l5-10 8 20 5-10h12" stroke-width="3.4"/></svg>',
     facial: '<img src="img/icone-anamnese-facial.png" width="44" height="44" alt="">',
-    corporal: '<svg width="44" height="44" viewBox="-6 -4 112 112" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" aria-hidden="true">'
+    corporal: '<svg width="44" height="44" viewBox="-6 -4 112 112" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" aria-hidden="true">'
       + '<path d="M27 1C27 6 22 11 23 17C24 23 31 25 42 22"/><path d="M73 1C73 6 78 11 77 17C76 23 69 25 58 22"/>'
       + '<path d="M31 25C34 33 35 43 32 49C29 55 23 62 22 72C21 82 23 92 25 101"/><path d="M69 25C66 33 65 43 68 49C71 55 77 62 78 72C79 82 77 92 75 101"/>'
-      + '<path d="M50 50v4" stroke-width="4.5"/><path d="M25 64C40 68 60 68 75 64"/><path d="M27 69C38 72 46 80 50 88C54 80 62 72 73 69"/><path d="M50 88V101"/></svg>',
+      + '<path d="M50 50v4" stroke-width="3.6"/><path d="M25 64C40 68 60 68 75 64"/><path d="M27 69C38 72 46 80 50 88C54 80 62 72 73 69"/><path d="M50 88V101"/></svg>',
   };
   const ICONE_LINK_AN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l1.93-1.93a5 5 0 00-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 00-7.07 0l-1.93 1.93a5 5 0 007.07 7.07L13.5 18.5"/></svg>';
   let anStatusCache = { pid: null, status: {} }; // { bloco: { estado: 'respondida'|'pendente', em: Date, porCliente, token } }
