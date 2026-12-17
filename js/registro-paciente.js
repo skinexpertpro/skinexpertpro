@@ -294,7 +294,7 @@
   // Ícones novos (estilo 2D Linha, contorno vinho e sem fundo): Clínica, Facial e Corporal.
   const ICONE_AN_2D = {
     saude: '<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-      + '<path d="M50 86C26 70 14 57 14 40a18 18 0 0136-6 18 18 0 0136 6c0 17-12 30-36 46z" stroke-width="6"/>'
+      + '<path d="M50 86C26 70 14 57 14 40a18 18 0 0136-6 18 18 0 0136 6c0 17-12 30-36 46z" stroke-width="3.6"/>'
       + '<path d="M30 50h10l5-10 8 20 5-10h12" stroke-width="3.4"/></svg>',
     facial: '<img src="img/icone-anamnese-facial.png" width="44" height="44" alt="">',
     corporal: '<svg width="44" height="44" viewBox="-6 -4 112 112" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" aria-hidden="true">'
