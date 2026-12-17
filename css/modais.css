@@ -198,3 +198,5 @@
   .perg-an-nova select{ padding:10px 12px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:14px; background:#fff; }
   @media (max-width:900px){ .an-resumo{ grid-template-columns:1fr; } .an-seg-linha #btnEnviarVariasAn{ margin-left:0; } }
   .serv-an-item[hidden]{ display:none !important; }
+
+  .an-card-ic.sem-fundo{ background:none; }

@@ -291,6 +291,12 @@
     facial: '<circle cx="12" cy="12" r="8"/><path d="M9 14c1.5 1.2 4.5 1.2 6 0M9.5 10h.01M14.5 10h.01"/>',
     corporal: '<circle cx="12" cy="5" r="2"/><path d="M12 7v7M8 10h8M10 21l2-7 2 7"/>',
   };
+  // Ícones novos (estilo 2D Linha, contorno vinho e sem fundo). Por enquanto só a Clínica.
+  const ICONE_AN_2D = {
+    saude: '<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M50 86C26 70 14 57 14 40a18 18 0 0136-6 18 18 0 0136 6c0 17-12 30-36 46z" stroke-width="6"/>'
+      + '<path d="M30 50h10l5-10 8 20 5-10h12" stroke-width="5.5"/></svg>',
+  };
   const ICONE_LINK_AN = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 007.07 0l1.93-1.93a5 5 0 00-7.07-7.07L10.5 5.5"/><path d="M14 11a5 5 0 00-7.07 0l-1.93 1.93a5 5 0 007.07 7.07L13.5 18.5"/></svg>';
   let anStatusCache = { pid: null, status: {} }; // { bloco: { estado: 'respondida'|'pendente', em: Date, porCliente, token } }
   let anSegAtual = 'clinica';
@@ -426,7 +432,7 @@
         ? `<button type="button" class="an-card-btn" data-an-copiar="${escHTML(st.token || '')}">Copiar link de novo</button><button type="button" class="an-card-btn" data-an-preencher="${b}">Preencher aqui</button>`
         : `<button type="button" class="an-card-btn" data-an-preencher="${b}">Preencher aqui</button><button type="button" class="an-card-btn forte" data-an-gerar="${b}">${ICONE_LINK_AN} Gerar link</button>`;
       return `<div class="an-card${BLOCO_SEG[b] === anSegAtual ? ' ativo' : ''}">
-        <div class="an-card-topo"><div class="an-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94662a" stroke-width="2" aria-hidden="true">${ICONE_AN[b]}</svg></div>
+        <div class="an-card-topo">${ICONE_AN_2D[b] ? `<div class="an-card-ic sem-fundo">${ICONE_AN_2D[b]}</div>` : `<div class="an-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94662a" stroke-width="2" aria-hidden="true">${ICONE_AN[b]}</svg></div>`}
           <div class="an-card-nome"><b>${BLOCOS_AN[b]}</b><small>${SUB_AN[b]}</small></div></div>
         <span class="an-bloco-estado ${estado[0]}">${estado[1]}</span>
         <div class="an-card-acoes">${botoes}</div>
