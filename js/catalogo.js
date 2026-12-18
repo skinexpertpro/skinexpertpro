@@ -274,7 +274,21 @@
   const MARCAS_VELOCIDADE = 22; // px por segundo
   const semMovimento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function metadeDaFaixa(faixa){ const t = faixa.querySelector('.marcas-trilho'); return t ? t.scrollWidth / 2 : 0; }
+  // Poucas marcas (ex.: durante uma busca): se todas cabem na tela, a faixa fica parada, sem a cópia e sem as setas.
+  function ajustarFaixaCurta(faixa){
+    const linha = faixa.closest('.marcas-faixa-linha');
+    if(!linha || !linha.clientWidth) return; // catálogo fechado: confere quando abrir
+    const originais = faixa.querySelectorAll('.marca-tile:not([aria-hidden])');
+    if(!originais.length) return;
+    const ultima = originais[originais.length - 1];
+    const largura = ultima.offsetLeft + ultima.offsetWidth - originais[0].offsetLeft;
+    const curta = largura <= linha.clientWidth - 8; // sem as setas, a faixa usa a linha toda
+    linha.classList.toggle('curta', curta);
+    if(curta) marcasRolagem.pos = 0;
+  }
   function ajustarVolta(faixa){
+    const linha = faixa.closest('.marcas-faixa-linha');
+    if(linha && linha.classList.contains('curta')){ marcasRolagem.pos = 0; faixa.scrollLeft = 0; return; }
     const meio = metadeDaFaixa(faixa);
     if(meio > 0){
       while(marcasRolagem.pos >= meio) marcasRolagem.pos -= meio;
@@ -287,6 +301,7 @@
     const dt = marcasRolagem.ultimo ? Math.min(0.1, (agora - marcasRolagem.ultimo) / 1000) : 0;
     marcasRolagem.ultimo = agora;
     const visivel = faixa && faixa.offsetParent !== null && document.visibilityState === 'visible';
+    if(visivel) ajustarFaixaCurta(faixa);
     if(visivel && !marcasRolagem.pausada && !semMovimento && !faixa.classList.contains('deslizando')){
       marcasRolagem.pos += MARCAS_VELOCIDADE * dt;
       ajustarVolta(faixa);
@@ -335,6 +350,7 @@
     }).join('');
     const copia = tiles.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
     faixa.innerHTML = `<div class="marcas-trilho">${tiles}${semMovimento ? '' : copia}</div>`;
+    ajustarFaixaCurta(faixa);
     ajustarVolta(faixa);
     faixa.querySelectorAll('.marca-tile').forEach(b => b.addEventListener('click', () => {
       catalogoMarca = catalogoMarca === b.dataset.marca ? '' : b.dataset.marca;
