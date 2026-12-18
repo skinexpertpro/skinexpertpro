@@ -38,6 +38,7 @@
         const i = faixaIndex(valor);
         const soBrasil = p.apenasBrasil || (cat && cat.apenasBrasil);
         if(soBrasil) return faixasPrecoBRL[i];
+        if(p.apenasEuropa || (cat && cat.apenasEuropa)) return faixasPrecoEUR[i];
         const moeda = (typeof moedaPorPais === 'function' && moedaPorPais(pais)) || 'BRL';
         return ({ BRL: faixasPrecoBRL[i], USD: faixasPrecoUSD[i], EUR: faixasPrecoEUR[i] })[moeda] || faixasPrecoBRL[i];
       }catch(e){ return ''; }

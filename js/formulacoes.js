@@ -625,7 +625,8 @@
     const pacienteNoBrasil = paisPaciente
       ? /brasil|brazil/i.test(paisPaciente)
       : moedaAnamnesePaciente() === 'BRL';
-    if(!pacienteNoBrasil) encontrados = encontrados.filter(p => !p.apenasBrasil);
+    // E quem mora no Brasil não vê produtos vendidos só na Europa.
+    encontrados = encontrados.filter(p => pacienteNoBrasil ? !p.apenasEuropa : !p.apenasBrasil);
 
     if(encontrados.length === 0){
       container.innerHTML = '<div class="registro-card empty-state">Nenhum produto do Catálogo corresponde a esses critérios ainda.</div>';
@@ -659,7 +660,7 @@
         <div class="product-detail-info">
           <div class="product-detail-top">
             <div class="product-detail-name">${prod.name}</div>
-            <div class="product-detail-brand">${prod.brand}${prod.price ? ' · ' + faixaDePrecoUnica(prod.price, prod.apenasBrasil) : ''}</div>
+            <div class="product-detail-brand">${prod.brand}${prod.price ? ' · ' + faixaDePrecoUnica(prod.price, prod.apenasBrasil, prod.apenasEuropa) : ''}</div>
             ${prod.nota != null && typeof notaLinhaHTML === 'function' ? notaLinhaHTML(prod.nota) : ''}
             ${prod.category ? `<span class="category-chip" style="margin-top:4px;">${prod.category}</span>` : ''}
           </div>

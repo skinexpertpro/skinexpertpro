@@ -504,6 +504,7 @@
       cupom: (e.cupom || '').trim(),
       price: e.product.price != null ? e.product.price : null,
       apenasBrasil: !!e.product.apenasBrasil,
+      apenasEuropa: !!e.product.apenasEuropa,
       frequencia: e.frequency || 'diario',
       dias: e.frequency === 'personalizar' ? (e.selectedDays || []).slice().sort((a, b) => a - b) : [],
     });

@@ -214,6 +214,7 @@ function historicoPlanoCorpoHTML(plano){
       if(v == null || isNaN(v)) return '';
       const i = faixaIndex(v);
       if(c ? c.apenasBrasil : p.apenasBrasil) return faixasPrecoBRL[i] + ' · venda somente no Brasil';
+      if(c ? c.apenasEuropa : p.apenasEuropa) return faixasPrecoEUR[i] + ' · venda somente na Europa';
       const todas = { BRL: faixasPrecoBRL[i], USD: faixasPrecoUSD[i], EUR: faixasPrecoEUR[i] };
       return todas[moedaAnamnesePaciente()] || todas.BRL;
     }catch(e){ return ''; }

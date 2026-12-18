@@ -211,6 +211,7 @@
         if(valor == null || isNaN(valor)) return '';
         const i = faixaIndex(valor);
         if(soBrasil) return faixasPrecoBRL[i] + ' · venda somente no Brasil';
+        if(achado ? achado.apenasEuropa : p.apenasEuropa) return faixasPrecoEUR[i] + ' · venda somente na Europa';
         const todas = { BRL: faixasPrecoBRL[i], USD: faixasPrecoUSD[i], EUR: faixasPrecoEUR[i] };
         return todas[moedaAnamnesePaciente()] || todas.BRL;
       }catch(e){ return ''; }

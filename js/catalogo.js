@@ -132,18 +132,25 @@
     const outras = ['BRL', 'USD', 'EUR'].filter(m => m !== principal);
     return { principal: todas[principal], secundarias: outras.map(m => todas[m]) };
   }
-  function faixaDePrecoLinhas(v, apenasBrasil){
+  function faixaDePrecoLinhas(v, apenasBrasil, apenasEuropa){
     const i = faixaIndex(v);
     if(apenasBrasil) return `${faixasPrecoBRL[i]}<br><span style="font-size:11px; color:var(--text-muted);">Venda somente no Brasil</span>`;
+    if(apenasEuropa) return `${faixasPrecoEUR[i]}<br><span style="font-size:11px; color:var(--text-muted);">Venda somente na Europa</span>`;
     const { principal, secundarias } = faixasOrdenadasPorMoeda(i);
     return `${principal}<br>${secundarias.join('<br>')}`;
   }
-  function faixaDePrecoCompacta(v, apenasBrasil){
+  function faixaDePrecoCompacta(v, apenasBrasil, apenasEuropa){
     const i = faixaIndex(v);
     if(apenasBrasil){
       return `<div class="faixa-preco-compacta">
         <div class="faixa-preco-principal">${faixasPrecoBRL[i]}</div>
         <div class="faixa-preco-secundaria">Venda somente no Brasil</div>
+      </div>`;
+    }
+    if(apenasEuropa){
+      return `<div class="faixa-preco-compacta">
+        <div class="faixa-preco-principal">${faixasPrecoEUR[i]}</div>
+        <div class="faixa-preco-secundaria">Venda somente na Europa</div>
       </div>`;
     }
     const { principal, secundarias } = faixasOrdenadasPorMoeda(i);
@@ -155,12 +162,18 @@
 
   // Mostra apenas a faixa de preço na moeda definida na anamnese clínica da paciente
   // (sem as outras moedas), para os cards do Plano de SkinCare.
-  function faixaDePrecoUnica(v, apenasBrasil){
+  function faixaDePrecoUnica(v, apenasBrasil, apenasEuropa){
     const i = faixaIndex(v);
     if(apenasBrasil){
       return `<div class="faixa-preco-compacta">
         <div class="faixa-preco-principal">${faixasPrecoBRL[i]}</div>
         <div class="faixa-preco-secundaria">Venda somente no Brasil</div>
+      </div>`;
+    }
+    if(apenasEuropa){
+      return `<div class="faixa-preco-compacta">
+        <div class="faixa-preco-principal">${faixasPrecoEUR[i]}</div>
+        <div class="faixa-preco-secundaria">Venda somente na Europa</div>
       </div>`;
     }
     const todas = { BRL: faixasPrecoBRL[i], USD: faixasPrecoUSD[i], EUR: faixasPrecoEUR[i] };
@@ -422,7 +435,7 @@
             <div class="produto-card-id"><div class="ativo-card-name">${escCat(p.name)}</div><div class="produto-card-marca">${escCat(p.brand)}</div>${p.nota != null ? notaLinhaHTML(p.nota) : ''}</div>
           </div>
           <div class="ativo-card-desc produto-card-desc">${escCat(p.func || '')}</div>
-          <div class="produto-card-preco">${faixaDePrecoCompacta(p.price, p.apenasBrasil)}</div>
+          <div class="produto-card-preco">${faixaDePrecoCompacta(p.price, p.apenasBrasil, p.apenasEuropa)}</div>
           <div class="ativo-card-footer">
             <span class="category-chip">${escCat(p.category || '')}</span>
             <button type="button" class="ativo-card-ler-mais">Ver produto ›</button>
@@ -641,7 +654,7 @@
     document.getElementById('produtoNome').textContent = p.name;
     document.getElementById('produtoMarca').textContent = p.brand;
     document.getElementById('produtoCategoria').textContent = p.category;
-    document.getElementById('produtoPreco').innerHTML = faixaDePrecoLinhas(p.price, p.apenasBrasil);
+    document.getElementById('produtoPreco').innerHTML = faixaDePrecoLinhas(p.price, p.apenasBrasil, p.apenasEuropa);
     renderNotaProduto(p);
     document.getElementById('produtoDescricao').textContent = p.func;
     document.getElementById('produtoInstrucoes').textContent = p.usage;
@@ -715,6 +728,7 @@
         image: p.imagem_url || '',
         brand: p.marca,
         apenasBrasil: !!p.apenas_brasil,
+        apenasEuropa: !!p.apenas_europa,
         category: categoriaCanonica(p.categoria),
         func: p.funcao,
         price: p.preco != null ? parseFloat(p.preco) : null,
