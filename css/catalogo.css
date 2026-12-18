@@ -291,3 +291,8 @@
   .nota-popover{ position:fixed; left:16px; right:16px; top:auto; bottom:16px; width:auto; max-height:80vh; overflow:auto; padding:20px; }
   .nota-popover::before{ display:none; }
 }
+
+  /* Bandeira do país da marca, no canto do cartão */
+  .marca-tile{ position:relative; }
+  .marca-bandeira{ position:absolute; top:6px; right:8px; line-height:0; border-radius:3px; overflow:hidden; box-shadow:0 0 0 1px rgba(44,27,32,.12), 0 1px 2px rgba(44,27,32,.15); pointer-events:none; }
+  .marca-bandeira svg{ display:block; }

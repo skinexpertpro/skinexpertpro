@@ -219,6 +219,33 @@
     'extratos da terra': { src: 'img/marcas/extratos-da-terra.png', proporcao: 204 / 96, escala: 1.1, fundo: '#54255b' },
     'simple organic': { src: 'img/marcas/simple-organic.png', proporcao: 305 / 96 },
   };
+  // País de origem de cada marca: bandeira pequena no canto do cartão. É desenhada em SVG porque o
+  // Windows não mostra emoji de bandeira (aparece "BR", "KR" em letras).
+  const PAIS_MARCAS = {
+    'tulipia': 'br', 'creamy': 'br', 'sallve': 'br', 'simple organic': 'br', 'extratos da terra': 'br',
+    'svr': 'fr', 'la roche-posay': 'fr', 'avene': 'fr',
+    'cerave': 'us', 'the ordinary': 'ca', 'eucerin': 'de',
+    'medicube': 'kr', 'anua': 'kr', 'beauty of joseon': 'kr', 'skin1004': 'kr', 'purito': 'kr', 'cosrx': 'kr',
+    'dr. althea': 'kr', 'haruharu wonder': 'kr', 'celimax': 'kr', 'some by mi': 'kr', 'round lab': 'kr',
+    'arencia': 'kr', 'mixsoon': 'kr', 'iunik': 'kr', 'axis-y': 'kr', 'k-secret': 'kr', 'numbuzin': 'kr',
+    'isntree': 'kr', 'etude house': 'kr', 'mary&may': 'kr',
+  };
+  const NOME_PAIS = { br: 'Brasil', kr: 'Coreia do Sul', fr: 'França', us: 'Estados Unidos', ca: 'Canadá', de: 'Alemanha' };
+  const BANDEIRAS = {
+    br: '<rect width="30" height="20" fill="#009c3b"/><path d="M15 2.5 27.5 10 15 17.5 2.5 10z" fill="#ffdf00"/><circle cx="15" cy="10" r="4.3" fill="#002776"/><path d="M10.9 9.2c2.8-.4 5.8.2 8.1 1.6" stroke="#fff" stroke-width=".9" fill="none"/>',
+    kr: '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="4.6" fill="#0047a0"/><path d="M10.4 10a4.6 4.6 0 019.2 0 2.3 2.3 0 01-4.6 0 2.3 2.3 0 00-4.6 0z" fill="#cd2e3a"/>'
+      + '<g stroke="#000" stroke-width="1"><path d="M4.4 4.9l2.6-1.7M5 5.8l2.6-1.7M5.6 6.7l2.6-1.7"/><path d="M22 3.2l2.6 1.7M21.4 4.1l2.6 1.7M20.8 5l2.6 1.7"/><path d="M4.4 15.1l2.6 1.7M5 14.2l2.6 1.7M5.6 13.3l2.6 1.7"/><path d="M22 16.8l2.6-1.7M21.4 15.9l2.6-1.7M20.8 15l2.6-1.7"/></g>',
+    fr: '<rect width="10" height="20" fill="#0055a4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ef4135"/>',
+    us: '<rect width="30" height="20" fill="#fff"/>' + [0,2,4,6,8,10,12].map(i => `<rect y="${i * 20 / 13}" width="30" height="${20 / 13}" fill="#b22234"/>`).join('') + '<rect width="13" height="10.8" fill="#3c3b6e"/>',
+    ca: '<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/><path d="M15 4.5l1 2 1.6-.6-.6 3 1.8-1.4.4 1.2 1.6-.3-.9 2 .8.5-3.4 2.4.3 1.3-2.2-.3V16h-.8v-1.7l-2.2.3.3-1.3-3.4-2.4.8-.5-.9-2 1.6.3.4-1.2 1.8 1.4-.6-3 1.6.6z" fill="#d52b1e"/>',
+    de: '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>',
+  };
+  function bandeiraMarcaHTML(k){
+    const pais = PAIS_MARCAS[k];
+    if(!pais || !BANDEIRAS[pais]) return '';
+    return `<span class="marca-bandeira" title="Marca de ${NOME_PAIS[pais]}"><svg viewBox="0 0 30 20" width="21" height="14" role="img" aria-label="${NOME_PAIS[pais]}">${BANDEIRAS[pais]}</svg></span>`;
+  }
+
   // "escala" corrige o peso visual de cada logo (letras grossas parecem maiores; emblema com texto fino, menor)
   function tamanhoDoLogo(proporcao, escala){
     const AREA = 2500 * Math.pow(escala || 1, 2); // px² que cada logo ocupa, mais ou menos
@@ -291,7 +318,7 @@
       } else {
         miolo = `<span class="marca-tile-nome">${escCat(m.nome)}</span>`;
       }
-      return `<button type="button" class="${cls}"${estilo} data-marca="${escCat(k)}" aria-pressed="${catalogoMarca === k}" title="${escCat(m.nome)} · ${m.qtd} produto(s)">${miolo}</button>`;
+      return `<button type="button" class="${cls}"${estilo} data-marca="${escCat(k)}" aria-pressed="${catalogoMarca === k}" title="${escCat(m.nome)} · ${m.qtd} produto(s)${PAIS_MARCAS[k] ? ' · ' + NOME_PAIS[PAIS_MARCAS[k]] : ''}">${miolo}${bandeiraMarcaHTML(k)}</button>`;
     }).join('');
     const copia = tiles.replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ');
     faixa.innerHTML = `<div class="marcas-trilho">${tiles}${semMovimento ? '' : copia}</div>`;
