@@ -217,6 +217,7 @@
     'k-secret': { src: 'img/marcas/k-secret.png', proporcao: 404 / 96 },
     'tulipia': { src: 'img/marcas/tulipia.png', proporcao: 468 / 96, escala: 0.9 },
     'extratos da terra': { src: 'img/marcas/extratos-da-terra.png', proporcao: 204 / 96, escala: 1.1, fundo: '#54255b' },
+    'simple organic': { src: 'img/marcas/simple-organic.png', proporcao: 305 / 96 },
   };
   // "escala" corrige o peso visual de cada logo (letras grossas parecem maiores; emblema com texto fino, menor)
   function tamanhoDoLogo(proporcao, escala){
