@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="css/dados-cliente.css?v=20261211a">
 <link rel="stylesheet" href="css/anamnese.css?v=20261203c">
 <link rel="stylesheet" href="css/rotina-skincare.css?v=20261204b">
-<link rel="stylesheet" href="css/catalogo.css?v=20261218e">
+<link rel="stylesheet" href="css/catalogo.css?v=20261218h">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
 <link rel="stylesheet" href="css/financeiro.css?v=20261127b">
 <link rel="stylesheet" href="css/mensagens.css?v=20261122e">
@@ -2198,10 +2198,14 @@
         <div class="catalogo-subpanel" id="catalogo-subpanel-ativos">
 
           <div class="filter-bar">
-            <div class="search-input" style="flex:1 1 100%; width:100%;">
+            <div class="search-input" style="flex:1 1 0; min-width:0;">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input type="text" id="ativosSearch" placeholder="Buscar ativos...">
             </div>
+            <button type="button" class="ativos-fav-filtro" id="btnAtivosFavoritos" aria-pressed="false" title="Mostrar só os ativos favoritos">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Favoritos
+            </button>
           </div>
 
           <div class="az-nav" id="azNav"></div>
@@ -3735,7 +3739,7 @@
 <script src="js/pacotes-paciente.js?v=20261126c"></script>
 <script src="js/parcerias.js?v=20261211a"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
-<script src="js/formulacoes.js?v=20261214a"></script>
+<script src="js/formulacoes.js?v=20261218h"></script>
 <script src="js/anamneses.js?v=20261216d"></script>
 <script src="js/avaliacao-pdf.js?v=20261209a"></script>
 <script src="js/login.js?v=20261204a"></script>

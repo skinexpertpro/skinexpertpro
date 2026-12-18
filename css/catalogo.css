@@ -296,3 +296,9 @@
   .marca-tile{ position:relative; }
   .marca-bandeira{ position:absolute; top:-7px; right:12px; z-index:1; line-height:0; border-radius:3px; overflow:hidden; box-shadow:0 0 0 1px rgba(44,27,32,.12), 0 1px 2px rgba(44,27,32,.15); pointer-events:none; }
   .marca-bandeira svg{ display:block; }
+
+  /* Dicionário de Ativos: filtro de favoritos */
+  .ativos-fav-filtro{ flex:none; display:inline-flex; align-items:center; gap:7px; height:44px; padding:0 18px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--text-dark); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .ativos-fav-filtro:hover{ border-color:var(--gold); }
+  .ativos-fav-filtro.active{ background:#fbf3e4; border-color:#c9a046; color:#7a5320; }
+  .ativos-fav-filtro.active svg{ fill:#c9a046; stroke:#c9a046; }

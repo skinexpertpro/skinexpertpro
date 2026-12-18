@@ -77,6 +77,15 @@
       });
     });
 
+    // Botão "Favoritos": mostra só os ativos com estrela (liga e desliga)
+    const btnFav = cfg.favBtn && document.getElementById(cfg.favBtn);
+    if(btnFav) btnFav.addEventListener('click', () => {
+      viewMode = viewMode === 'favoritos' ? 'todos' : 'favoritos';
+      btnFav.classList.toggle('active', viewMode === 'favoritos');
+      btnFav.setAttribute('aria-pressed', String(viewMode === 'favoritos'));
+      render();
+    });
+
     function render(){
       const term = document.getElementById(cfg.search).value.trim().toLowerCase();
       const gestante = temAssistente && document.getElementById(cfg.gestante).checked;
@@ -101,7 +110,9 @@
       });
 
       if(filtered.length === 0){
-        container.innerHTML = '<div class="registro-card empty-state">Nenhum ativo encontrado com esses critérios.</div>';
+        container.innerHTML = viewMode === 'favoritos' && !ativosData.some(a => a.favorito)
+          ? '<div class="registro-card empty-state">Você ainda não tem ativos favoritos. Toque na estrelinha de um ativo para guardá-lo aqui.</div>'
+          : '<div class="registro-card empty-state">Nenhum ativo encontrado com esses critérios.</div>';
         azNavEl.innerHTML = '';
         return;
       }
@@ -118,7 +129,7 @@
       const buscando = !!term;
       // Se a letra escolhida ficou sem resultados (por causa de filtros), vai para a primeira disponível.
       if(!buscando && letraSelecionada !== 'TODAS' && !grupos[letraSelecionada]) letraSelecionada = letrasComAtivos[0];
-      const letrasVisiveis = (buscando || letraSelecionada === 'TODAS') ? letrasComAtivos : [letraSelecionada];
+      const letrasVisiveis = (buscando || viewMode === 'favoritos' || letraSelecionada === 'TODAS') ? letrasComAtivos : [letraSelecionada];
 
       azNavEl.innerHTML = alfabeto.map(letra => {
         const temAtivo = !!grupos[letra];
@@ -188,7 +199,7 @@
     search:'ativosSearch', cardsContainer:'ativosCardsContainer', azNav:'azNav', classesContainer:'assistClasses', toggleBtn:'btnToggleAssistente',
     panel:'assistentePanel', gestante:'assistGestante', vegano:'assistVegano', organico:'assistOrganico', periodo:'assistPeriodo',
     limpar:'btnLimparFiltros', aplicar:'btnAplicarFiltros', tabSelector:'#catalogo-subpanel-ativos .fin-tab[data-ativoview]',
-    tabDataKey:'ativoview'
+    tabDataKey:'ativoview', favBtn:'btnAtivosFavoritos'
   });
 
   renderAll = () => { renderAtivosFormulacoes(); };
