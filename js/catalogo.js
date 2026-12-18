@@ -240,11 +240,20 @@
     ca: '<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/><path d="M15 4.5l1 2 1.6-.6-.6 3 1.8-1.4.4 1.2 1.6-.3-.9 2 .8.5-3.4 2.4.3 1.3-2.2-.3V16h-.8v-1.7l-2.2.3.3-1.3-3.4-2.4.8-.5-.9-2 1.6.3.4-1.2 1.8 1.4-.6-3 1.6.6z" fill="#d52b1e"/>',
     de: '<rect width="30" height="6.67" fill="#000"/><rect y="6.67" width="30" height="6.67" fill="#dd0000"/><rect y="13.33" width="30" height="6.67" fill="#ffce00"/>',
   };
+  // Bandeira "ao vento": recorte ondulado + faixas de luz e sombra, para parecer tecido.
+  const ONDA_BANDEIRA = 'M1 3C7 0 12 4.5 18 2.4S27 .6 29 1.6V18.6C27 17.6 23 18.4 18 19.6S7 17 1 20Z';
   function bandeiraMarcaHTML(k){
     const pais = PAIS_MARCAS[k];
     if(!pais || !BANDEIRAS[pais]) return '';
-    return `<span class="marca-bandeira" title="Marca de ${NOME_PAIS[pais]}"><svg viewBox="0 0 30 20" width="21" height="14" role="img" aria-label="${NOME_PAIS[pais]}">${BANDEIRAS[pais]}</svg></span>`;
+    return `<span class="marca-bandeira" title="Marca de ${NOME_PAIS[pais]}"><svg viewBox="0 0 30 21" width="24" height="17" role="img" aria-label="${NOME_PAIS[pais]}">
+      <defs><clipPath id="bandOnda"><path d="${ONDA_BANDEIRA}"/></clipPath>
+      <linearGradient id="bandLuz" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".22" stop-color="#fff" stop-opacity=".28"/>
+        <stop offset=".45" stop-color="#000" stop-opacity=".14"/><stop offset=".7" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>
+      <g clip-path="url(#bandOnda)"><g transform="translate(0 .5)">${BANDEIRAS[pais]}</g><rect width="30" height="21" fill="url(#bandLuz)"/></g>
+      <path d="${ONDA_BANDEIRA}" fill="none" stroke="rgba(44,27,32,.18)" stroke-width=".6"/></svg></span>`;
   }
+
 
   // "escala" corrige o peso visual de cada logo (letras grossas parecem maiores; emblema com texto fino, menor)
   function tamanhoDoLogo(proporcao, escala){
