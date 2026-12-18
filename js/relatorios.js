@@ -215,6 +215,102 @@
     });
   }
 
+  /* ---------- Baixar planilha (Excel .xlsx) ----------
+     Mesmo período e mesmas contas da tela; cada relatório numa aba. A biblioteca (SheetJS) só carrega no clique. */
+  function carregarSheetJS(){
+    if(window.XLSX) return Promise.resolve(window.XLSX);
+    return new Promise((ok, erro) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+      s.onload = () => window.XLSX ? ok(window.XLSX) : erro(new Error('biblioteca'));
+      s.onerror = () => erro(new Error('rede'));
+      document.head.appendChild(s);
+    });
+  }
+  async function baixarRelatorio(){
+    const btn = $('btnBaixarRelatorio');
+    btn.disabled = true;
+    try{
+      const XLSX = await carregarSheetJS();
+      const p = periodoEscolhido();
+      const n = numeros(p.de, p.ate);
+      const simb = (typeof simboloMoeda === 'function' ? simboloMoeda() : '€').replace(/"/g, '');
+      const FMT = `"${simb}" #,##0.00;-"${simb}" #,##0.00`;
+      const periodo = `${isoParaBR(p.de)} a ${isoParaBR(p.ate)}`;
+      // monta uma aba: título, período, cabeçalho e linhas; colunas de dinheiro com formato de moeda
+      const aba = (titulo, cab, linhas, colsDinheiro, larguras) => {
+        const dados = [[titulo], ['Período: ' + periodo], [], cab, ...linhas];
+        const ws = XLSX.utils.aoa_to_sheet(dados);
+        linhas.forEach((_, r) => colsDinheiro.forEach(c => {
+          const cel = ws[XLSX.utils.encode_cell({ r: r + 4, c })];
+          if(cel && typeof cel.v === 'number') cel.z = FMT;
+        }));
+        ws['!cols'] = (larguras || cab.map(() => 18)).map(w => ({ wch: w }));
+        return ws;
+      };
+      const pct = (v, t) => t ? Math.round(v / t * 1000) / 10 : 0;
+      const wb = XLSX.utils.book_new();
+
+      // 1. Resumo
+      const hoje = iso(new Date());
+      const comandasAbertas = (comandasData || []).filter(c => c.status !== 'Inativa' && c.saldo > 0);
+      const contasReceber = (contasData || []).filter(c => c.tipo === 'receber' && !c.pago);
+      const contasPagar = (contasData || []).filter(c => c.tipo === 'pagar' && !c.pago);
+      const movPend = (controleData || []).filter(x => !x.pago);
+      const aReceber = soma(comandasAbertas, c => c.saldo) + soma(contasReceber, c => c.valor) + soma(movPend.filter(x => x.tipo === 'receita'), x => x.valor);
+      const aPagar = soma(contasPagar, c => c.valor) + soma(movPend.filter(x => x.tipo === 'despesa'), x => x.valor);
+      const resumo = aba('Resumo do período', ['Indicador', 'Valor'], [
+        ['Faturamento', n.fat], ['Despesas', n.desp], ['Lucro', n.lucro],
+        ['Margem de lucro (%)', n.fat ? Math.round(n.lucro / n.fat * 1000) / 10 : 0],
+        ['Atendimentos (comandas)', n.atend], ['Ticket médio', n.ticket],
+        ['Clientes atendidas', n.clientes], ['Descontos concedidos', n.descontos],
+        ['A receber (hoje, de qualquer data)', aReceber], ['A pagar (hoje, de qualquer data)', aPagar],
+        ['Contas a pagar vencidas', contasPagar.filter(c => c.vencISO && c.vencISO < hoje).length],
+      ], [], [36, 18]);
+      [0, 1, 2, 5, 7, 8, 9].forEach(r => { const c = resumo[XLSX.utils.encode_cell({ r: r + 4, c: 1 })]; if(c) c.z = FMT; });
+      XLSX.utils.book_append_sheet(wb, resumo, 'Resumo');
+
+      // 2. Receitas x Despesas (6 meses até o fim do período)
+      const fim = deISO(p.ate), mensal = [];
+      for(let k = 5; k >= 0; k--){
+        const ini = new Date(fim.getFullYear(), fim.getMonth() - k, 1), ult = new Date(fim.getFullYear(), fim.getMonth() - k + 1, 0);
+        const m = numeros(iso(ini), iso(ult));
+        mensal.push([`${MESES_CURTOS[ini.getMonth()]}/${ini.getFullYear()}`, m.fat, m.desp, m.fat - m.desp]);
+      }
+      const wsM = XLSX.utils.aoa_to_sheet([['Receitas x Despesas'], ['Últimos 6 meses até ' + isoParaBR(p.ate)], [], ['Mês', 'Receitas', 'Despesas', 'Lucro'], ...mensal]);
+      mensal.forEach((_, r) => [1, 2, 3].forEach(c => { const cel = wsM[XLSX.utils.encode_cell({ r: r + 4, c })]; if(cel) cel.z = FMT; }));
+      wsM['!cols'] = [{ wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+      XLSX.utils.book_append_sheet(wb, wsM, 'Receitas x Despesas');
+
+      // itens vendidos (desconto da comanda dividido entre os itens), igual à tela
+      const itens = [];
+      n.comandas.forEach(c => {
+        const fator = c.subtotal > 0 ? c.valor / c.subtotal : 1;
+        (c.itens || []).forEach(i => itens.push({ nome: i.nome, origem: i.origem, valor: (Number(i.preco) || 0) * fator }));
+      });
+      const categoriaDoItem = (i) => {
+        const sv = (servicosData || []).find(s => semAcento(s.nome) === semAcento(i.nome));
+        if(sv) return String(sv.categoria || '').trim() || 'Sem categoria';
+        return i.origem === 'pacote' ? 'Pacotes' : 'Produtos e outros';
+      };
+      const tabela = (lista, colQtd) => { const t = soma(lista, i => i.valor); return lista.map(i => [i.nome, i.qtd, i.valor, pct(i.valor, t)]); };
+
+      // 3 a 7
+      const vendidos = agrupar(itens, i => i.nome, i => i.valor);
+      XLSX.utils.book_append_sheet(wb, aba('Serviços e produtos vendidos', ['Serviço ou produto', 'Quantidade', 'Valor', '% do total'], tabela(vendidos), [2], [40, 12, 16, 12]), 'Serviços e produtos');
+      XLSX.utils.book_append_sheet(wb, aba('Faturamento por categoria', ['Categoria', 'Itens', 'Valor', '% do total'], tabela(agrupar(itens, categoriaDoItem, i => i.valor)), [2], [30, 10, 16, 12]), 'Por categoria');
+      XLSX.utils.book_append_sheet(wb, aba('Recebimentos por forma de pagamento', ['Forma de pagamento', 'Lançamentos', 'Valor', '% do total'], tabela(agrupar(n.receitas, x => x.forma || 'Não informada', x => x.valor)), [2], [28, 13, 16, 12]), 'Formas de pagamento');
+      XLSX.utils.book_append_sheet(wb, aba('Despesas por categoria', ['Categoria', 'Lançamentos', 'Valor', '% do total'], tabela(agrupar(n.despesas, x => x.categoria || 'Outros', x => x.valor)), [2], [28, 13, 16, 12]), 'Despesas');
+      XLSX.utils.book_append_sheet(wb, aba('Clientes que mais compraram', ['Cliente', 'Comandas', 'Valor', '% do total'], tabela(agrupar(n.comandas, c => c.cliente || 'Sem nome', c => c.valor)), [2], [32, 11, 16, 12]), 'Clientes');
+
+      XLSX.writeFile(wb, `relatorio-financeiro-${p.de}-a-${p.ate}.xlsx`);
+      showToast('Planilha do relatório baixada!');
+    }catch(e){
+      showToast('Não foi possível gerar a planilha. Verifique a internet e tente de novo.');
+    }finally{ btn.disabled = false; }
+  }
+  $('btnBaixarRelatorio').addEventListener('click', baixarRelatorio);
+
   /* ---------- Ligações ---------- */
   function trocarPeriodo(){
     const pers = $('relPeriodo').value === 'personalizado';
