@@ -512,7 +512,7 @@
     const container = document.getElementById('publicFormContent');
     const lista = [];
     container.querySelectorAll('select, input[type="text"], textarea').forEach(el => {
-      if(!el.id || !el.id.startsWith('pub') || PUB_OPCIONAIS.has(el.id) || !campoVisivel(el)) return;
+      if(!el.id || !el.id.startsWith('pub') || PUB_OPCIONAIS.has(el.id) || el.id.startsWith('pubExtra') || !campoVisivel(el)) return;
       const vazio = el.tagName === 'SELECT' ? (!el.value || el.value === 'Selecionar') : !el.value.trim();
       if(vazio) lista.push({ el, bloco: el.closest('.form-field'), nome: nomeDoCampoPublico(el) });
     });
@@ -547,7 +547,7 @@
     }
     // Asterisco (*) em tudo que é obrigatório, inclusive os campos que só aparecem com "Sim"
     container.querySelectorAll('select, input[type="text"], textarea').forEach(el => {
-      if(!el.id || !el.id.startsWith('pub') || PUB_OPCIONAIS.has(el.id) || el.id === 'pubInvestimentoMoeda') return;
+      if(!el.id || !el.id.startsWith('pub') || PUB_OPCIONAIS.has(el.id) || el.id.startsWith('pubExtra') || el.id === 'pubInvestimentoMoeda') return;
       const l = el.closest('.form-field') && el.closest('.form-field').querySelector('label');
       if(l && !l.querySelector('.required')){
         const ast = document.createElement('span');
