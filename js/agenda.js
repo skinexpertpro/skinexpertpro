@@ -282,6 +282,12 @@
       set('apptDetProximo', 'Nenhum');
       set('apptDetProximoSub', 'Sem retorno marcado');
     }
+    // "Agendar retorno": só quando não há próximo; sugere a data pela frequência da cliente (ou 4 semanas)
+    const btnRet = document.getElementById('apptDetAgendarRetorno');
+    btnRet.hidden = !!posteriores.length;
+    document.getElementById('apptDetProximoSub').hidden = !posteriores.length;
+    const media = ate.length >= 2 ? Math.round(diasEntre(ate[0].key, ate[ate.length - 1].key) / (ate.length - 1)) : 0;
+    btnRet.dataset.dias = String(media >= 7 && media <= 120 ? media : 28);
   }
 
   function abrirDetalhesAtendimento(key, item, rerenderFn){
@@ -308,7 +314,13 @@
     if(!isBlock) preencherRecorrencia(key, item);
 
     document.getElementById('apptDetObs').value = item.observacoes || '';
-    document.getElementById('apptDetCancelar').textContent = isBlock ? 'Remover bloqueio' : 'Cancelar atendimento';
+    document.getElementById('apptDetCancelarTxt').textContent = isBlock ? 'Remover bloqueio' : 'Cancelar atendimento';
+    const nomeAv = isBlock ? '' : String(item.label || '').trim();
+    const partesAv = nomeAv.split(/\s+/).filter(Boolean);
+    const avatar = document.getElementById('apptDetAvatar');
+    avatar.textContent = partesAv.length ? (partesAv[0][0] + (partesAv.length > 1 ? partesAv[partesAv.length - 1][0] : '')).toUpperCase() : '';
+    avatar.classList.toggle('bloqueio', isBlock);
+    document.querySelector('#modalApptDetOverlay .apd-sec').style.display = isBlock ? 'none' : '';
     document.getElementById('apptDetExcluir').style.display = isBlock ? 'none' : '';
     const paciente = isBlock ? null : pacienteDoItem(item);
     const btnFicha = document.getElementById('apptDetFicha');
@@ -353,6 +365,25 @@
     }
     fecharDetalhesAtendimento();
     abrirComanda(c);
+  });
+
+  document.getElementById('apptDetAgendarRetorno').addEventListener('click', () => {
+    if(!apptDetAtual) return;
+    const { key, item } = apptDetAtual;
+    const dias = parseInt(document.getElementById('apptDetAgendarRetorno').dataset.dias, 10) || 28;
+    const base = keyParaData(key);
+    const alvo = new Date(base.getFullYear(), base.getMonth(), base.getDate() + dias);
+    fecharDetalhesAtendimento();
+    openModal('appt', item.time);
+    apptDate.value = dateKey(alvo);
+    const paciente = pacienteDoItem(item);
+    if(paciente) selecionarPacienteNoModal(paciente);
+    else apptPatientSearch.value = item.label || '';
+    (item.servico || '').split(',').map(x => x.trim()).filter(Boolean).forEach(nome => {
+      const cb = checkboxesServicos().find(c => c.value === nome);
+      if(cb) cb.checked = true;
+    });
+    renderChipsServicos();
   });
 
   document.getElementById('apptDetFicha').addEventListener('click', () => {
