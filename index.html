@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="css/rotina-skincare.css?v=20261204b">
 <link rel="stylesheet" href="css/catalogo.css?v=20261218i">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
-<link rel="stylesheet" href="css/financeiro.css?v=20261127b">
+<link rel="stylesheet" href="css/financeiro.css?v=20261222b">
 <link rel="stylesheet" href="css/mensagens.css?v=20261122e">
 <link rel="stylesheet" href="css/login.css?v=20261127b">
 <link rel="stylesheet" href="css/meu-negocio.css?v=20261127b">
@@ -3290,76 +3290,99 @@
 
 <!-- MODAL: comanda (ver, editar itens, registrar pagamento, nova) -->
 <div class="modal-overlay" id="modalComandaOverlay">
-  <div class="modal-box comanda-box" role="dialog" aria-modal="true" aria-labelledby="comandaTitulo">
-    <div class="comanda-topo">
-      <h3 id="comandaTitulo">Comanda</h3>
-      <span id="comandaStatusPill"></span>
-    </div>
-    <div class="comanda-aviso" id="comandaAviso" style="display:none;"></div>
-    <div class="fin-form-2">
-      <div class="modal-field">
-        <label for="comandaCliente">Cliente</label>
-        <input id="comandaCliente" type="text" list="finPacientesLista" placeholder="Nome da cliente" maxlength="120">
+    <div class="modal-box comanda-box cm-box" role="dialog" aria-modal="true" aria-labelledby="comandaTitulo">
+      <div class="apd-alca" aria-hidden="true"></div>
+      <div class="cm-topo">
+        <span class="cm-topo-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
+        <div class="cm-topo-txt">
+          <div class="cm-titulo-linha"><h3 id="comandaTitulo">Comanda</h3><span id="comandaStatusPill" class="cm-pill"></span></div>
+          <div class="comanda-aviso cm-aviso" id="comandaAviso" style="display:none;"></div>
+        </div>
+        <button type="button" class="cm-fechar" id="cmFecharX" aria-label="Fechar">&times;</button>
       </div>
-      <div class="modal-field">
-        <label for="comandaData">Data</label>
-        <input id="comandaData" type="date">
+      <div class="cm-grade">
+        <div class="cm-col">
+          <div class="cm-dupla">
+            <div class="modal-field">
+              <label for="comandaCliente">Cliente</label>
+              <div class="cm-campo-ic">
+                <span class="cm-avatar" id="cmAvatar" aria-hidden="true"></span>
+                <input id="comandaCliente" type="text" list="finPacientesLista" placeholder="Nome da cliente" maxlength="120">
+              </div>
+            </div>
+            <div class="modal-field">
+              <label for="comandaData">Data</label>
+              <input id="comandaData" type="date">
+            </div>
+          </div>
+          <div>
+            <div class="comanda-secao">Itens</div>
+            <div class="cm-itens-caixa">
+              <div id="comandaItens" class="comanda-itens"></div>
+              <div class="comanda-add-item" id="comandaAddItem">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <input id="comandaItemNome" type="text" list="finServicosLista" placeholder="Adicionar serviço ou produto..." maxlength="80" aria-label="Serviço ou produto">
+                <input id="comandaItemValor" type="text" inputmode="decimal" placeholder="0,00" aria-label="Valor do item">
+                <button type="button" class="btn-outline" id="btnComandaAddItem">Adicionar</button>
+              </div>
+            </div>
+          </div>
+          <div class="desconto-row cm-desconto" id="comandaDescontoRow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7a1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>
+            <label for="comandaDescontoTipo">Desconto</label>
+            <div class="cm-seg" id="cmDescSeg" role="group" aria-label="Tipo de desconto">
+              <button type="button" data-v="">Nenhum</button>
+              <button type="button" data-v="percent">%</button>
+              <button type="button" data-v="valor">&euro;</button>
+            </div>
+            <select id="comandaDescontoTipo" hidden>
+              <option value="">Sem desconto</option>
+              <option value="percent">Em porcentagem (%)</option>
+              <option value="valor">Em valor</option>
+            </select>
+            <span class="cm-desc-valor" id="cmDescValorWrap">
+              <input id="comandaDescontoValor" type="text" inputmode="decimal" placeholder="0" aria-label="Valor do desconto" disabled>
+              <button type="button" class="btn-outline" id="btnComandaAplicarDesconto">Aplicar</button>
+            </span>
+          </div>
+          <div class="desconto-resumo" id="comandaResumoDesconto"></div>
+          <div class="comanda-baixa" id="comandaBaixaPacote" style="display:none;">
+            <span id="comandaBaixaTexto"></span>
+            <button type="button" class="btn-outline" id="btnComandaBaixa">Dar baixa no atendimento</button>
+          </div>
+        </div>
+        <div class="cm-resumo">
+          <div class="comanda-totais cm-totais">
+            <div><span>Total</span><strong id="comandaTotal">—</strong></div>
+            <div class="pago"><span>Pago</span><strong id="comandaPago">—</strong></div>
+            <div class="saldo"><span>Falta receber</span><strong id="comandaSaldo">—</strong></div>
+          </div>
+          <div id="comandaPagamentosWrap">
+            <div class="comanda-pagar" id="comandaPagar">
+              <div class="comanda-secao">Receber pagamento</div>
+              <div class="cm-formas" id="cmFormas" role="group" aria-label="Forma de pagamento"></div>
+              <select id="comandaPagForma" aria-label="Forma de pagamento" hidden></select>
+              <div class="cm-dupla">
+                <span class="cm-moeda"><span aria-hidden="true">&euro;</span><input id="comandaPagValor" type="text" inputmode="decimal" placeholder="0,00" aria-label="Valor recebido"></span>
+                <input id="comandaPagData" type="date" aria-label="Data do pagamento">
+              </div>
+              <button type="button" class="btn-primary cm-btn-pagar" id="btnComandaPagar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Registrar pagamento</button>
+            </div>
+            <div class="comanda-secao">Pagamentos</div>
+            <div id="comandaPagamentos" class="comanda-pagamentos"></div>
+          </div>
+        </div>
       </div>
-    </div>
-
-    <div class="comanda-secao">Itens</div>
-    <div id="comandaItens" class="comanda-itens"></div>
-    <div class="comanda-add-item" id="comandaAddItem">
-      <input id="comandaItemNome" type="text" list="finServicosLista" placeholder="Serviço ou produto" maxlength="80">
-      <input id="comandaItemValor" type="text" inputmode="decimal" placeholder="0,00">
-      <button type="button" class="btn-outline" id="btnComandaAddItem">Adicionar</button>
-    </div>
-
-    <div class="desconto-row" id="comandaDescontoRow">
-      <label for="comandaDescontoTipo">Desconto</label>
-      <select id="comandaDescontoTipo">
-        <option value="">Sem desconto</option>
-        <option value="percent">Em porcentagem (%)</option>
-        <option value="valor">Em valor</option>
-      </select>
-      <input id="comandaDescontoValor" type="text" inputmode="decimal" placeholder="0" aria-label="Valor do desconto" disabled>
-      <button type="button" class="btn-outline" id="btnComandaAplicarDesconto">Aplicar</button>
-    </div>
-    <div class="desconto-resumo" id="comandaResumoDesconto"></div>
-
-    <div class="comanda-totais">
-      <div><span>Total</span><strong id="comandaTotal">—</strong></div>
-      <div><span>Pago</span><strong id="comandaPago">—</strong></div>
-      <div class="saldo"><span>Saldo</span><strong id="comandaSaldo">—</strong></div>
-    </div>
-
-    <div class="comanda-baixa" id="comandaBaixaPacote" style="display:none;">
-      <span id="comandaBaixaTexto"></span>
-      <button type="button" class="btn-outline" id="btnComandaBaixa">Dar baixa no atendimento</button>
-    </div>
-
-    <div id="comandaPagamentosWrap">
-      <div class="comanda-secao">Pagamentos</div>
-      <div id="comandaPagamentos" class="comanda-pagamentos"></div>
-      <div class="comanda-pagar" id="comandaPagar">
-        <select id="comandaPagForma" aria-label="Forma de pagamento"></select>
-        <input id="comandaPagValor" type="text" inputmode="decimal" placeholder="0,00" aria-label="Valor recebido">
-        <input id="comandaPagData" type="date" aria-label="Data do pagamento">
-        <button type="button" class="btn-primary" id="btnComandaPagar">Registrar pagamento</button>
-      </div>
-    </div>
-
-    <div class="modal-actions comanda-acoes">
-      <button class="modal-btn-danger suave" id="btnComandaExcluir">Excluir comanda</button>
-      <div class="right">
-        <button class="modal-btn-cancel" id="btnComandaFechar">Fechar</button>
-        <button class="modal-btn-confirm" id="btnComandaSalvar">Salvar</button>
+      <div class="modal-actions comanda-acoes">
+        <button class="modal-btn-danger suave" id="btnComandaExcluir">Excluir comanda</button>
+        <div class="right">
+          <button class="modal-btn-cancel" id="btnComandaFechar">Fechar</button>
+          <button class="modal-btn-confirm" id="btnComandaSalvar">Salvar</button>
+        </div>
       </div>
     </div>
   </div>
-</div>
-
-<datalist id="finCategoriasLista"></datalist>
+  <datalist id="finCategoriasLista"></datalist>
 <datalist id="finServicosLista"></datalist>
 <datalist id="finPacientesLista"></datalist>
 
@@ -3745,7 +3768,7 @@
 <script src="js/agenda-estudio.js?v=20261222a"></script>
 <script src="js/lembretes-mensagens.js?v=20261216b"></script>
 <script src="js/dashboard.js?v=20261127c"></script>
-<script src="js/financeiro.js?v=20261126d"></script>
+<script src="js/financeiro.js?v=20261222a"></script>
 <script src="js/relatorios.js?v=20261218g"></script>
 <script src="js/meu-negocio.js?v=20261216b"></script>
 <script src="js/pacotes-paciente.js?v=20261126c"></script>

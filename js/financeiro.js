@@ -378,7 +378,7 @@
     else if(c.agendamentoId){
       let ag = null, agKey = null;
       Object.keys(appointments).some(k => (appointments[k] || []).some(a => { if(String(a.id) === String(c.agendamentoId)){ ag = a; agKey = k; return true; } return false; }));
-      textoAviso = ag ? `Gerada pelo atendimento de ${formatarDataBR(agKey)} às ${ag.time}. Serviços alterados no agendamento atualizam esta comanda enquanto ela estiver em aberto.` : 'Gerada por um atendimento da agenda.';
+      textoAviso = ag ? `Gerada pelo atendimento de ${formatarDataBR(agKey)} às ${ag.time} · serviços mudados na agenda atualizam esta comanda enquanto estiver em aberto` : 'Gerada por um atendimento da agenda.';
     }
     aviso.textContent = textoAviso;
     aviso.style.display = textoAviso ? 'block' : 'none';
@@ -386,6 +386,7 @@
     const cli = document.getElementById('comandaCliente'), dt = document.getElementById('comandaData');
     cli.value = c.cliente || ''; dt.value = c.dataISO || hojeISO();
     cli.disabled = dt.disabled = inativa;
+    cmAtualizarAvatar();
     document.getElementById('comandaAddItem').style.display = inativa ? 'none' : 'flex';
     document.getElementById('comandaItemNome').value = '';
     document.getElementById('comandaItemValor').value = '';
@@ -454,6 +455,7 @@
       inpDesc.value = c.desconto && c.desconto.valor > 0 ? String(c.desconto.valor).replace('.', ',') : '';
       inpDesc.disabled = !selDesc.value;
     }
+    cmSincronizarDesconto();
     document.getElementById('comandaResumoDesconto').innerHTML = c.descontoAplicado > 0
       ? `Subtotal ${fmtMoeda(c.subtotal)} · Desconto <strong>– ${fmtMoeda(c.descontoAplicado)}</strong>${c.desconto.tipo === 'percent' ? ` (${textoDesconto(c.desconto)})` : ''}`
       : '';
@@ -491,6 +493,7 @@
     document.getElementById('comandaPagar').style.display = podePagar ? 'flex' : 'none';
     if(podePagar){
       preencherSelectFormas(document.getElementById('comandaPagForma'), document.getElementById('comandaPagForma').value || formasAtivas()[0]);
+      cmRenderFormas();
       document.getElementById('comandaPagValor').value = valorParaCampo(c.saldo);
       if(!document.getElementById('comandaPagData').value) document.getElementById('comandaPagData').value = hojeISO();
     }
@@ -509,6 +512,56 @@
     renderComandas();
     return true;
   }
+
+  /* ---------- Comanda: visual novo (avatar, desconto em botões, formas em botões) ---------- */
+  function cmAtualizarAvatar(){
+    const nome = (document.getElementById('comandaCliente').value || '').trim();
+    const ini = nome.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || nome.slice(0, 2).toUpperCase();
+    const av = document.getElementById('cmAvatar');
+    av.textContent = ini;
+    av.hidden = !ini;
+    av.parentElement.classList.toggle('com-avatar', !!ini);
+  }
+  document.getElementById('comandaCliente').addEventListener('input', cmAtualizarAvatar);
+  function cmSincronizarDesconto(){
+    const bv = document.querySelector('#cmDescSeg button[data-v="valor"]');
+    if(bv) bv.textContent = (fmtMoeda(0).replace(/[\d.,\s\u00a0-]/g, '') || '€');
+    const v = document.getElementById('comandaDescontoTipo').value;
+    document.querySelectorAll('#cmDescSeg button').forEach(b => {
+      const ativo = b.dataset.v === v;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+    document.getElementById('cmDescValorWrap').hidden = !v;
+  }
+  document.getElementById('cmDescSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    const sel = document.getElementById('comandaDescontoTipo');
+    if(sel.value === b.dataset.v) return;
+    sel.value = b.dataset.v;
+    cmSincronizarDesconto();
+    sel.dispatchEvent(new Event('change'));
+  });
+  function cmRenderFormas(){
+    const simb = (fmtMoeda(0).replace(/[\d.,\s\u00a0-]/g, '') || '€');
+    document.querySelector('.cm-moeda > span').textContent = simb;
+    const bv = document.querySelector('#cmDescSeg button[data-v="valor"]'); if(bv) bv.textContent = simb;
+    const sel = document.getElementById('comandaPagForma');
+    const box = document.getElementById('cmFormas');
+    box.innerHTML = '';
+    [...sel.options].forEach(o => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.textContent;
+      const ativo = o.value === sel.value;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      b.addEventListener('click', () => { sel.value = o.value; cmRenderFormas(); });
+      box.appendChild(b);
+    });
+    if(!sel.options.length) box.innerHTML = '<span class="cm-sem-formas">Cadastre as formas de pagamento em Financeiro › Formas de Pagamento.</span>';
+  }
+  document.getElementById('cmFecharX').addEventListener('click', () => fecharComanda());
 
   document.getElementById('comandaDescontoTipo').addEventListener('change', (e) => {
     const inp = document.getElementById('comandaDescontoValor');

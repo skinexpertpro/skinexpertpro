@@ -183,3 +183,106 @@
   .aviso-pacote{ background: var(--gold-light); }
   /* Cartão que sobra sozinho na última linha ocupa a largura toda */
   .rel-grade > .rel-card:last-child:nth-child(odd){ grid-column: 1 / -1; }
+
+  /* ===== Comanda: visual novo ===== */
+  .modal-box.cm-box{ width:960px; max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); overflow-y:auto; box-sizing:border-box; padding:24px 28px; border-radius:24px; display:flex; flex-direction:column; gap:18px; }
+  .cm-box .apd-alca{ display:none; }
+  .cm-topo{ display:flex; align-items:center; gap:14px; }
+  .cm-topo-ic{ width:44px; height:44px; border-radius:14px; background:#f3e3e7; display:flex; align-items:center; justify-content:center; flex:none; }
+  .cm-topo-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .cm-titulo-linha{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .cm-box .cm-titulo-linha h3{ margin:0 !important; font-family:'Outfit', sans-serif; font-size:21px; font-weight:600; }
+  .cm-pill .pill, .cm-pill .status-active{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:4px 10px; border-radius:999px; }
+  .cm-pill .pill-gray{ background:#fdf3e4; color:#8a5a16; }
+  .cm-box .cm-aviso{ background:none; padding:0; margin:0; border-radius:0; font-size:13.5px; color:#6b5a4e; line-height:1.45; }
+  .cm-fechar{ width:40px; height:40px; border-radius:50%; border:1px solid #eadfce; background:#fff; color:#6b5a4e; font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; flex:none; }
+  .cm-fechar:hover{ background:#faf6f1; }
+  .cm-grade{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:22px; align-items:start; }
+  .cm-col{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+  .cm-dupla{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:12px; }
+  .cm-box .modal-field{ margin:0; }
+  .cm-box .modal-field > label, .cm-box .comanda-secao{ font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#8a7566; margin:0 0 6px; }
+  .cm-box .modal-field input{ height:46px; border-radius:14px; box-sizing:border-box; }
+  .cm-campo-ic{ position:relative; }
+  .cm-avatar{ position:absolute; left:10px; top:9px; width:28px; height:28px; border-radius:50%; background:#f3e3e7; color:#7a1f3d; font-size:11.5px; font-weight:700; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .cm-avatar[hidden]{ display:none; }
+  .cm-campo-ic.com-avatar input{ padding-left:46px !important; }
+  .cm-itens-caixa{ border:1px solid #eadfce; border-radius:16px; overflow:hidden; }
+  .cm-box .comanda-itens{ border:0; border-radius:0; }
+  .cm-box .comanda-itens .comanda-linha{ padding:12px 14px; border-top:1px solid #f0e8de; }
+  .cm-box .comanda-itens .comanda-linha:first-child{ border-top:0; }
+  .cm-box .comanda-linha .nome{ font-weight:500; font-size:14.5px; }
+  .cm-box .comanda-linha .nome small{ display:block; margin:2px 0 0; font-size:12px; font-weight:400; }
+  .cm-box .comanda-linha .nome small.tag-pacote{ display:inline-block; margin-top:4px; }
+  .cm-box .comanda-linha .val input{ width:96px; height:36px; border-radius:10px; border:1px solid #eadfce; font-weight:700; font-size:14.5px; box-sizing:border-box; }
+  .cm-box .comanda-add-item{ margin:0; padding:10px 14px; background:#fcfaf7; border-top:1px solid #f0e8de; align-items:center; gap:10px; flex-wrap:nowrap; }
+  .cm-box .comanda-itens:has(> .comanda-vazio) + .comanda-add-item{ border-top:1px solid #f0e8de; }
+  .cm-box .comanda-add-item svg{ flex:none; }
+  .cm-box .comanda-add-item #comandaItemNome{ flex:1 1 auto; min-width:0; border:0; background:transparent; padding:8px 0; font-size:14px; }
+  .cm-box .comanda-add-item #comandaItemNome:focus{ outline:none; }
+  .cm-box .comanda-add-item #comandaItemValor{ width:96px; height:36px; border-radius:10px; background:#fff; box-sizing:border-box; }
+  .cm-box .comanda-add-item .btn-outline{ height:36px; padding:0 14px; border-radius:10px; background:#fff; white-space:nowrap; }
+  .cm-box .cm-desconto{ margin:0; gap:10px; }
+  .cm-box .cm-desconto > label{ font-size:14px; font-weight:600; color:var(--text-dark); margin:0; text-transform:none; letter-spacing:0; }
+  .cm-seg{ display:flex; padding:3px; border-radius:12px; background:#f6f1ea; gap:2px; }
+  .cm-seg button{ border:0; background:transparent; padding:7px 13px; border-radius:9px; font:inherit; font-size:13px; color:#6b5a4e; cursor:pointer; min-width:40px; }
+  .cm-seg button.ativo{ background:#fff; color:var(--text-dark); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  .cm-desc-valor{ display:flex; gap:8px; align-items:center; }
+  .cm-desc-valor[hidden]{ display:none; }
+  .cm-box .cm-desconto input{ width:90px; height:38px; border-radius:10px; box-sizing:border-box; }
+  .cm-box .cm-desconto .btn-outline{ height:38px; border-radius:10px; }
+  .cm-box .desconto-resumo{ margin:-8px 0 0; }
+  .cm-box .desconto-resumo:empty{ display:none; }
+  .cm-resumo{ display:flex; flex-direction:column; gap:14px; padding:18px; border-radius:20px; background:#faf6f1; min-width:0; }
+  .cm-box .cm-totais{ display:flex; flex-direction:column; gap:8px; margin:0; }
+  .cm-box .cm-totais > div{ background:none; border-radius:0; padding:0; display:flex; justify-content:space-between; align-items:baseline; }
+  .cm-box .cm-totais span{ display:inline; font-size:14px; font-weight:400; text-transform:none; color:#6b5a4e; }
+  .cm-box .cm-totais strong{ font-size:14.5px; font-weight:600; }
+  .cm-box .cm-totais .pago strong{ color:#25804a; }
+  .cm-box .cm-totais .saldo{ border-top:1px solid #eadfce; padding-top:12px; margin-top:4px; }
+  .cm-box .cm-totais .saldo span{ font-weight:700; color:var(--text-dark); }
+  .cm-box .cm-totais .saldo strong{ font-family:'Outfit', sans-serif; font-size:28px; font-weight:700; color:#7a1f3d; }
+  .cm-box #comandaPagamentosWrap{ display:flex; flex-direction:column; }
+  .cm-box .comanda-pagar{ flex-direction:column; gap:8px; margin:0 0 14px; flex-wrap:nowrap; }
+  .cm-box .comanda-pagar .comanda-secao{ margin:0; }
+  .cm-formas{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
+  .cm-formas button{ height:40px; border-radius:12px; border:1px solid #eadfce; background:#fff; color:var(--text-dark); font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:0 6px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cm-formas button:hover{ border-color:#c9a9b3; }
+  .cm-formas button.ativo{ background:#7a1f3d; border-color:#7a1f3d; color:#fff; }
+  .cm-sem-formas{ grid-column:1 / -1; font-size:13px; color:#8a7566; }
+  .cm-box .comanda-pagar .cm-dupla{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+  .cm-moeda{ display:flex; align-items:center; gap:6px; height:44px; padding:0 12px; border:1px solid #eadfce; border-radius:12px; background:#fff; box-sizing:border-box; color:#8a7566; }
+  .cm-box .comanda-pagar .cm-moeda input{ border:0; padding:0; height:100%; width:100%; min-width:0; text-align:left; font-weight:700; font-size:14.5px; background:transparent; color:var(--text-dark); }
+  .cm-box .comanda-pagar .cm-moeda input:focus{ outline:none; }
+  .cm-moeda:focus-within{ border-color:#7a1f3d; }
+  .cm-box .comanda-pagar #comandaPagData{ height:44px; border-radius:12px; background:#fff; box-sizing:border-box; width:100%; }
+  .cm-box .cm-btn-pagar{ height:46px; border-radius:999px; background:#7a1f3d; display:flex; align-items:center; justify-content:center; gap:8px; font-size:14.5px; }
+  .cm-box .comanda-pagamentos{ border:0; border-radius:0; background:transparent; }
+  .cm-box .comanda-pagamentos .comanda-linha{ padding:8px 0; border-top:1px solid #eadfce; font-size:13.5px; }
+  .cm-box .comanda-pagamentos .comanda-linha:first-child{ border-top:0; }
+  .cm-box .comanda-pagamentos .comanda-vazio{ padding:0; font-size:13.5px; color:#9a8a7e; }
+  .cm-box .comanda-acoes{ margin:0; padding-top:16px; border-top:1px solid #f0e8de; }
+  .cm-box .comanda-acoes .right button{ height:44px; padding:0 22px; border-radius:999px; }
+  .cm-box .comanda-acoes .modal-btn-danger.suave{ background:transparent; border:0; color:#b23a3a; padding:0 6px; }
+  @media (max-width:760px){
+    #modalComandaOverlay{ align-items:flex-end; padding:0; }
+    .modal-box.cm-box{ width:100%; max-width:100%; max-height:92vh; border-radius:24px 24px 0 0; padding:10px 18px 0; gap:16px; }
+    .cm-box .apd-alca{ display:block; width:44px; height:5px; border-radius:3px; background:#e3d8cc; align-self:center; }
+    .cm-box .cm-titulo-linha h3{ font-size:19px; }
+    .cm-fechar{ width:44px; height:44px; }
+    .cm-grade{ grid-template-columns:minmax(0, 1fr); gap:16px; }
+    .cm-dupla{ grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:10px; }
+    .cm-box .comanda-add-item{ flex-wrap:wrap; }
+    .cm-box .comanda-add-item #comandaItemNome{ flex:1 1 calc(100% - 40px); }
+    .cm-box .comanda-add-item #comandaItemValor{ flex:1; width:auto; }
+    .cm-box .cm-desconto{ flex-wrap:wrap; }
+    .cm-formas button{ height:44px; }
+    .cm-box .cm-btn-pagar{ height:50px; font-size:15px; }
+    .cm-box .comanda-acoes{ position:sticky; bottom:0; background:#fff; padding:14px 0 18px; flex-direction:column-reverse; align-items:stretch; gap:6px; }
+    .cm-box .comanda-acoes .right{ display:flex; gap:10px; }
+    .cm-box .comanda-acoes .right button{ flex:1; height:50px; }
+    .cm-box .comanda-acoes .modal-btn-danger.suave{ height:40px; }
+  }
+  .cm-formas{ grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); }
+  .cm-formas button{ white-space:normal; line-height:1.2; min-height:40px; height:auto; padding:6px 8px; }
+  .cm-box .comanda-pagar .cm-moeda #comandaPagValor{ width:100%; text-align:left; }
