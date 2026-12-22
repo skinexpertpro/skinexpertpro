@@ -202,42 +202,42 @@
   .an-card-ic.sem-fundo{ background:none; }
 
   /* ===== Janela do atendimento (agenda) — versão larga, com ícones ===== */
-  .appt-det-box{ width:1040px; max-width:calc(100vw - 32px); max-height:90vh; overflow-y:auto; position:relative; padding:28px 32px; border-radius:24px; display:flex; flex-direction:column; gap:22px; }
+  .appt-det-box{ width:980px; max-width:calc(100vw - 32px); max-height:90vh; overflow-y:auto; position:relative; padding:28px 32px; border-radius:24px; display:flex; flex-direction:column; gap:22px; }
   .apd-alca{ display:none; }
   .apd-topo{ display:flex; align-items:center; gap:16px; }
   .apd-avatar{ width:56px; height:56px; border-radius:50%; flex:none; background:#f3e3e7; color:#7a1f3d; font-family:'Outfit', sans-serif; font-weight:600; font-size:20px; display:flex; align-items:center; justify-content:center; }
   .apd-avatar.bloqueio{ background:#fde8e8; }
   .apd-topo-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
   .apd-nome-linha{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
-  .appt-det-box .appt-det-nome{ font-family:'Outfit', sans-serif; font-size:26px; font-weight:600; margin:0; }
-  .appt-det-box .appt-det-tag{ margin:0; font-size:12.5px; font-weight:700; letter-spacing:.06em; color:#7a1f3d; background:#f6e4e9; padding:4px 10px; }
+  .appt-det-box .appt-det-nome{ font-family:'Outfit', sans-serif; font-size:24px; font-weight:600; margin:0; }
+  .appt-det-box .appt-det-tag{ margin:0; font-size:11.5px; font-weight:700; letter-spacing:.06em; color:#7a1f3d; background:#f6e4e9; padding:4px 10px; }
   .appt-det-box .appt-det-tag.block{ background:#fde8e8; color:#b42318; }
-  .appt-det-box .appt-det-servico{ display:flex; align-items:center; gap:7px; margin:0; font-size:16px; color:#6b5a4e; }
+  .appt-det-box .appt-det-servico{ display:flex; align-items:center; gap:7px; margin:0; font-size:14.5px; color:#6b5a4e; }
   .appt-det-box .appt-det-close{ position:static; width:40px; height:40px; flex:none; border:1px solid var(--border); background:#fff; font-size:20px; color:var(--text-muted); }
   .apd-infos{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
   .apd-info{ display:flex; gap:12px; align-items:center; padding:14px 16px; border-radius:16px; background:#faf6f1; min-width:0; }
   .apd-info-ic{ width:40px; height:40px; border-radius:12px; background:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
-  .apd-label{ font-size:12.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#8a7568; }
+  .apd-label{ font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#8a7568; }
   .apd-label-ic{ display:flex; align-items:center; gap:8px; }
-  .apd-valor{ font-size:17px; font-weight:600; color:var(--text-dark); }
-  .appt-det-box .appt-det-section{ font-family:'Outfit', sans-serif; font-size:19px; font-weight:600; margin:0 0 12px; }
+  .apd-valor{ font-size:15.5px; font-weight:600; color:var(--text-dark); }
+  .appt-det-box .appt-det-section{ font-family:'Outfit', sans-serif; font-size:17px; font-weight:600; margin:0 0 12px; }
   .apd-hists{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
   .apd-hist{ padding:16px; border-radius:16px; border:1px solid #eee4d9; display:flex; flex-direction:column; gap:6px; min-width:0; }
   .apd-hist-prox{ border-style:dashed; border-color:#e0c9a6; background:#fffaf2; }
-  .apd-hist-valor{ font-size:18.5px; font-weight:700; color:var(--text-dark); }
-  .apd-sub{ font-size:14px; color:#7c6a5c; line-height:1.4; }
-  .apd-link{ align-self:flex-start; padding:0; border:none; background:none; color:#7a1f3d; font:inherit; font-size:14.5px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .apd-hist-valor{ font-size:17px; font-weight:700; color:var(--text-dark); }
+  .apd-sub{ font-size:12.5px; color:#7c6a5c; line-height:1.4; }
+  .apd-link{ align-self:flex-start; padding:0; border:none; background:none; color:#7a1f3d; font:inherit; font-size:13px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
   .apd-obs{ display:flex; flex-direction:column; gap:8px; }
-  .apd-obs label{ display:flex; align-items:center; gap:8px; font-family:'Outfit', sans-serif; font-size:19px; font-weight:600; color:var(--text-dark); }
+  .apd-obs label{ display:flex; align-items:center; gap:8px; font-family:'Outfit', sans-serif; font-size:17px; font-weight:600; color:var(--text-dark); }
   .apd-obs-caixa{ position:relative; }
-  .apd-obs-caixa textarea{ width:100%; box-sizing:border-box; min-height:84px; resize:vertical; padding:14px 16px 52px; border:1px solid var(--border); border-radius:14px; font:inherit; font-size:16px; color:var(--text-dark); outline:none; }
+  .apd-obs-caixa textarea{ width:100%; box-sizing:border-box; min-height:84px; resize:vertical; padding:14px 16px 52px; border:1px solid var(--border); border-radius:14px; font:inherit; font-size:14.5px; color:var(--text-dark); outline:none; }
   .apd-obs-caixa textarea:focus{ border-color:var(--pink); }
-  .apd-obs-salvar{ position:absolute; right:10px; bottom:12px; height:34px; padding:0 14px; border-radius:999px; border:none; background:#f6e4e9; color:#7a1f3d; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
+  .apd-obs-salvar{ position:absolute; right:10px; bottom:12px; height:34px; padding:0 14px; border-radius:999px; border:none; background:#f6e4e9; color:#7a1f3d; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   .apd-obs-salvar:hover{ background:#efd3dc; }
   .appt-det-box .appt-det-actions{ display:flex; flex-direction:row-reverse; align-items:center; flex-wrap:wrap; gap:10px; margin:0; padding-top:18px; border-top:1px solid #f1e8de; }
   .apd-sec{ display:flex; gap:10px; }
   .apd-perigo{ display:flex; gap:10px; margin-right:auto; }
-  .apd-btn-forte, .apd-btn, .apd-btn-txt{ height:44px; display:inline-flex; align-items:center; justify-content:center; gap:7px; font:inherit; font-size:15px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .apd-btn-forte, .apd-btn, .apd-btn-txt{ height:44px; display:inline-flex; align-items:center; justify-content:center; gap:7px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
   .apd-btn-forte{ padding:0 20px; border-radius:999px; border:none; background:#7a1f3d; color:#fff; }
   .apd-btn-forte:hover{ background:#651834; }
   .apd-btn{ padding:0 16px; border-radius:999px; border:1px solid var(--border); background:#fff; color:var(--text-dark); }
@@ -253,7 +253,7 @@
     .appt-det-box{ width:100%; max-width:100%; max-height:92vh; border-radius:24px 24px 0 0; padding:10px 18px 24px; gap:18px; }
     .apd-alca{ display:block; width:44px; height:5px; border-radius:3px; background:#e3d8cc; align-self:center; }
     .apd-avatar{ width:48px; height:48px; font-size:17px; }
-    .appt-det-box .appt-det-nome{ font-size:21px; }
+    .appt-det-box .appt-det-nome{ font-size:20px; }
     .apd-nome-linha{ flex-direction:column-reverse; align-items:flex-start; gap:2px; }
     .appt-det-box .appt-det-tag{ padding:0; background:none; font-size:10.5px; }
     .appt-det-box .appt-det-close{ width:44px; height:44px; }
@@ -263,12 +263,12 @@
     .apd-info-ic{ width:34px; height:34px; }
     .apd-hists{ grid-template-columns:1fr 1fr; gap:10px; }
     .apd-hist{ padding:12px; }
-    .apd-hist-valor{ font-size:16px; }
+    .apd-hist-valor{ font-size:15px; }
     .appt-det-box .appt-det-actions{ flex-direction:column; align-items:stretch; }
     .apd-btn-forte{ height:50px; font-size:15px; }
     .apd-sec{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
-    .apd-sec .apd-btn{ height:64px; border-radius:16px; flex-direction:column; gap:5px; font-size:13.5px; padding:0 6px; }
+    .apd-sec .apd-btn{ height:64px; border-radius:16px; flex-direction:column; gap:5px; font-size:12.5px; padding:0 6px; }
     .appt-det-box .appt-det-actions .apd-perigo button{ width:auto; }
     .apd-perigo{ margin:0; justify-content:center; gap:22px; }
-    .apd-btn-txt{ font-size:14.5px; }
+    .apd-btn-txt{ font-size:13.5px; }
   }
