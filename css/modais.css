@@ -272,3 +272,30 @@
     .apd-perigo{ margin:0; justify-content:center; gap:22px; }
     .apd-btn-txt{ font-size:13.5px; }
   }
+
+  /* Janela do atendimento no computador: um pouco mais compacta */
+  @media (min-width: 701px){
+    .appt-det-box{ width:900px; padding:24px 28px; gap:18px; }
+    .appt-det-box .appt-det-actions, .apd-sec, .apd-perigo{ gap:8px; }
+    .apd-btn-txt{ padding:0 4px; }
+    .apd-avatar{ width:48px; height:48px; font-size:17px; }
+    .appt-det-box .appt-det-nome{ font-size:21px; }
+    .appt-det-box .appt-det-servico{ font-size:13.5px; }
+    .appt-det-box .appt-det-close{ width:36px; height:36px; }
+    .apd-infos, .apd-hists{ gap:10px; }
+    .apd-info{ padding:11px 14px; gap:10px; }
+    .apd-info-ic{ width:34px; height:34px; }
+    .apd-label{ font-size:11px; }
+    .apd-valor{ font-size:14.5px; }
+    .appt-det-box .appt-det-section, .apd-obs label{ font-size:15.5px; }
+    .appt-det-box .appt-det-section{ margin-bottom:10px; }
+    .apd-hist{ padding:13px 14px; gap:4px; }
+    .apd-hist-valor{ font-size:15.5px; }
+    .apd-sub{ font-size:12px; }
+    .apd-obs-caixa textarea{ min-height:72px; font-size:14px; padding:12px 14px 46px; }
+    .apd-obs-salvar{ height:32px; font-size:12.5px; bottom:10px; }
+    .appt-det-box .appt-det-actions{ padding-top:14px; }
+    .apd-btn-forte, .apd-btn, .apd-btn-txt{ height:40px; font-size:13.5px; }
+    .apd-btn-forte{ padding:0 18px; }
+    .apd-btn{ padding:0 12px; }
+  }
