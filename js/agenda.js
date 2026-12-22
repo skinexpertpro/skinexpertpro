@@ -842,6 +842,7 @@
       if(min === 0){ selM.value = '5'; min = 5; } // duração mínima de 5 minutos
       hidden.value = formato === 'texto' ? formatarDuracaoMin(min) : String(min);
       total.textContent = min >= 60 ? `= ${min} min` : '';
+      wrap.dispatchEvent(new Event('durchange'));
     }
     selH.addEventListener('change', atualizar);
     selM.addEventListener('change', atualizar);
@@ -1136,7 +1137,9 @@
       renderChipsServicos();
       modalConfirm.textContent = 'Agendar';
       modalWhatsappField.style.display = 'block';
+      naRenderUsados();
     } else {
+      document.getElementById('naUsados').hidden = true;
       modalTitle.textContent = 'Bloquear Horário';
       modalPatientLabel.textContent = 'Motivo (opcional)';
       apptPatient.placeholder = 'Ex: Almoço, Reunião';
@@ -1146,9 +1149,77 @@
       modalConfirm.textContent = 'Bloquear';
       modalWhatsappField.style.display = 'none';
     }
+    naOutraAberta = false;
+    modalOverlay.classList.toggle('na-bloqueio', mode !== 'appt');
+    naAtualizarResumo();
     modalOverlay.classList.add('open');
   }
   function closeModal(){ modalOverlay.classList.remove('open'); edicaoAtual = null; }
+
+  /* ---------- Novo atendimento: duração rápida, resumo e serviços mais usados ---------- */
+  const naDurs = document.getElementById('naDurs');
+  const apptDurPickerEl = document.getElementById('apptDurPicker');
+  const PRESETS_DUR = [30, 45, 60, 90];
+  let naOutraAberta = false;
+  function naAtualizarResumo(){
+    const min = parseInt(apptDuration.value, 10) || 60;
+    const ini = apptTime.value || '09:00';
+    const [h, m] = ini.split(':').map(Number);
+    const fimMin = h * 60 + m + min;
+    const fim = `${String(Math.floor(fimMin / 60) % 24).padStart(2,'0')}:${String(fimMin % 60).padStart(2,'0')}`;
+    document.getElementById('naResumoTxt').innerHTML = `Das <b>${ini}</b> às <b>${fim}</b> · ${min} min`;
+    const ehPreset = PRESETS_DUR.includes(min);
+    if(!ehPreset) naOutraAberta = true;
+    naDurs.querySelectorAll('button').forEach(b => {
+      const ativo = b.dataset.min === 'outra' ? (naOutraAberta || !ehPreset) : (!naOutraAberta && Number(b.dataset.min) === min);
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+    apptDurPickerEl.hidden = !(naOutraAberta || !ehPreset);
+    const d = apptDate.value ? new Date(apptDate.value + 'T12:00:00') : null;
+    document.getElementById('naQuando').textContent = d ? `${weekdayFull[d.getDay()]}, ${d.getDate()} de ${monthNames[d.getMonth()].toLowerCase()} · ${ini}` : ini;
+  }
+  naDurs.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.min === 'outra'){ naOutraAberta = true; naAtualizarResumo(); apptDurPickerEl.querySelector('select').focus(); return; }
+    naOutraAberta = false;
+    seletorDuracaoAtendimento.definir(Number(b.dataset.min));
+    apptDurPickerEl.querySelectorAll('select').forEach(sel => sel.dispatchEvent(new Event('change', { bubbles:true })));
+  });
+  apptDurPickerEl.addEventListener('durchange', naAtualizarResumo);
+  apptTime.addEventListener('input', naAtualizarResumo);
+  apptDate.addEventListener('input', naAtualizarResumo);
+  apptTime.addEventListener('change', naAtualizarResumo);
+  apptDate.addEventListener('change', naAtualizarResumo);
+
+  // Os 3 serviços que mais aparecem nos atendimentos já agendados.
+  function naRenderUsados(){
+    const box = document.getElementById('naUsados');
+    const ativos = new Set(checkboxesServicos().map(c => c.value));
+    const conta = {};
+    Object.values(appointments || {}).forEach(lista => (lista || []).forEach(a => {
+      if(a.type === 'block' || !a.servico) return;
+      String(a.servico).split(',').map(x => x.trim()).filter(n => ativos.has(n)).forEach(n => { conta[n] = (conta[n] || 0) + 1; });
+    }));
+    const top = Object.keys(conta).sort((x, y) => conta[y] - conta[x]).slice(0, 3);
+    box.hidden = !top.length;
+    box.innerHTML = top.length ? '<span class="na-usados-tit">Mais usados:</span>' + top.map(n => `<button type="button" data-nome="${escHTML(n)}">${escHTML(n)}</button>`).join('') : '';
+  }
+  document.getElementById('naUsados').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    const cb = checkboxesServicos().find(c => c.value === b.dataset.nome);
+    if(cb && !cb.checked) marcarServico(b.dataset.nome, true);
+  });
+  document.getElementById('naFechar').addEventListener('click', () => closeModal());
+  document.getElementById('naNovaCliente').addEventListener('click', async () => {
+    apptPatientResults.classList.remove('open');
+    const criada = await abrirNovaPaciente(apptPatientSearch.value.trim());
+    if(criada){
+      selecionarPacienteNoModal(criada);
+      showToast('Cliente "' + criada.name + '" adicionada com sucesso!');
+    }
+  });
+
 
   // Abre o mesmo formulário do "Novo Atendimento", já preenchido, para editar.
   function abrirEdicaoAtendimento(key, item){
@@ -1182,6 +1253,7 @@
     seletorDuracaoAtendimento.definir(parseInt(item.duration, 10) || 60);
     modalConfirm.textContent = 'Salvar alterações';
     modalWhatsappField.style.display = 'none'; // confirmação é só para agendamento novo
+    naAtualizarResumo();
   }
 
   async function salvarEdicaoAtendimento(){

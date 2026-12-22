@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="css/meu-negocio.css?v=20261127b">
 <link rel="stylesheet" href="css/parcerias.css?v=20261127b">
 <link rel="stylesheet" href="css/tutoriais.css?v=20261127b">
-<link rel="stylesheet" href="css/modais.css?v=20261222f">
+<link rel="stylesheet" href="css/modais.css?v=20261222i">
 <link rel="stylesheet" href="css/assinatura.css?v=20261127b">
 <link rel="stylesheet" href="css/plano-cliente.css?v=20261127b">
 <link rel="stylesheet" href="css/celular.css?v=20261129a">
@@ -2918,65 +2918,95 @@
   </section>
 </div>
 <div class="modal-overlay" id="modalOverlay">
-  <div class="modal-box">
-    <h3 id="modalTitle">Novo Atendimento</h3>
-    <div class="modal-field" id="modalPatientField">
-      <label id="modalPatientLabel">Cliente</label>
-      <input id="apptPatient" type="text" placeholder="Nome da cliente" style="display:none;">
-      <div id="apptPatientSearchWrap" style="position:relative; display:none;">
-        <input id="apptPatientSearch" type="text" placeholder="Buscar cliente por nome..." autocomplete="off">
-        <div id="apptPatientResults" class="appt-patient-results"></div>
+    <div class="modal-box na-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="apd-alca" aria-hidden="true"></div>
+      <div class="na-topo">
+        <span class="na-topo-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg></span>
+        <div class="na-topo-txt">
+          <h3 id="modalTitle">Novo Atendimento</h3>
+          <span class="na-quando" id="naQuando"></span>
+        </div>
+        <button type="button" class="appt-det-close na-fechar" id="naFechar" aria-label="Fechar">&times;</button>
       </div>
-      <select id="apptPatientSelect" style="display:none;"></select>
-    </div>
-    <div class="modal-field" id="modalServiceField">
-      <label for="apptServicoSearch">Serviço(s)</label>
-      <div id="apptServicosChips" class="serv-chips"></div>
-      <div id="apptServicoSearchWrap" style="position:relative;">
-        <input id="apptServicoSearch" type="text" placeholder="Buscar serviço por nome..." autocomplete="off">
-        <div id="apptServicoResults" class="appt-patient-results"></div>
+      <div class="na-grade">
+        <div class="na-col">
+          <div class="modal-field" id="modalPatientField">
+            <label id="modalPatientLabel" for="apptPatientSearch">Cliente</label>
+            <input id="apptPatient" type="text" placeholder="Nome da cliente" style="display:none;">
+            <div id="apptPatientSearchWrap" class="na-busca" style="position:relative; display:none;">
+              <svg class="na-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke="#8a7566"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="apptPatientSearch" type="text" placeholder="Buscar cliente por nome..." autocomplete="off">
+              <button type="button" class="na-nova" id="naNovaCliente">+ Nova</button>
+              <div id="apptPatientResults" class="appt-patient-results"></div>
+            </div>
+            <select id="apptPatientSelect" style="display:none;"></select>
+          </div>
+          <div class="modal-field" id="modalServiceField">
+            <label for="apptServicoSearch">Serviço(s)</label>
+            <div id="apptServicosChips" class="serv-chips"></div>
+            <div id="apptServicoSearchWrap" class="na-busca" style="position:relative;">
+              <svg class="na-ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke="#94662a"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg>
+              <input id="apptServicoSearch" type="text" placeholder="Buscar serviço por nome..." autocomplete="off">
+              <div id="apptServicoResults" class="appt-patient-results"></div>
+            </div>
+            <div class="na-usados" id="naUsados" hidden></div>
+            <!-- lista interna dos serviços marcados (mantém a lógica de duração e de salvar) -->
+            <div id="apptServicosContainer" style="display:none;"></div>
+            <div id="apptPacoteAviso" class="comanda-aviso aviso-pacote" style="display:none; margin:8px 0 0;"></div>
+            <div id="apptTermoAviso" class="comanda-aviso aviso-termo" style="display:none; margin:8px 0 0;"></div>
+          </div>
+          <div id="naLocalSlot"></div>
+        </div>
+        <div class="na-col">
+          <div class="na-dupla">
+            <div class="modal-field">
+              <label for="apptDate">Data</label>
+              <input id="apptDate" type="date">
+            </div>
+            <div class="modal-field">
+              <label for="apptTime">Horário</label>
+              <input id="apptTime" type="time" value="09:00">
+            </div>
+          </div>
+          <div class="modal-field">
+            <label>Duração</label>
+            <div class="na-durs" id="naDurs" role="group" aria-label="Duração">
+              <button type="button" data-min="30">30 min</button>
+              <button type="button" data-min="45">45 min</button>
+              <button type="button" data-min="60">1h</button>
+              <button type="button" data-min="90">1h30</button>
+              <button type="button" data-min="outra">Outra</button>
+            </div>
+            <div class="dur-picker" id="apptDurPicker" hidden>
+              <select class="dur-h" aria-label="Horas"></select>
+              <select class="dur-m" aria-label="Minutos"></select>
+              <span class="dur-total"></span>
+            </div>
+            <input type="hidden" id="apptDuration" value="60">
+            <div class="na-resumo" id="naResumo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke="#7a1f3d"><path d="M6 3h12M6 21h12M7 3v2c0 3 5 5 5 7s-5 4-5 7v2M17 3v2c0 3-5 5-5 7s5 4 5 7v2"/></svg><span id="naResumoTxt"></span></div>
+          </div>
+          <div class="modal-field" id="modalObsField">
+            <label for="apptObs">Observações <span class="na-opc">(opcional)</span></label>
+            <textarea id="apptObs" rows="3" placeholder="Ex: pele sensível, trazer exames, alergia a algum ativo..."></textarea>
+          </div>
+        </div>
       </div>
-      <!-- lista interna dos serviços marcados (mantém a lógica de duração e de salvar) -->
-      <div id="apptServicosContainer" style="display:none;"></div>
-      <div id="apptPacoteAviso" class="comanda-aviso aviso-pacote" style="display:none; margin:8px 0 0;"></div>
-      <div id="apptTermoAviso" class="comanda-aviso aviso-termo" style="display:none; margin:8px 0 0;"></div>
-    </div>
-    <div class="modal-field">
-      <label for="apptDate">Data</label>
-      <input id="apptDate" type="date">
-    </div>
-    <div class="modal-field">
-      <label>Horário</label>
-      <input id="apptTime" type="time" value="09:00">
-    </div>
-    <div class="modal-field">
-      <label>Duração</label>
-      <div class="dur-picker" id="apptDurPicker">
-        <select class="dur-h" aria-label="Horas"></select>
-        <select class="dur-m" aria-label="Minutos"></select>
-        <span class="dur-total"></span>
+      <div class="na-rodape">
+        <div class="na-wa" id="modalWhatsappField" style="display:none;">
+          <label class="na-switch">
+            <input type="checkbox" id="apptEnviarWhatsapp">
+            <span class="na-switch-trilho" aria-hidden="true"></span>
+            <span class="na-wa-txt"><b>Enviar confirmação por WhatsApp</b><small>Abre o WhatsApp da cliente com a mensagem pronta</small></span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="modal-btn-cancel" id="modalCancel">Cancelar</button>
+          <button class="modal-btn-confirm" id="modalConfirm">Agendar</button>
+        </div>
       </div>
-      <input type="hidden" id="apptDuration" value="60">
-    </div>
-    <div class="modal-field" id="modalObsField">
-      <label>Observações (opcional)</label>
-      <textarea id="apptObs" rows="3" placeholder="Ex: pele sensível, trazer exames, alergia a algum ativo..."></textarea>
-    </div>
-    <div class="modal-field" id="modalWhatsappField" style="display:none;">
-      <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:var(--text-dark); cursor:pointer; margin:0;">
-        <input type="checkbox" id="apptEnviarWhatsapp" style="width:16px; height:16px; accent-color:var(--sidebar-bg); cursor:pointer; flex-shrink:0; margin:0;">
-        Enviar confirmação por WhatsApp
-      </label>
-      <div style="font-size:12px; color:var(--text-muted); margin:4px 0 0 24px;">Abre o WhatsApp da cliente com a mensagem pronta — é só enviar.</div>
-    </div>
-    <div class="modal-actions">
-      <button class="modal-btn-cancel" id="modalCancel">Cancelar</button>
-      <button class="modal-btn-confirm" id="modalConfirm">Agendar</button>
     </div>
   </div>
-</div>
-
-<!-- MODAL: novo lembrete -->
+  <!-- MODAL: novo lembrete -->
 <div class="modal-overlay" id="modalLembreteOverlay">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalLembreteTitulo" style="width:420px;">
     <h3 id="modalLembreteTitulo">Novo Lembrete</h3>
@@ -3711,8 +3741,8 @@
 <script src="js/plano-skincare.js?v=20261218z"></script>
 <script src="js/catalogo.js?v=20261218za"></script>
 <script src="js/planos.js?v=20261126c"></script>
-<script src="js/agenda.js?v=20261222a"></script>
-<script src="js/agenda-estudio.js?v=20261104a"></script>
+<script src="js/agenda.js?v=20261222b"></script>
+<script src="js/agenda-estudio.js?v=20261222a"></script>
 <script src="js/lembretes-mensagens.js?v=20261216b"></script>
 <script src="js/dashboard.js?v=20261127c"></script>
 <script src="js/financeiro.js?v=20261126d"></script>

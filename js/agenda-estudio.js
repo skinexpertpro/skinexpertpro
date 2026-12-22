@@ -645,7 +645,8 @@
     campo.innerHTML = `
       <div class="modal-field"><label for="ecLocal">Local</label><select id="ecLocal"></select><small class="ec-ajuda" id="ecLocalAjuda"></small></div>
       <div class="modal-field" id="ecSalaWrap"><label for="ecSala">Sala</label><select id="ecSala"></select><small class="ec-ajuda" id="ecSalaAjuda"></small></div>`;
-    obs.insertAdjacentElement('beforebegin', campo);
+    const slot = document.getElementById('naLocalSlot');
+    if(slot) slot.appendChild(campo); else obs.insertAdjacentElement('beforebegin', campo);
     campo.querySelector('#ecLocal').addEventListener('change', () => { localEscolhidoAMao = true; salaEscolhidaAMao = false; atualizarSalas(); });
     campo.querySelector('#ecSala').addEventListener('change', () => { salaEscolhidaAMao = true; document.getElementById('ecSalaAjuda').textContent = ''; });
     ['apptDate', 'apptTime'].forEach(id => document.getElementById(id)?.addEventListener('change', () => { sugerirLocal(); atualizarSalas(); }));
