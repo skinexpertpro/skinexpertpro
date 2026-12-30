@@ -459,6 +459,15 @@
   .historico-entry[open] .historico-chevron{ transform: rotate(180deg); }
   .historico-entry-body{ padding:0 22px 22px 22px; border-top:1px solid var(--border); }
   .historico-entry-body .toggle-subtitle:first-child{ margin-top:18px; }
+  @media (max-width: 760px){
+    /* Celular: título com a largura toda; Baixar PDF e excluir na linha de baixo */
+    html.celular-ativo .historico-entry summary{ flex-wrap:wrap; padding:16px; row-gap:10px; }
+    html.celular-ativo .historico-entry summary > div:not(.historico-entry-icon):not(.historico-entry-spacer){ flex:1 1 0; min-width:0; }
+    html.celular-ativo .historico-entry summary > .historico-chevron{ order:1; }
+    html.celular-ativo .historico-entry summary > .historico-entry-spacer{ order:2; flex:0 0 100%; height:0; margin-bottom:-10px; }
+    html.celular-ativo .historico-entry summary > button{ order:3; }
+    html.celular-ativo .historico-entry summary > .historico-pdf-btn{ margin-left:46px; }
+  }
 
   .exam-group{ margin-bottom:14px; }
   .exam-group-label{ font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color: var(--text-muted); margin-bottom:8px; }

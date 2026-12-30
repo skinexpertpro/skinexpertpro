@@ -139,6 +139,11 @@
 
 /* Aba Anamneses: 4º card e modo Harmonização */
 #panel-anamnese:not(.an-modo-hof) #anHofBloco{ display:none; }
+@media (max-width: 760px){
+  /* Celular: Clínica · Facial · Corporal · Injetáveis sempre cabem na largura da tela */
+  html.celular-ativo #panel-anamnese .an-seg{ display:flex; width:100%; box-sizing:border-box; }
+  html.celular-ativo #panel-anamnese .an-seg button{ flex:1 1 auto; min-width:0; padding:0 6px; font-size:13.5px; white-space:nowrap; }
+}
 #panel-anamnese.an-modo-hof > :not(.an-resumo):not(.an-seg-linha):not(#anHofBloco){ display:none !important; }
 .an-resumo.com-hof{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
 @media (max-width:1250px){ .an-resumo.com-hof{ grid-template-columns:repeat(2, minmax(0, 1fr)); } }

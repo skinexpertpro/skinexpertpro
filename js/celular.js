@@ -33,8 +33,8 @@
     aviso.className = 'aviso-computador';
     aviso.innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
       <h2>Disponível no computador</h2>
-      <p>${SO_COMPUTADOR[v]} fica na versão para computador. No celular você usa o Dashboard, a Agenda e as Clientes.</p>
-      <button type="button">Voltar ao Dashboard</button>`;
+      <p>${SO_COMPUTADOR[v]} fica na versão para computador. No celular você usa o Início, a Agenda e as Clientes.</p>
+      <button type="button">Voltar ao Início</button>`;
     aviso.querySelector('button').addEventListener('click', () => { const d = document.querySelector('.nav-item[data-view="dashboard"]'); if(d) d.click(); });
     view.prepend(aviso);
   });

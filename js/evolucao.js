@@ -94,7 +94,7 @@
       aviso.hidden = false;
       aviso.textContent = lista.length
         ? 'Para comparar, é preciso ter pelo menos duas datas com fotos ou avaliação. Na próxima sessão, adicione novas fotos ou salve uma nova avaliação.'
-        : 'Ainda não há fotos nem avaliações salvas para esta cliente. Adicione as primeiras fotos abaixo ou salve uma avaliação cutânea.';
+        : 'Ainda não há fotos nem avaliações salvas para esta cliente. Adicione as primeiras fotos na Linha do tempo ou salve uma avaliação cutânea.';
       sa.disabled = sd.disabled = true;
       return false;
     }

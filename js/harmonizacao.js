@@ -341,7 +341,7 @@
   // Toque e arraste no mapa
   function hofLigarMapa(){
     const mapa = $h('hofMapa');
-    let ini = null;
+    let ini = null, marcouEm = -Infinity;
     const pos = e => { const r = mapa.getBoundingClientRect(); return { x: Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)), y: Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)) }; };
     const areaPerto = (k, x, y) => {
       const sx = hofSt.dados.mapa.sexo; let best = null, bd = Infinity;
@@ -350,6 +350,8 @@
     };
     mapa.addEventListener('click', e => {
       const t = e.target.closest('[data-marca]'); if(!t) return;
+      // No celular, o mesmo toque que marca o ponto gera um "click" em cima dele: não pode tirar a marca recém-criada
+      if(e.timeStamp - marcouEm < 500) return;
       hofSt.dados.mapa.marcas = hofSt.dados.mapa.marcas.filter(m => m.id !== t.dataset.marca);
       hofRenderMapa(); hofRenderRegistro();
     });
@@ -382,6 +384,7 @@
         m.v = q ? q[5] : pr.passo;
       }
       hofSt.dados.mapa.marcas.push(m);
+      marcouEm = e.timeStamp;
       hofRenderMapa(); hofRenderRegistro();
     };
     mapa.addEventListener('pointerup', soltar);
