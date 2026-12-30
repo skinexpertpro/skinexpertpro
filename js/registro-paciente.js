@@ -283,7 +283,7 @@
      Blocos gravados em anamneses.blocos / links_anamnese.blocos: 'saude', 'facial', 'corporal'.
      Ficha antiga (sem "blocos") = saúde + facial. Cada anamnese pode ter perguntas da profissional
      (config "perguntas_anamnese"), que vão congeladas no link (links_anamnese.perguntas). */
-  const BLOCOS_AN = { saude: 'Anamnese Clínica', facial: 'Anamnese Facial', corporal: 'Anamnese Corporal', hof: 'Anamnese de Harmonização' };
+  const BLOCOS_AN = { saude: 'Anamnese Clínica', facial: 'Anamnese Facial', corporal: 'Anamnese Corporal', hof: 'Anamnese de Procedimentos Injetáveis' };
   const SUB_AN = { saude: 'Saúde e estilo de vida', facial: 'Descobrindo a sua pele, rotina de skincare e investimento', corporal: 'Incômodos, dores, retenção, cirurgias e pressão', hof: 'Queixa, procedimentos anteriores e saúde' };
   const SEG_BLOCO = { clinica: 'saude', facial: 'facial', corporal: 'corporal', hof: 'hof' };
   const BLOCO_SEG = { saude: 'clinica', facial: 'facial', corporal: 'corporal', hof: 'hof' };

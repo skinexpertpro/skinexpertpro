@@ -6,7 +6,7 @@
      Cada "Salvar" registra uma ficha nova (o histórico fica guardado). Tabela: anamneses_especificas. */
   const SN = ['Não', 'Sim'];
   const ESPECIALIDADES = {
-    hof: { nome: 'Harmonização Facial', titulo: 'Anamnese de Harmonização Facial', campos: [
+    hof: { nome: 'Harmonização Facial', titulo: 'Anamnese de Procedimentos Injetáveis', campos: [
       { s: 'Queixa e objetivos' },
       { id: 'queixa', l: 'Queixa principal / o que deseja melhorar', t: 'area' },
       { id: 'areas', l: 'Áreas de interesse', t: 'chips', o: ['Testa', 'Glabela (entre as sobrancelhas)', 'Pés de galinha', 'Olheiras', 'Malar (maçãs do rosto)', 'Sulco nasogeniano', 'Linhas de marionete', 'Lábios', 'Código de barras', 'Mento (queixo)', 'Mandíbula', 'Nariz', 'Papada', 'Pescoço e colo'] },

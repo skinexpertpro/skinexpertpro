@@ -99,7 +99,7 @@
   }
 
   /* ==================== PROFISSIONAL ====================
-     Anamnese de Harmonização (queixa, procedimentos anteriores, saúde): aba Anamneses, 4º card.
+     Anamnese de Procedimentos Injetáveis (queixa, procedimentos anteriores, saúde): aba Anamneses, 4º card.
      Sessão (avaliação, mapa, registro, fotos): aba Harmonização Facial.
      Registros em anamneses_especificas (tipo 'hof'): dados.parte = 'anamnese' | 'sessao'; dados.origem = 'cliente' | 'profissional'. */
   const HOF_CHAVES_AN = ['queixa', 'areas', 'naturalidade', 'evento', 'satisfacao', 'consentimento'].concat(...HOF_ANT.concat(HOF_SAU).map(q => [q[0], q[0] + '_qual']));
@@ -148,7 +148,7 @@
         <div class="hof-sn-grade" id="hofSaude"></div>
       </div>
       <div class="hof-alertas" id="hofAlertasAn" hidden></div>
-      <div class="anamnese-footer"><button type="button" class="btn-save" id="hofSalvarAn">Salvar Anamnese de Harmonização</button></div>`;
+      <div class="anamnese-footer"><button type="button" class="btn-save" id="hofSalvarAn">Salvar Anamnese de Procedimentos Injetáveis</button></div>`;
 
     painel.innerHTML = `
       <div class="comanda-aviso" id="hofAviso" style="display:none;"></div>
@@ -300,7 +300,7 @@
     const box = $h('hofResumo'); if(!box) return;
     const d = hofSt.dados, an = hofSt.anReg;
     if(!an && !d.queixa && !d.areas.length){
-      box.innerHTML = `<div class="hof-resumo-vazio"><div><b>Anamnese de Harmonização</b><span>Ainda não preenchida. Envie o link para a cliente ou preencha na aba Anamneses.</span></div><button type="button" class="btn-outline" data-ir-anamnese>Ir para a anamnese</button></div>`;
+      box.innerHTML = `<div class="hof-resumo-vazio"><div><b>Anamnese de Procedimentos Injetáveis</b><span>Ainda não preenchida. Envie o link para a cliente ou preencha na aba Anamneses.</span></div><button type="button" class="btn-outline" data-ir-anamnese>Ir para a anamnese</button></div>`;
       return;
     }
     const cli = an && (an.dados || {}).origem === 'cliente';
@@ -308,7 +308,7 @@
     box.innerHTML = `<div class="hof-resumo-grade">
         <div class="hof-rosto hof-rosto-resumo">${hofRostoAreasHTML(d.mapa.sexo, d.areas, false)}</div>
         <div class="hof-resumo-txt">
-          <div class="hof-cab"><b class="hof-resumo-tit">Anamnese de Harmonização</b><span class="hof-tag">${an ? (cli ? 'Respondida pela cliente · ' : 'Preenchida em ') + hofData(an.created_at) : 'Não salva'}</span></div>
+          <div class="hof-cab"><b class="hof-resumo-tit">Anamnese de Procedimentos Injetáveis</b><span class="hof-tag">${an ? (cli ? 'Respondida pela cliente · ' : 'Preenchida em ') + hofData(an.created_at) : 'Não salva'}</span></div>
           ${d.queixa ? `<div class="hof-citacao">“${hofEsc(d.queixa)}”</div>` : ''}
           ${d.areas.length ? `<div><span class="hof-rotulo-inline">Áreas:</span> ${d.areas.map(a => hofEsc(a.split(' (')[0])).join(', ')}</div>` : ''}
           ${res || d.evento ? `<div>${res ? `<span class="hof-rotulo-inline">Resultado:</span> ${res[1]}` : ''}${res && d.evento ? ' · ' : ''}${d.evento ? `<span class="hof-rotulo-inline">Evento:</span> ${hofEsc(d.evento)}` : ''}</div>` : ''}
@@ -540,7 +540,7 @@
       hofSt.anReg = novo;
       hofRenderTudo();
       try{ renderResumoCardsAn(); }catch(e){}
-      showToast('Anamnese de Harmonização salva!');
+      showToast('Anamnese de Procedimentos Injetáveis salva!');
     } finally { hofSt.salvando = false; btn.disabled = false; }
   }
   async function hofSalvar(){
@@ -610,7 +610,7 @@
     } else regs = ((demoEspecificas[p.id] || {}).hof || []).slice();
     regs.forEach(r => {
       const d = hofNormalizar(r.dados), cli = d.origem === 'cliente', sessao = hofEhSessao(r), dt = new Date(r.created_at);
-      const titulo = sessao ? 'Harmonização Facial · sessão' : cli ? 'Anamnese de Harmonização · respondida pela cliente' : 'Anamnese de Harmonização';
+      const titulo = sessao ? 'Harmonização Facial · sessão' : cli ? 'Anamnese de Procedimentos Injetáveis · respondida pela cliente' : 'Anamnese de Procedimentos Injetáveis';
       const el = document.createElement('details');
       el.className = 'historico-entry';
       el.style.order = String(-Math.floor((dt.getTime() || 0) / 60000));
@@ -653,7 +653,7 @@
         ${v === 'Sim' && q[3] ? `<input type="text" data-qual="${q[0]}" placeholder="${hofEsc(q[3])}" aria-label="${hofEsc(q[3])}" value="${hofEsc(pub.dados[q[0] + '_qual'] || '')}">` : ''}</div>`;
     }
     function pubRender(){
-      const d = pub.dados, cab = `<div class="hof-pub-cab"><h1>Antes da sua harmonização facial</h1><p>${pub.nome ? 'Olá, ' + hofEsc(pub.nome) + '! ' : ''}Responda com calma. Leva uns 5 minutos e ajuda a planejar a sua sessão com segurança.</p></div>`;
+      const d = pub.dados, cab = `<div class="hof-pub-cab"><h1>Antes do seu procedimento</h1><p>${pub.nome ? 'Olá, ' + hofEsc(pub.nome) + '! ' : ''}Responda com calma. Leva uns 5 minutos e ajuda a planejar a sua sessão com segurança.</p></div>`;
       if(pub.passo === 4){
         raiz.innerHTML = cab + `<div class="hof-pub-card hof-pub-ok"><div class="hof-pub-check">✓</div><h2>Obrigada${pub.nome ? ', ' + hofEsc(pub.nome) : ''}!</h2><p>As suas respostas foram enviadas. Na consulta, a profissional confirma tudo com você.</p></div>`;
         return;
