@@ -867,3 +867,7 @@
     .skc-sug-etapa{ grid-template-columns:1fr; }
     .skc-passos{ flex-wrap:wrap; }
   }
+
+.skc-notas-queixa{display:flex;flex-direction:column;gap:4px;background:#FFF4E0;color:#7A4A00;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:12px}
+.skc-ativo-indicado{align-self:flex-start;font-size:11px;font-weight:700;color:#4B1A26;background:#F3E6EA;border-radius:999px;padding:2px 8px}
+.skc-ativo-indicado.apoio{color:#6B5B52;background:#F2ECE4}

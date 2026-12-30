@@ -264,10 +264,20 @@
     { id:'oleosidade', nome:'Oleosidade', classes:['Seborreguladores','Queratolíticos'], termos:['oleosidade','oleosa','oleoso','brilho excessivo'] },
     { id:'poros', nome:'Poros dilatados', classes:['Queratolíticos','Esfoliantes'], termos:['poro','poros','textura irregular'] },
     { id:'manchas', nome:'Manchas', classes:['Despigmentantes','Antioxidantes'],
+      prior:['niacinamida','vitamina-c','alfa-arbutina'], apoio:['vitamina-e'],
       termos:['mancha','manchas','hiperpigmentacao','melanose','tom desigual','uniformizar o tom'] },
-    { id:'melasma', nome:'Melasma', classes:['Despigmentantes','Antioxidantes'], termos:['melasma'] },
-    { id:'hpi', nome:'Hiperpigmentação pós-inflamatória', classes:['Despigmentantes','Anti-inflamatórios'], termos:['pos-acne','pos acne','marca de acne','marcas de acne','pos-inflamatoria'] },
-    { id:'manchas-sol', nome:'Manchas solares (efélides, lentigos)', classes:['Despigmentantes','Antioxidantes'], termos:['efelide','efelides','sarda','sardas','lentigo','lentigos','mancha solar','manchas solares','manchas de sol'] },
+    { id:'melasma', nome:'Melasma', classes:['Despigmentantes','Antioxidantes'], termos:['melasma'],
+      prior:['acido-tranexamico','acido-azelaico','niacinamida','alfa-arbutina'], apoio:['vitamina-c','acido-kojico'],
+      nota:'Melasma: evitar ácidos fortes e irritação, porque podem piorar a mancha.' },
+    { id:'hpi', nome:'Hiperpigmentação pós-inflamatória', classes:['Despigmentantes','Anti-inflamatórios'], termos:['pos-acne','pos acne','marca de acne','marcas de acne','pos-inflamatoria'],
+      prior:['acido-azelaico','niacinamida','n-acetil-d-glucosamina','alfa-arbutina'], apoio:['extrato-alcacuz','acido-tranexamico'],
+      nota:'Pós-inflamatória: tratar junto a inflamação (acne). Em fototipos altos, prefira Ácido Mandélico ao Glicólico.' },
+    { id:'manchas-sol', nome:'Lentigos solares', classes:['Despigmentantes','Antioxidantes'], termos:['lentigo','lentigos','mancha solar','manchas solares','manchas de sol'],
+      prior:['vitamina-c','acido-glicolico','alfa-arbutina'], apoio:['acido-ferulico','vitamina-e','acido-kojico'],
+      nota:'Lentigos solares: renovação mais intensa pode entrar, sempre com protetor solar.' },
+    { id:'efelides', nome:'Efélides (sardas)', classes:['Despigmentantes','Antioxidantes'], termos:['efelide','efelides','sarda','sardas'],
+      prior:['niacinamida','vitamina-c'], apoio:['alfa-arbutina'],
+      nota:'Efélides: são genéticas, o foco é o protetor solar. Os despigmentantes só suavizam.' },
     { id:'sensibilidade', nome:'Sensibilidade', classes:['Calmantes','Reparadores de barreira'],
       termos:['sensivel','sensibilizada','sensibilidade','vermelhidao','irritacao','irritada','reativa'] },
     { id:'rosacea', nome:'Rosácea', classes:['Calmantes','Vasoprotetores'], termos:['rosacea','couperose'] },
@@ -282,7 +292,7 @@
     { id:'olheiras-edem', nome:'Olheiras com bolsas', classes:['Vasoprotetores','Firmadores'], termos:['bolsa','bolsas'] },
     { id:'olheiras-estr', nome:'Olheiras estruturais', classes:['Firmadores','Umectantes'], termos:[] },
   ];
-  const SKC_DETALHE_MANCHA = { 'Melasma':'melasma', 'Hiperpigmentação Pós-Inflamatória':'hpi', 'Efélides':'manchas-sol', 'Lentigos Solares':'manchas-sol' };
+  const SKC_DETALHE_MANCHA = { 'Melasma':'melasma', 'Hiperpigmentação Pós-Inflamatória':'hpi', 'Efélides':'efelides', 'Lentigos Solares':'manchas-sol' };
   const SKC_DETALHE_OLHEIRA = { vascular:'olheiras-vasc', pigmentar:'olheiras-pigm', bolsa:'olheiras-edem', estrutural:'olheiras-estr' };
   const skcQueixas = new Set();
   const skcRotuloQueixa = {};            // rótulo com detalhe da avaliação (ex.: "Acne grau III")
@@ -368,7 +378,7 @@
 
   // Não repete a queixa genérica quando já há a detalhada (ex.: "Manchas" + "Melasma")
   function skcTirarGenericas(){
-    if(['melasma', 'hpi', 'manchas-sol'].some(id => skcQueixas.has(id))) skcQueixas.delete('manchas');
+    if(['melasma', 'hpi', 'manchas-sol', 'efelides'].some(id => skcQueixas.has(id))) skcQueixas.delete('manchas');
     if(['olheiras-vasc', 'olheiras-pigm', 'olheiras-edem', 'olheiras-estr'].some(id => skcQueixas.has(id))) skcQueixas.delete('olheiras');
   }
 
@@ -418,12 +428,25 @@
   }
 
   // Todos os ativos de uma classe, dos que mais combinam com a cliente para os que menos
+  // Ativos indicados por tipo de queixa (tabela revisada pela Bruna): prioritários primeiro, depois os de apoio
+  function skcPrioMapa(){
+    const m = new Map();
+    skcQueixas.forEach(qid => {
+      const q = skcQueixaPorId(qid); if(!q) return;
+      const curto = skcNomeQueixa(qid).split(' (')[0];
+      (q.prior || []).forEach((id, i) => { const b = 30 - i; const v = m.get(id); if(!v || v.bonus < b) m.set(id, { bonus: b, prior: true, queixa: curto }); });
+      (q.apoio || []).forEach(id => { if(!m.has(id)) m.set(id, { bonus: 8, prior: false, queixa: curto }); });
+    });
+    return m;
+  }
   function skcAtivosDaClasse(c, marcadas){
+    const prio = skcPrioMapa();
     return ativosData.filter(a => (a.classe || []).includes(c)).map(a => {
       const compat = skcCompatAtivo(a);
       const nProd = skcProdutosComAtivo(a).length;
       const outras = (a.classe || []).filter(x => x !== c && marcadas.includes(x)).length;
-      return { a, compat, nProd, peso: compat.ordem * 3 + (nProd ? 0 : 8) - outras * 1.5 - Math.min(nProd, 40) / 4 };
+      const pr = prio.get(a.id) || null;
+      return { a, compat, nProd, pr, peso: compat.ordem * 3 + (nProd ? 0 : 8) - outras * 1.5 - Math.min(nProd, 40) / 4 - (pr ? pr.bonus : 0) };
     }).filter(x => x.compat.nivel !== 'evitar')
       .sort((x, y) => (x.peso - y.peso) || x.a.nome.localeCompare(y.a.nome, 'pt-BR'));
   }
@@ -436,7 +459,9 @@
     skcAutoSelPara = pid;
     const marcadas = skcClassesMarcadas(), usados = new Set();
     marcadas.forEach(c => {
-      const ids = skcAtivosDaClasse(c, marcadas).filter(x => x.compat.nivel === 'ok' && x.nProd && !usados.has(x.a.id)).slice(0, 2).map(x => x.a.id);
+      const cand = skcAtivosDaClasse(c, marcadas).filter(x => x.compat.nivel === 'ok' && x.nProd && !usados.has(x.a.id));
+      const nPrior = cand.filter(x => x.pr && x.pr.prior).length;
+      const ids = cand.slice(0, Math.min(SKC_POR_CLASSE, Math.max(2, nPrior))).map(x => x.a.id);
       ids.forEach(id => usados.add(id));
       if(ids.length) skcSelPorClasse.set(c, ids);
     });
@@ -573,17 +598,19 @@
     const grupos = document.getElementById('skcAtivosDesejadosChips');
     if(!marcadas.length){ grupos.innerHTML = '<div class="skc-vazio">Marque uma classe no passo anterior para ver os ativos.</div>'; return; }
     const emQual = id => marcadas.find(c => (skcSelPorClasse.get(c) || []).includes(id));
-    grupos.innerHTML = marcadas.map(c => {
+    const notas = [...skcQueixas].map(id => (skcQueixaPorId(id) || {}).nota).filter(Boolean);
+    grupos.innerHTML = (notas.length ? `<div class="skc-notas-queixa">${notas.map(n => `<div>⚠ ${escSkc(n)}</div>`).join('')}</div>` : '') + marcadas.map(c => {
       const lista = skcAtivosDaClasse(c, marcadas);
       if(!lista.length) return '';
       const sel = skcSelPorClasse.get(c) || [], cheio = sel.length >= SKC_POR_CLASSE;
       return `<div class="skc-grupo">
         <div class="skc-grupo-topo"><span class="skc-grupo-nome">${escSkc(c)}</span><span class="skc-grupo-conta${cheio ? ' cheio' : ''}">${sel.length} de ${SKC_POR_CLASSE} escolhidos</span><span class="skc-grupo-total">${lista.length} ${lista.length === 1 ? 'ativo' : 'ativos'} nesta classe</span></div>
         <div class="skc-ativos-grade">
-          ${lista.map(({ a, compat, nProd }) => {
+          ${lista.map(({ a, compat, nProd, pr }) => {
             const on = sel.includes(a.id), outra = on ? null : emQual(a.id), bloq = !on && (cheio || !!outra);
             return `<button type="button" class="skc-ativo-card${on ? ' on' : ''}${bloq ? ' bloq' : ''}" data-classe="${escSkc(c)}" data-ativo="${escSkc(a.id)}" aria-pressed="${on}" ${bloq ? 'aria-disabled="true"' : ''}>
               <span class="skc-ativo-nome">${on || outra ? '✓' : '+'} ${escSkc(nomeCurtoAtivo(a))}</span>
+              ${pr ? `<span class="skc-ativo-indicado${pr.prior ? '' : ' apoio'}">${pr.prior ? 'Indicado' : 'Apoio'} · ${escSkc(pr.queixa)}</span>` : ''}
               ${resumoMecanismo(a) ? `<span class="skc-ativo-desc">${escSkc(resumoMecanismo(a))}</span>` : ''}
               <span class="skc-ativo-rodape">${outra ? `<span class="skc-ativo-compat outra">Já escolhido em ${escSkc(outra)}</span>` : `<span class="skc-ativo-compat ${compat.nivel}">${escSkc(compat.texto)}</span>`}<span class="skc-ativo-nprod">${nProd ? nProd + ' produto' + (nProd > 1 ? 's' : '') : 'Sem produto no Catálogo'}</span></span>
             </button>`;
