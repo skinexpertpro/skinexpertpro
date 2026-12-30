@@ -80,6 +80,7 @@
 
   const hofEsc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const hofNum = (v, un) => un === 'U' || un === 'fios' ? String(Math.round(v)) : Number(v).toFixed(1).replace('.', ',');
+  const hofUn = (v, pr) => pr.un === 'fios' ? (Number(v) === 1 ? 'fio' : 'fios') : pr.un;
   const hofData = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR'); };
 
   /* Rosto com as áreas (para a cliente tocar, ou para a profissional ver o que ela marcou) */
@@ -105,14 +106,20 @@
   const HOF_CHAVES_AN = ['queixa', 'areas', 'naturalidade', 'evento', 'satisfacao', 'consentimento'].concat(...HOF_ANT.concat(HOF_SAU).map(q => [q[0], q[0] + '_qual']));
   const hofSt = { pid: null, seq: 0, registros: [], link: null, anReg: null, sessaoId: null, dados: {}, proc: 'tox', urls: {}, salvando: false };
   const hofVazio = () => ({ areas: [], mapa: { sexo: 'f', pontos: {}, produtos: {} }, fotos: [] });
-  const hofEhAnamnese = r => { const d = (r && r.dados) || {}; return d.origem === 'cliente' || d.parte === 'anamnese' || (!d.parte && !Object.keys((d.mapa || {}).pontos || {}).length); };
-  const hofEhSessao = r => { const d = (r && r.dados) || {}; return d.parte === 'sessao' || (!d.parte && d.origem !== 'cliente' && (Object.keys((d.mapa || {}).pontos || {}).length || d.plano)); };
+  const hofTemMarcas = d => !!(((d.mapa || {}).marcas || []).length || Object.keys((d.mapa || {}).pontos || {}).length);
+  const hofEhAnamnese = r => { const d = (r && r.dados) || {}; return d.origem === 'cliente' || d.parte === 'anamnese' || (!d.parte && !hofTemMarcas(d)); };
+  const hofEhSessao = r => { const d = (r && r.dados) || {}; return d.parte === 'sessao' || (!d.parte && d.origem !== 'cliente' && (hofTemMarcas(d) || d.plano)); };
   function hofNormalizar(d){
     d = JSON.parse(JSON.stringify(d || {}));
     if(!Array.isArray(d.areas)) d.areas = [];
     d.areas = d.areas.map(a => (hofArea(a) || [a])[0]);
-    d.mapa = d.mapa || {}; d.mapa.pontos = d.mapa.pontos || {}; d.mapa.produtos = d.mapa.produtos || {};
+    d.mapa = d.mapa || {}; d.mapa.produtos = d.mapa.produtos || {};
     if(!d.mapa.sexo) d.mapa.sexo = /^m(asc)?/i.test(String((currentPatient && currentPatient.gender) || '')) ? 'm' : 'f';
+    if(!Array.isArray(d.mapa.marcas)){
+      // fichas antigas: pontos fixos viram marcas livres
+      d.mapa.marcas = Object.keys(d.mapa.pontos || {}).map(id => { const q = HOF_PTS.find(x => x[0] === id); return q ? { id, k: q[1], x: hofX(d.mapa.sexo, q[3]), y: hofY(d.mapa.sexo, q[4]), area: q[2], v: d.mapa.pontos[id] } : null; }).filter(Boolean);
+    }
+    delete d.mapa.pontos;
     if(!Array.isArray(d.fotos)) d.fotos = [];
     return d;
   }
@@ -163,7 +170,7 @@
       <div class="hof-sessao">
         <div class="anamnese-card hof-mapa-card">
           <div class="anamnese-title">Mapa da sessão</div>
-          <div class="hof-nota" style="margin:4px 0 12px;">Escolha o procedimento e toque nos pontos do rosto. Toque de novo para tirar.</div>
+          <div class="hof-nota" style="margin:4px 0 12px;">Escolha o procedimento e marque no rosto: toque para os pontos, arraste para vetores e fios.</div>
           <div class="hof-procs" id="hofProcs"></div>
           <div class="hof-mapa-fundo">
             <div class="hof-sexo" id="hofSexo"></div>
@@ -203,18 +210,13 @@
     $h('hofSalvarAn').addEventListener('click', hofSalvarAnamnese);
     $h('hofProcs').addEventListener('click', e => { const b = e.target.closest('[data-proc]'); if(!b) return; hofSt.proc = b.dataset.proc; hofRenderMapa(); });
     $h('hofSexo').addEventListener('click', e => { const b = e.target.closest('[data-sexo]'); if(!b) return; hofSt.dados.mapa.sexo = b.dataset.sexo; hofRenderMapa(); hofRenderQueixa(); });
-    $h('hofMapa').addEventListener('click', e => {
-      const b = e.target.closest('[data-pt]'); if(!b) return;
-      const id = b.dataset.pt, pts = hofSt.dados.mapa.pontos, d = HOF_PTS.find(x => x[0] === id);
-      if(pts[id] != null) delete pts[id]; else pts[id] = d[5];
-      hofRenderMapa(); hofRenderRegistro();
-    });
-    $h('hofLimparMapa').addEventListener('click', () => { hofSt.dados.mapa.pontos = {}; hofRenderMapa(); hofRenderRegistro(); });
+    hofLigarMapa();
+    $h('hofLimparMapa').addEventListener('click', () => { hofSt.dados.mapa.marcas = []; hofRenderMapa(); hofRenderRegistro(); });
     $h('hofRegistro').addEventListener('click', e => {
       const b = e.target.closest('[data-passo]'); if(!b) return;
-      const id = b.dataset.pt, pts = hofSt.dados.mapa.pontos, d = HOF_PTS.find(x => x[0] === id), pr = HOF_PROCS[d[1]];
-      if(b.dataset.passo === 'x'){ delete pts[id]; }
-      else { const nv = Math.round((pts[id] + Number(b.dataset.passo) * pr.passo) * 10) / 10; if(nv <= 0) delete pts[id]; else pts[id] = nv; }
+      const l = hofSt.dados.mapa.marcas, m = l.find(x => x.id === b.dataset.marca); if(!m) return;
+      if(b.dataset.passo === 'x') hofSt.dados.mapa.marcas = l.filter(x => x !== m);
+      else { const nv = Math.round((m.v + Number(b.dataset.passo) * HOF_PROCS[m.k].passo) * 10) / 10; if(nv <= 0) hofSt.dados.mapa.marcas = l.filter(x => x !== m); else m.v = nv; }
       hofRenderMapa(); hofRenderRegistro();
     });
     $h('hofRegistro').addEventListener('input', e => {
@@ -306,49 +308,118 @@
         </div>
       </div>`;
   }
+  // Mapa livre: toxina e ácido hialurônico = ponto; bioestimulador = ponto com vetor (arraste); fios de PDO = linha (arraste)
+  const HOF_DICA = { tox: 'Toque no rosto para marcar cada ponto de toxina.', ah: 'Toque no rosto para marcar cada ponto de ácido hialurônico.', bio: 'Toque onde entra o bioestimulador e arraste para a direção do vetor.', pdo: 'Arraste no rosto para desenhar cada fio, do início ao fim.' };
+  const hofPx = m => ({ x: m.x / 100 * 1200, y: m.y / 100 * 1310, x2: m.x2 / 100 * 1200, y2: m.y2 / 100 * 1310 });
+  function hofDesenhoMarcas(marcas, clicavel){
+    let svg = '', btn = '';
+    marcas.forEach(m => {
+      const pr = HOF_PROCS[m.k], c = pr.cor, P = hofPx(m), tem2 = m.x2 != null;
+      if(m.k === 'pdo' && tem2){
+        svg += `<g class="hof-marca"${clicavel ? ` data-marca="${m.id}"` : ''}><line x1="${P.x}" y1="${P.y}" x2="${P.x2}" y2="${P.y2}" stroke="transparent" stroke-width="40" stroke-linecap="round"/><line x1="${P.x}" y1="${P.y}" x2="${P.x2}" y2="${P.y2}" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 0"/><circle cx="${P.x}" cy="${P.y}" r="10" fill="${c}"/></g>`;
+        return;
+      }
+      if(m.k === 'bio' && tem2){
+        const dx = P.x2 - P.x, dy = P.y2 - P.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, a = 34;
+        const p1 = `${P.x2},${P.y2}`, p2 = `${P.x2 - ux * a - uy * a * .6},${P.y2 - uy * a + ux * a * .6}`, p3 = `${P.x2 - ux * a + uy * a * .6},${P.y2 - uy * a - ux * a * .6}`;
+        svg += `<g class="hof-marca"${clicavel ? ` data-marca="${m.id}"` : ''}><line x1="${P.x}" y1="${P.y}" x2="${P.x2}" y2="${P.y2}" stroke="transparent" stroke-width="40"/><line x1="${P.x}" y1="${P.y}" x2="${P.x2 - ux * a * .7}" y2="${P.y2 - uy * a * .7}" stroke="${c}" stroke-width="8" stroke-linecap="round"/><polygon points="${p1} ${p2} ${p3}" fill="${c}"/></g>`;
+      }
+      btn += `<${clicavel ? 'button type="button"' : 'span'} class="hof-ponto" ${clicavel ? `data-marca="${m.id}" aria-label="Tirar ${hofEsc(m.area)} · ${pr.nome}" title="${hofEsc(m.area)}"` : ''} style="left:${m.x}%;top:${m.y}%;--cor:${c};"><i></i><b>${hofNum(m.v, pr.un)}</b></${clicavel ? 'button' : 'span'}>`;
+    });
+    return `<svg class="hof-svg" viewBox="0 0 1200 1310" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${btn}`;
+  }
   function hofRenderMapa(){
-    const d = hofSt.dados, sexo = d.mapa.sexo, pts = d.mapa.pontos;
+    const d = hofSt.dados, sexo = d.mapa.sexo;
     $h('hofProcs').innerHTML = Object.keys(HOF_PROCS).map(k => {
       const pr = HOF_PROCS[k], on = hofSt.proc === k;
       return `<button type="button" class="hof-proc${on ? ' on' : ''}" data-proc="${k}" aria-pressed="${on}" style="${on ? `background:${pr.cor};border-color:${pr.cor};` : ''}"><i style="background:${on ? '#fff' : pr.cor}"></i>${pr.nome}</button>`;
     }).join('');
     $h('hofSexo').innerHTML = [['f', 'Feminino'], ['m', 'Masculino']].map(([k, n]) => `<button type="button" data-sexo="${k}" class="${sexo === k ? 'on' : ''}" aria-pressed="${sexo === k}">${n}</button>`).join('');
-    let h = `<img src="${HOF_FOTOS[sexo]}" alt="Rosto de frente" draggable="false">`;
-    // O mapa fica limpo para a profissional marcar: as áreas da queixa aparecem só no resumo lá em cima
-    HOF_PTS.filter(p => p[1] === hofSt.proc || pts[p[0]] != null).forEach(p => {
-      const pr = HOF_PROCS[p[1]], on = pts[p[0]] != null, zona = !!p[6];
-      const cls = 'hof-pt' + (on ? ' on' : '') + (zona ? ' zona' : '') + (p[1] !== hofSt.proc ? ' outro' : '');
-      h += `<button type="button" class="${cls}" data-pt="${p[0]}" style="left:${hofX(sexo, p[3])}%;top:${hofY(sexo, p[4])}%;--cor:${pr.cor};" aria-label="${on ? 'Tirar' : 'Marcar'} ${hofEsc(p[2])} · ${pr.nome}" title="${hofEsc(p[2])}">${on ? hofNum(pts[p[0]], pr.un) : ''}</button>`;
+    $h('hofMapa').innerHTML = `<img src="${HOF_FOTOS[sexo]}" alt="Rosto de frente" draggable="false"><div class="hof-captura" role="button" tabindex="0" aria-label="${hofEsc(HOF_DICA[hofSt.proc])}"></div>${hofDesenhoMarcas(d.mapa.marcas, true)}<svg class="hof-svg hof-rascunho" viewBox="0 0 1200 1310" preserveAspectRatio="none" aria-hidden="true"></svg>`;
+    $h('hofLegenda').textContent = HOF_DICA[hofSt.proc] + ' Toque numa marca para tirar.';
+  }
+  // Toque e arraste no mapa
+  function hofLigarMapa(){
+    const mapa = $h('hofMapa');
+    let ini = null;
+    const pos = e => { const r = mapa.getBoundingClientRect(); return { x: Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)), y: Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)) }; };
+    const areaPerto = (k, x, y) => {
+      const sx = hofSt.dados.mapa.sexo; let best = null, bd = Infinity;
+      HOF_PTS.filter(q => q[1] === k).forEach(q => { const dx = hofX(sx, q[3]) - x, dy = hofY(sx, q[4]) - y, dd = dx * dx + dy * dy; if(dd < bd){ bd = dd; best = q; } });
+      return best ? best[2] : 'Ponto';
+    };
+    mapa.addEventListener('click', e => {
+      const t = e.target.closest('[data-marca]'); if(!t) return;
+      hofSt.dados.mapa.marcas = hofSt.dados.mapa.marcas.filter(m => m.id !== t.dataset.marca);
+      hofRenderMapa(); hofRenderRegistro();
     });
-    $h('hofMapa').innerHTML = h;
-    $h('hofLegenda').textContent = `Tracejados: onde dá para aplicar ${HOF_PROCS[hofSt.proc].nome.toLowerCase()}. Cheios: marcados.`;
+    mapa.addEventListener('pointerdown', e => {
+      if(!e.target.classList.contains('hof-captura')) return;
+      e.preventDefault();
+      ini = pos(e);
+      try{ e.target.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    mapa.addEventListener('pointermove', e => {
+      if(!ini || hofSt.proc === 'tox' || hofSt.proc === 'ah') return;
+      const f = pos(e), cor = HOF_PROCS[hofSt.proc].cor, a = hofPx({ x: ini.x, y: ini.y, x2: f.x, y2: f.y });
+      const r = mapa.querySelector('.hof-rascunho');
+      if(r) r.innerHTML = `<line x1="${a.x}" y1="${a.y}" x2="${a.x2}" y2="${a.y2}" stroke="${cor}" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 14"/>`;
+    });
+    const soltar = e => {
+      if(!ini) return;
+      const f = pos(e), k = hofSt.proc, pr = HOF_PROCS[k], i = ini; ini = null;
+      const arrastou = Math.hypot((f.x - i.x) * 1.2, (f.y - i.y) * 1.31) > 3;
+      const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const m = { id, k, x: Math.round(i.x * 10) / 10, y: Math.round(i.y * 10) / 10, area: areaPerto(k, i.x, i.y) };
+      if(k === 'pdo'){
+        if(!arrastou){ showToast('Arraste no rosto para desenhar o fio.'); hofRenderMapa(); return; }
+        Object.assign(m, { x2: Math.round(f.x * 10) / 10, y2: Math.round(f.y * 10) / 10, v: 1 });
+      } else if(k === 'bio'){
+        m.v = 1;
+        if(arrastou) Object.assign(m, { x2: Math.round(f.x * 10) / 10, y2: Math.round(f.y * 10) / 10 });
+      } else {
+        const q = HOF_PTS.find(x => x[1] === k && x[2] === m.area);
+        m.v = q ? q[5] : pr.passo;
+      }
+      hofSt.dados.mapa.marcas.push(m);
+      hofRenderMapa(); hofRenderRegistro();
+    };
+    mapa.addEventListener('pointerup', soltar);
+    mapa.addEventListener('pointercancel', () => { ini = null; hofRenderMapa(); });
+    mapa.addEventListener('keydown', e => {
+      // Acessível pelo teclado: Enter marca um ponto no centro do rosto
+      if(e.key !== 'Enter' || !e.target.classList.contains('hof-captura')) return;
+      const k = hofSt.proc, m = { id: 'm' + Date.now().toString(36), k, x: 50, y: 45, area: 'Ponto', v: HOF_PROCS[k].passo };
+      if(k === 'pdo' || k === 'bio') Object.assign(m, { x2: 50, y2: 55, v: 1 });
+      hofSt.dados.mapa.marcas.push(m); hofRenderMapa(); hofRenderRegistro();
+    });
   }
   function hofGrupos(d){
-    const pts = d.mapa.pontos;
     return Object.keys(HOF_PROCS).map(k => {
-      const linhas = HOF_PTS.filter(p => p[1] === k && pts[p[0]] != null);
+      const linhas = d.mapa.marcas.filter(m => m.k === k);
       if(!linhas.length) return null;
-      const soma = Math.round(linhas.reduce((t, p) => t + pts[p[0]], 0) * 10) / 10;
+      const soma = Math.round(linhas.reduce((t, m) => t + m.v, 0) * 10) / 10;
       return { k, pr: HOF_PROCS[k], linhas, soma };
     }).filter(Boolean);
   }
   function hofRenderRegistro(){
     const d = hofSt.dados, grupos = hofGrupos(d), prods = d.mapa.produtos;
+    const nomeItem = { tox: ['ponto', 'pontos'], ah: ['ponto', 'pontos'], bio: ['vetor', 'vetores'], pdo: ['fio', 'fios'] };
     $h('hofRegistro').innerHTML = grupos.length ? grupos.map(g => {
-      const pd = prods[g.k] || {};
+      const pd = prods[g.k] || {}, ni = nomeItem[g.k];
       return `<div class="hof-grupo" style="border-left-color:${g.pr.cor}">
-        <div class="hof-grupo-cab"><b style="color:${g.pr.cor}">${g.pr.nome}</b><span>${g.linhas.length} ${g.linhas.length === 1 ? 'ponto' : 'pontos'} · ${hofNum(g.soma, g.pr.un)} ${g.pr.un}</span></div>
+        <div class="hof-grupo-cab"><b style="color:${g.pr.cor}">${g.pr.nome}</b><span>${g.linhas.length} ${g.linhas.length === 1 ? ni[0] : ni[1]}${g.k === 'pdo' ? '' : ` · ${hofNum(g.soma, g.pr.un)} ${g.pr.un}`}</span></div>
         <div class="hof-grupo-campos">
           <input type="text" class="anamnese-select" data-prod="${g.k}" data-campo="produto" placeholder="Produto" aria-label="Produto" value="${hofEsc(pd.produto || '')}">
           <input type="text" class="anamnese-select" data-prod="${g.k}" data-campo="lote" placeholder="Lote" aria-label="Lote" value="${hofEsc(pd.lote || '')}">
           <input type="text" class="anamnese-select" data-prod="${g.k}" data-campo="validade" placeholder="Validade" aria-label="Validade" value="${hofEsc(pd.validade || '')}">
           ${g.k === 'tox' ? `<input type="text" class="anamnese-select" data-prod="tox" data-campo="diluicao" placeholder="Diluição (ex.: 100 U em 2,5 ml)" aria-label="Diluição" value="${hofEsc(pd.diluicao || '')}">` : ''}
         </div>
-        ${g.linhas.map(p => `<div class="hof-dose"><span>${hofEsc(p[2])}</span>
-          <button type="button" data-pt="${p[0]}" data-passo="-1" aria-label="Diminuir">−</button><b>${hofNum(d.mapa.pontos[p[0]], g.pr.un)} ${g.pr.un}</b>
-          <button type="button" data-pt="${p[0]}" data-passo="1" aria-label="Aumentar">+</button><button type="button" class="tirar" data-pt="${p[0]}" data-passo="x" aria-label="Tirar ponto">✕</button></div>`).join('')}
+        ${g.linhas.map(m => `<div class="hof-dose"><span>${hofEsc(m.area)}</span>
+          <button type="button" data-marca="${m.id}" data-passo="-1" aria-label="Diminuir">−</button><b>${hofNum(m.v, g.pr.un)} ${hofUn(m.v, g.pr)}</b>
+          <button type="button" data-marca="${m.id}" data-passo="1" aria-label="Aumentar">+</button><button type="button" class="tirar" data-marca="${m.id}" data-passo="x" aria-label="Tirar">✕</button></div>`).join('')}
       </div>`;
-    }).join('') : '<div class="hof-vazio">Nenhum ponto marcado ainda. Toque no rosto para começar.</div>';
+    }).join('') : '<div class="hof-vazio">Nada marcado ainda. Escolha o procedimento e marque no rosto.</div>';
   }
   async function hofUrlFoto(f){
     if(f.url) return f.url;
@@ -495,9 +566,9 @@
     return hofGrupos(d).map(g => {
       const pd = (d.mapa.produtos || {})[g.k] || {};
       const porArea = {};
-      g.linhas.forEach(p => { porArea[p[2]] = Math.round(((porArea[p[2]] || 0) + d.mapa.pontos[p[0]]) * 10) / 10; });
+      g.linhas.forEach(m => { porArea[m.area] = Math.round(((porArea[m.area] || 0) + m.v) * 10) / 10; });
       const extra = [pd.produto, pd.lote ? 'lote ' + pd.lote : '', pd.validade ? 'val. ' + pd.validade : '', pd.diluicao ? 'diluição ' + pd.diluicao : ''].filter(Boolean).join(', ');
-      return `${g.pr.nome}: ${Object.keys(porArea).map(a => a + ' ' + hofNum(porArea[a], g.pr.un) + ' ' + g.pr.un).join('; ')} (total ${hofNum(g.soma, g.pr.un)} ${g.pr.un})${extra ? ' · ' + extra : ''}`;
+      return `${g.pr.nome}: ${Object.keys(porArea).map(a => a + ' ' + hofNum(porArea[a], g.pr.un) + ' ' + hofUn(porArea[a], g.pr)).join('; ')} (total ${hofNum(g.soma, g.pr.un)} ${hofUn(g.soma, g.pr)})${extra ? ' · ' + extra : ''}`;
     }).join('\n');
   }
   async function hofInserir(dados){
@@ -541,7 +612,7 @@
     d.parte = 'sessao'; d.origem = 'profissional';
     if(hofSt.anReg) d.anamnese_id = hofSt.anReg.id;
     d.plano = hofPlanoTexto(d);
-    if(!Object.keys(d.mapa.pontos).length && !d.assimetrias && !d.observacoes){ showToast('Marque os pontos ou preencha a avaliação antes de salvar.'); return; }
+    if(!d.mapa.marcas.length && !d.assimetrias && !d.observacoes){ showToast('Marque os pontos ou preencha a avaliação antes de salvar.'); return; }
     hofSt.salvando = true; const btn = $h('hofSalvar'); btn.disabled = true;
     try{
       const novo = await hofInserir(d);
@@ -565,19 +636,19 @@
     const r = hofSt.registros.find(x => x.id === hofSt.sessaoId);
     const prof = (typeof perfilProfissional !== 'undefined' && perfilProfissional && perfilProfissional.nome) || '';
     const mapa = $h('hofMapa').cloneNode(true);
-    mapa.querySelectorAll('.hof-pt:not(.on)').forEach(x => x.remove());
+    mapa.querySelectorAll('.hof-captura, .hof-rascunho').forEach(x => x.remove());
     const img = mapa.querySelector('img'); if(img) img.src = new URL(img.getAttribute('src'), window.location.href).href;
     const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Harmonização Facial - ${hofEsc(String(p.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim())}</title>
       <style>body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2a30;max-width:780px;margin:0 auto;padding:28px 18px;line-height:1.45}
       h1{font-size:20px;margin:0 0 4px}.meta{font-size:13px;color:#555;margin:0 0 18px;border-bottom:2px solid #c9a46a;padding-bottom:12px}
       table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #eee}th{width:38%;color:#444;font-weight:600}
       .hof-rosto{position:relative;width:300px;aspect-ratio:1200/1310;margin:14px auto;border-radius:12px;overflow:hidden}.hof-rosto img{width:100%;height:100%;object-fit:cover;display:block}
-      .hof-pt,.hof-zona{position:absolute;transform:translate(-50%,-50%);border-radius:50%}.hof-pt{width:20px;height:20px;background:var(--cor);color:#fff;font-size:9px;font-weight:700;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;padding:0}
-      .hof-pt.zona{width:44px;height:44px;opacity:.55}.hof-zona{background:rgba(212,106,140,.3);border:1.5px solid rgba(122,31,61,.7)}
+      .hof-svg{position:absolute;inset:0;width:100%;height:100%}.hof-ponto{position:absolute;transform:translate(-6px,-50%);display:flex;align-items:center;gap:3px;border:none;background:none;padding:0}
+      .hof-ponto i{width:11px;height:11px;border-radius:50%;background:var(--cor);border:1.5px solid #fff;box-sizing:border-box}.hof-ponto b{font-size:10px;text-shadow:0 0 3px #fff,0 0 3px #fff}
       .ass{margin-top:46px;display:flex;gap:40px}.ass div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:12px;text-align:center}@media print{button{display:none}}</style></head><body>
       <h1>Harmonização Facial</h1>
       <p class="meta">Cliente: <b>${hofEsc(p.name)}</b> · ${r ? 'Sessão de ' + hofData(r.created_at) : new Date().toLocaleDateString('pt-BR')}${prof ? ' · Profissional: ' + hofEsc(prof) : ''}</p>
-      ${mapa.querySelectorAll('.hof-pt').length ? mapa.outerHTML.replace('hof-rosto hof-rosto-mapa', 'hof-rosto') : ''}
+      ${hofSt.dados.mapa.marcas.length ? mapa.outerHTML.replace('hof-rosto hof-rosto-mapa', 'hof-rosto') : ''}
       ${hofTabelaHTML(Object.assign({}, d, { plano: hofPlanoTexto(d) }))}
       <p style="font-size:12.5px;margin-top:22px;">Declaro que as informações acima são verdadeiras e que informei a profissional sobre minha saúde e procedimentos anteriores.</p>
       <div class="ass"><div>Assinatura da cliente</div><div>Assinatura da profissional</div></div>
@@ -612,7 +683,7 @@
           <button class="historico-pdf-btn" type="button" data-abrir>Abrir</button>
           <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
-        <div class="historico-entry-body hof-hist">${Object.keys(d.mapa.pontos).length || d.areas.length ? `<div class="hof-rosto hof-rosto-mini">${hofMiniMapa(d)}</div>` : ''}${hofTabelaHTML(d)}</div>`;
+        <div class="historico-entry-body hof-hist">${d.mapa.marcas.length || d.areas.length ? `<div class="hof-rosto hof-rosto-mini">${hofMiniMapa(d)}</div>` : ''}${hofTabelaHTML(d)}</div>`;
       el.querySelector('[data-abrir]').addEventListener('click', async ev => {
         ev.preventDefault(); ev.stopPropagation();
         await hofCarregar();
@@ -622,10 +693,7 @@
     });
   }
   function hofMiniMapa(d){
-    const sexo = d.mapa.sexo, pts = d.mapa.pontos;
-    let h = hofRostoAreasHTML(sexo, d.areas, false);
-    HOF_PTS.filter(p => pts[p[0]] != null).forEach(p => { h += `<span class="hof-pt on${p[6] ? ' zona' : ''}" style="left:${hofX(sexo, p[3])}%;top:${hofY(sexo, p[4])}%;--cor:${HOF_PROCS[p[1]].cor};"></span>`; });
-    return h;
+    return hofRostoAreasHTML(d.mapa.sexo, d.areas, false) + hofDesenhoMarcas(d.mapa.marcas, false);
   }
   if(!hofToken) hofMontar();
 
