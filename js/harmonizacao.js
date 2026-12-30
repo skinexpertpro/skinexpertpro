@@ -132,7 +132,7 @@
           </div>
           <div class="hof-queixa-dados">
             <div class="form-field"><label for="hofQueixa">O que ela quer melhorar</label><textarea class="anamnese-textarea" id="hofQueixa" rows="3"></textarea></div>
-            <div><div class="hof-rotulo">Áreas marcadas <span>· aparecem em rosa no mapa da sessão</span></div><div id="hofAreasLista" class="hof-areas-lista"></div></div>
+            <div><div class="hof-rotulo">Áreas marcadas</div><div id="hofAreasLista" class="hof-areas-lista"></div></div>
             <div><div class="hof-rotulo">Resultado que espera</div><div class="hof-resultados" id="hofResultado"></div></div>
             <div class="form-field"><label for="hofEvento">Tem algum evento importante em breve? Quando?</label><input type="text" class="anamnese-select" id="hofEvento"></div>
           </div>
@@ -314,14 +314,14 @@
     }).join('');
     $h('hofSexo').innerHTML = [['f', 'Feminino'], ['m', 'Masculino']].map(([k, n]) => `<button type="button" data-sexo="${k}" class="${sexo === k ? 'on' : ''}" aria-pressed="${sexo === k}">${n}</button>`).join('');
     let h = `<img src="${HOF_FOTOS[sexo]}" alt="Rosto de frente" draggable="false">`;
-    d.areas.forEach(n => { const a = hofArea(n); if(!a) return; [a[3]].concat(a[7] ? [a[7]] : []).forEach(x => { h += `<span class="hof-zona" style="left:${hofX(sexo, x)}%;top:${hofY(sexo, a[4])}%;width:${a[5] * 3.2 / 12}%;height:${a[6] * 3.4 / 13.1}%;"></span>`; }); });
+    // O mapa fica limpo para a profissional marcar: as áreas da queixa aparecem só no resumo lá em cima
     HOF_PTS.filter(p => p[1] === hofSt.proc || pts[p[0]] != null).forEach(p => {
       const pr = HOF_PROCS[p[1]], on = pts[p[0]] != null, zona = !!p[6];
       const cls = 'hof-pt' + (on ? ' on' : '') + (zona ? ' zona' : '') + (p[1] !== hofSt.proc ? ' outro' : '');
       h += `<button type="button" class="${cls}" data-pt="${p[0]}" style="left:${hofX(sexo, p[3])}%;top:${hofY(sexo, p[4])}%;--cor:${pr.cor};" aria-label="${on ? 'Tirar' : 'Marcar'} ${hofEsc(p[2])} · ${pr.nome}" title="${hofEsc(p[2])}">${on ? hofNum(pts[p[0]], pr.un) : ''}</button>`;
     });
     $h('hofMapa').innerHTML = h;
-    $h('hofLegenda').textContent = `Tracejados: onde dá para aplicar ${HOF_PROCS[hofSt.proc].nome.toLowerCase()}. Cheios: marcados. Rosa claro: áreas que a cliente quer melhorar.`;
+    $h('hofLegenda').textContent = `Tracejados: onde dá para aplicar ${HOF_PROCS[hofSt.proc].nome.toLowerCase()}. Cheios: marcados.`;
   }
   function hofGrupos(d){
     const pts = d.mapa.pontos;
