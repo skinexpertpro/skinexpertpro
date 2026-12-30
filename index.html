@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/dashboard.css?v=20261127b">
 <link rel="stylesheet" href="css/pacientes.css?v=20261127b">
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
-<link rel="stylesheet" href="css/registro-paciente.css?v=20261230a">
+<link rel="stylesheet" href="css/registro-paciente.css?v=20261230b">
 <link rel="stylesheet" href="css/avaliacao.css?v=20261209a">
 <link rel="stylesheet" href="css/avaliacao-pdf.css?v=20261209a">
 <link rel="stylesheet" href="css/historico-visual.css?v=20261209b">
@@ -1830,54 +1830,74 @@
                 <label>Objetivo do Plano de SkinCare <span class="required">*</span></label>
                 <div style="display:flex; gap:8px;">
                   <input type="text" id="skincareObjetivo" placeholder="Descreva aqui o objetivo principal desta rotina (ex.: controle da oleosidade, recuperação da barreira...)" style="flex:1;">
-                  <button type="button" class="btn-pill-outline" id="btnSugerirAtivosObjetivo" style="white-space:nowrap;">✨ Sugerir</button>
+                  <button type="button" class="skc-btn-sugerir" id="btnSugerirAtivosObjetivo"><img src="img/robo/cabeca.png" alt="" width="30" height="22">Sugerir rotina</button>
                 </div>
               </div>
               <div class="form-field">
                 <label>Duração (dias) <span class="required">*</span></label>
                 <input type="number" id="skincareDuracao" placeholder="Ex: 21" min="1" max="365" step="1" inputmode="numeric">
               </div>
+              <div class="form-field">
+                <label for="skcInvestimento">Investimento da cliente</label>
+                <select class="anamnese-select" id="skcInvestimento"><option>Sem limite</option></select>
+                <span class="skc-invest-dica" id="skcInvestimentoDica">Vem da anamnese. Você pode trocar antes de sugerir.</span>
+              </div>
             </div>
           </div>
 
+          <div class="anamnese-card skc-sugestao" id="skcSugestao" hidden></div>
+
           <div class="anamnese-card">
             <div class="skc-assistente-topo">
-              <div>
-                <div class="anamnese-title" style="margin:0;">Assistente de Busca Guiada por Ativos</div>
-                <p class="skc-assistente-sub" id="skcAssistenteSub">Opcional. Abra para escolher classes e ativos e filtrar os produtos por eles.</p>
+              <div class="skc-assistente-ident">
+                <img src="img/robo/acena.png" alt="" width="46" height="73">
+                <div>
+                  <div class="anamnese-title" style="margin:0;">Assistente de Busca Guiada por Ativos</div>
+                  <p class="skc-assistente-sub" id="skcAssistenteSub">Opcional. Abre uma janela que guia a escolha de classes e ativos, passo a passo.</p>
+                </div>
               </div>
-              <button type="button" class="skc-btn-assistente" id="skcBtnToggleAssistente" aria-expanded="false" aria-controls="skcAssistentePanel">Abrir o assistente</button>
+              <button type="button" class="skc-btn-assistente" id="skcBtnToggleAssistente" aria-haspopup="dialog"><img src="img/robo/cabeca.png" alt="" width="30" height="22"><span>Abrir o assistente</span></button>
             </div>
 
-            <div id="skcAssistentePanel" style="display:none;">
-              <div class="skc-resumo-paciente" id="skcResumoPaciente"></div>
-
-              <section class="skc-passo">
-                <div class="skc-passo-topo">
-                  <h3 class="skc-passo-titulo">Classes de ativos</h3>
-                  <span class="skc-passo-dica">As que tratam as queixas já vêm marcadas. Desmarque ou some outras.</span>
-                </div>
-                <div id="skcAssistClasses"></div>
-              </section>
-
-              <section class="skc-passo">
-                <div class="skc-passo-topo skc-passo-topo-entre">
-                  <div>
-                    <h3 class="skc-passo-titulo">Ativos</h3>
-                    <span class="skc-passo-dica">Os 3 que mais combinam com a cliente em cada classe. Toque para escolher.</span>
+            <!-- Janela do assistente, passo a passo -->
+            <div class="skc-modal" id="skcModal" hidden>
+              <div class="skc-modal-caixa" role="dialog" aria-modal="true" aria-labelledby="skcPassoTitulo">
+                <div class="skc-modal-topo">
+                  <div class="skc-modal-cab">
+                    <div class="skc-modal-robo">
+                      <img id="skcRoboImg" src="img/robo/acena.png" alt="" width="60" height="95">
+                      <div>
+                        <div class="skc-robo-fala" id="skcRoboFala"></div>
+                        <div class="skc-modal-titulo-linha"><h2 id="skcPassoTitulo">Cliente e queixas</h2><span class="skc-modal-rot">Assistente de Busca Guiada · <span id="skcModalCliente"></span></span></div>
+                      </div>
+                    </div>
+                    <button type="button" class="skc-modal-fechar" id="skcModalFechar" aria-label="Fechar o assistente">✕</button>
                   </div>
-                  <label class="skc-gestante">
-                    <span>A cliente é gestante ou lactante?</span>
-                    <span class="switch"><input type="checkbox" id="skcAssistGestante"><span class="switch-slider"></span></span>
-                  </label>
+                  <nav class="skc-passos" id="skcPassos" aria-label="Passos do assistente"></nav>
                 </div>
-                <div class="skc-escolhidos" id="skcAtivosEscolhidos"></div>
-                <button type="button" class="skc-limpar-ativos" id="skcBtnLimparAtivos" hidden>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                  Limpar ativos
-                </button>
-                <div id="skcAtivosDesejadosChips"></div>
-              </section>
+                <div class="skc-modal-corpo" id="skcPassoCorpo">
+                  <p class="skc-passo-dica-topo" id="skcPassoDica"></p>
+                  <div id="skcP1">
+                    <div class="skc-resumo-paciente" id="skcResumoPaciente"></div>
+                    <label class="skc-gestante" id="skcGestanteLinha">
+                      <span>A cliente é gestante ou lactante?</span>
+                      <span class="switch"><input type="checkbox" id="skcAssistGestante"><span class="switch-slider"></span></span>
+                    </label>
+                  </div>
+                  <div id="skcP2" hidden><div id="skcAssistClasses"></div></div>
+                  <div id="skcP3" hidden>
+                    <div class="skc-escolhidos" id="skcAtivosEscolhidos"></div>
+                    <div id="skcAtivosDesejadosChips"></div>
+                    <p class="skc-passo-dica-topo" style="margin-top:12px;">Um ativo já escolhido numa classe aparece marcado nas outras, sem contar de novo.</p>
+                  </div>
+                  <div id="skcP4" hidden><div id="skcRevisao"></div></div>
+                </div>
+                <div class="skc-modal-rodape">
+                  <button type="button" class="skc-btn-sec" id="skcBtnVoltar">← Voltar</button>
+                  <span id="skcPassoNum">Passo 1 de 4</span>
+                  <button type="button" class="skc-btn-assistente" id="skcBtnProximo">Próximo →</button>
+                </div>
+              </div>
             </div>
 
             <div class="toggle-subtitle" style="margin-top:18px;">Etapa da rotina</div>
@@ -3767,10 +3787,10 @@
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/rotina-skincare.js?v=20261204a"></script>
 <script src="js/historico-visual.js?v=20261218z"></script>
-<script src="js/registro-paciente.js?v=20261230a"></script>
+<script src="js/registro-paciente.js?v=20261230b"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261215a"></script>
-<script src="js/plano-skincare.js?v=20261230a"></script>
+<script src="js/plano-skincare.js?v=20261230b"></script>
 <script src="js/catalogo.js?v=20261218za"></script>
 <script src="js/planos.js?v=20261126c"></script>
 <script src="js/agenda.js?v=20261222b"></script>
@@ -3783,7 +3803,7 @@
 <script src="js/pacotes-paciente.js?v=20261126c"></script>
 <script src="js/parcerias.js?v=20261211a"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
-<script src="js/formulacoes.js?v=20261230a"></script>
+<script src="js/formulacoes.js?v=20261230b"></script>
 <script src="js/anamneses.js?v=20261218z"></script>
 <script src="js/avaliacao-pdf.js?v=20261209a"></script>
 <script src="js/login.js?v=20261204a"></script>

@@ -57,6 +57,12 @@
     if(ligado('discromiasBody')) cond.push('Manchas');
     if(ligado('olheirasBody')) cond.push('Olheiras');
     if(cond.length) out.condicoes = cond;
+    const det = {};
+    const manchas = Array.from(document.querySelectorAll('#panel-avaliacao .chip.selected[data-chip-group="discromias"]')).map(c => c.dataset.valor || c.textContent.trim());
+    if(ligado('discromiasBody') && manchas.length) det.manchas = manchas;
+    const olh = sel('olheiras-tipo'); if(ligado('olheirasBody') && olh) det.olheiras = olh.dataset.value;
+    const ros = sel('rosacea-subtipo'); if(ligado('rosaceaBody') && ros) det.rosacea = titulo(ros);
+    if(Object.keys(det).length) out.detalhes = det;
     // Formulário em branco (a aba abre vazia): usa a última avaliação salva da cliente
     if(!Object.keys(out).length){ try{ return avaliacaoSalvaParaBusca(); }catch(e){} }
     return out;
@@ -86,8 +92,29 @@
     if(av.discromias && av.discromias.presente) cond.push('Manchas');
     if(av.olheiras && av.olheiras.presente) cond.push('Olheiras');
     if(cond.length) out.condicoes = cond;
+    const det = {};
+    if(av.discromias && av.discromias.presente && Array.isArray(av.discromias.tipos) && av.discromias.tipos.length) det.manchas = av.discromias.tipos;
+    if(av.olheiras && av.olheiras.presente && av.olheiras.tipo) det.olheiras = av.olheiras.tipo;
+    if(av.rosacea && av.rosacea.presente && av.rosacea.subtipo) det.rosacea = titulo('rosacea-subtipo', av.rosacea.subtipo);
+    if(Object.keys(det).length) out.detalhes = det;
     return out;
   }
+
+  // Investimento confortável da última anamnese que o tem (para o "Sugerir rotina")
+  async function lerInvestimentoParaBusca(p){
+    try{
+      if(isPacienteReal(p)){
+        const { data, error } = await supabaseClient.from('anamneses').select('investimento, investimento_moeda')
+          .eq('paciente_id', p.id).not('investimento', 'is', null).neq('investimento', '').order('respondida_em', { ascending: false }).limit(1);
+        if(!error && data && data[0]) return data[0];
+      } else {
+        const a = (demoAnamnesesPorPaciente[p.id] || []).find(x => x.investimento);
+        if(a) return { investimento: a.investimento, investimento_moeda: a.investimento_moeda };
+      }
+    }catch(e){ console.warn('Busca guiada (investimento):', e); }
+    return null;
+  }
+  let skcInvestimentoPara = null;
 
   async function lerAnamneseParaBusca(p){
     try{
@@ -141,6 +168,14 @@
       alergia: (sist && sist.alergias === 'Sim') ? String(sist.alergia_tipo || '').trim() : '',
     };
     try{ skcPreencherQueixas(p.id, av); }catch(e){}
+    if(skcInvestimentoPara !== p.id){
+      skcInvestimentoPara = p.id;
+      try{ skcPreencherInvestimento('', null); }catch(e){}
+      lerInvestimentoParaBusca(p).then(inv => {
+        if(currentPatient !== p) return;
+        try{ skcPreencherInvestimento(inv ? inv.investimento : '', inv ? inv.investimento_moeda : null); }catch(e){}
+      });
+    }
 
     const pais = String(p.pais || '').trim();
     if(pais) itens.push({ txt: 'Mora ' + (/brasil|brazil/i.test(pais) ? 'no Brasil' : 'em ' + pais) });
