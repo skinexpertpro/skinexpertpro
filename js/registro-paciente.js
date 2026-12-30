@@ -283,10 +283,10 @@
      Blocos gravados em anamneses.blocos / links_anamnese.blocos: 'saude', 'facial', 'corporal'.
      Ficha antiga (sem "blocos") = saúde + facial. Cada anamnese pode ter perguntas da profissional
      (config "perguntas_anamnese"), que vão congeladas no link (links_anamnese.perguntas). */
-  const BLOCOS_AN = { saude: 'Anamnese Clínica', facial: 'Anamnese Facial', corporal: 'Anamnese Corporal' };
-  const SUB_AN = { saude: 'Saúde e estilo de vida', facial: 'Descobrindo a sua pele, rotina de skincare e investimento', corporal: 'Incômodos, dores, retenção, cirurgias e pressão' };
-  const SEG_BLOCO = { clinica: 'saude', facial: 'facial', corporal: 'corporal' };
-  const BLOCO_SEG = { saude: 'clinica', facial: 'facial', corporal: 'corporal' };
+  const BLOCOS_AN = { saude: 'Anamnese Clínica', facial: 'Anamnese Facial', corporal: 'Anamnese Corporal', hof: 'Anamnese de Harmonização' };
+  const SUB_AN = { saude: 'Saúde e estilo de vida', facial: 'Descobrindo a sua pele, rotina de skincare e investimento', corporal: 'Incômodos, dores, retenção, cirurgias e pressão', hof: 'Queixa, procedimentos anteriores e saúde' };
+  const SEG_BLOCO = { clinica: 'saude', facial: 'facial', corporal: 'corporal', hof: 'hof' };
+  const BLOCO_SEG = { saude: 'clinica', facial: 'facial', corporal: 'corporal', hof: 'hof' };
   const MIN_AN = { saude: 4, facial: 5, corporal: 2 };
   const ICONE_AN = {
     saude: '<path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/>',
@@ -295,6 +295,7 @@
   };
   // Ícones novos (estilo 2D Linha, contorno vinho e sem fundo): Clínica, Facial e Corporal.
   const ICONE_AN_2D = {
+    hof: '<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 50 50)"><path d="M10 50h12"/><path d="M22 45h6v10h-6z"/><rect x="28" y="39" width="38" height="22" rx="3"/><path d="M66 31v38M66 50h14M80 40v20"/><path d="M36 39v8M44 39v6M52 39v8M60 39v6" stroke-width="3"/></g><path d="M12 88c0 3 2 5 4.5 5s4.5-2 4.5-5-4.5-8-4.5-8-4.5 5-4.5 8z" stroke-width="3"/></svg>',
     saude: '<svg width="44" height="44" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
       + '<path d="M50 86C26 70 14 57 14 40a18 18 0 0136-6 18 18 0 0136 6c0 17-12 30-36 46z" stroke-width="3.6"/>'
       + '<path d="M30 50h10l5-10 8 20 5-10h12" stroke-width="3.4"/></svg>',
@@ -411,8 +412,16 @@
 
   /* ---------- Clínica · Facial · Corporal ---------- */
   function setSegAn(seg){
+    if(seg === 'hof' && !(typeof areasAtuacao !== 'undefined' && areasAtuacao.hof)) seg = 'clinica';
     anSegAtual = seg;
     const painel = document.getElementById('panel-anamnese');
+    // Harmonização: a anamnese tem tela própria (harmonizacao.js), sem os campos e o botão das outras
+    painel.classList.toggle('an-modo-hof', seg === 'hof');
+    if(seg === 'hof'){
+      painel.querySelectorAll('[data-an-seg]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.anSeg === seg)));
+      renderResumoCardsAn();
+      return;
+    }
     painel.querySelectorAll('.anamnese-card[data-an]').forEach(c => { c.style.display = c.dataset.an === seg ? '' : 'none'; });
     painel.querySelectorAll('[data-an-seg]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.anSeg === seg)));
     let n = 0;
@@ -429,14 +438,19 @@
   function renderResumoCardsAn(){
     const box = document.getElementById('anResumo');
     if(!box) return;
-    const status = anStatusCache.pid === (currentPatient && currentPatient.id) ? anStatusCache.status : {};
-    box.innerHTML = ['saude', 'facial', 'corporal'].map(b => {
+    let status = anStatusCache.pid === (currentPatient && currentPatient.id) ? anStatusCache.status : {};
+    const comHof = typeof areasAtuacao !== 'undefined' && !!areasAtuacao.hof;
+    const segHof = document.getElementById('anSegHof');
+    if(segHof) segHof.hidden = !comHof;
+    if(comHof && typeof hofStatusAnamnese === 'function') status = Object.assign({}, status, { hof: hofStatusAnamnese() || undefined });
+    box.classList.toggle('com-hof', comHof);
+    box.innerHTML = ['saude', 'facial', 'corporal'].concat(comHof ? ['hof'] : []).map(b => {
       const st = status[b];
       const estado = !st ? ['nao', 'Não preenchida'] : st.estado === 'pendente' ? ['pendente', 'Link enviado · ' + dataCurtaAn(st.em)] : ['respondida', (st.porCliente ? 'Respondida pela cliente · ' : 'Preenchida por você · ') + dataCurtaAn(st.em)];
       const botoes = st && st.estado === 'respondida'
-        ? `<button type="button" class="an-card-btn" data-an-ver>Ver respostas</button><button type="button" class="an-card-btn forte" data-an-gerar="${b}">${ICONE_LINK_AN} Gerar link</button>`
+        ? `<button type="button" class="an-card-btn" data-an-ver="${b}">Ver respostas</button><button type="button" class="an-card-btn forte" data-an-gerar="${b}">${ICONE_LINK_AN} Gerar link</button>`
         : st && st.estado === 'pendente'
-        ? `<button type="button" class="an-card-btn" data-an-copiar="${escHTML(st.token || '')}">Copiar link de novo</button><button type="button" class="an-card-btn" data-an-preencher="${b}">Preencher aqui</button>`
+        ? `<button type="button" class="an-card-btn" data-an-copiar="${escHTML(st.token || '')}" data-an-bloco="${b}">Copiar link de novo</button><button type="button" class="an-card-btn" data-an-preencher="${b}">Preencher aqui</button>`
         : `<button type="button" class="an-card-btn" data-an-preencher="${b}">Preencher aqui</button><button type="button" class="an-card-btn forte" data-an-gerar="${b}">${ICONE_LINK_AN} Gerar link</button>`;
       return `<div class="an-card${BLOCO_SEG[b] === anSegAtual ? ' ativo' : ''}">
         <div class="an-card-topo">${ICONE_AN_2D[b] ? `<div class="an-card-ic sem-fundo">${ICONE_AN_2D[b]}</div>` : `<div class="an-card-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94662a" stroke-width="2" aria-hidden="true">${ICONE_AN[b]}</svg></div>`}
@@ -445,8 +459,8 @@
         <div class="an-card-acoes">${botoes}</div>
       </div>`;
     }).join('');
-    box.querySelectorAll('[data-an-ver]').forEach(x => x.addEventListener('click', () => switchRegistroTab('historico')));
-    box.querySelectorAll('[data-an-gerar]').forEach(x => x.addEventListener('click', () => abrirEnvioAnamnese({ alvo: x.dataset.anGerar })));
+    box.querySelectorAll('[data-an-ver]').forEach(x => x.addEventListener('click', () => { if(x.dataset.anVer === 'hof') setSegAn('hof'); else switchRegistroTab('historico'); }));
+    box.querySelectorAll('[data-an-gerar]').forEach(x => x.addEventListener('click', () => { if(x.dataset.anGerar === 'hof') hofGerarLink(); else abrirEnvioAnamnese({ alvo: x.dataset.anGerar }); }));
     box.querySelectorAll('[data-an-preencher]').forEach(x => x.addEventListener('click', () => {
       setSegAn(BLOCO_SEG[x.dataset.anPreencher]);
       const c = document.querySelector('#panel-anamnese .anamnese-card[data-an="' + BLOCO_SEG[x.dataset.anPreencher] + '"]');
@@ -454,6 +468,7 @@
     }));
     box.querySelectorAll('[data-an-copiar]').forEach(x => x.addEventListener('click', () => {
       if(!x.dataset.anCopiar) return;
+      if(x.dataset.anBloco === 'hof'){ hofMostrarLink(x.dataset.anCopiar, false); return; }
       document.getElementById('linkGeradoInput').value = enderecoPublico() + '?anamnese=' + x.dataset.anCopiar;
       document.getElementById('modalLinkGeradoOverlay').classList.add('open');
     }));
@@ -466,6 +481,7 @@
     const status = await statusBlocosAnamnese(p);
     if(currentPatient !== p) return;
     anStatusCache = { pid: p.id, status };
+    if(typeof areasAtuacao !== 'undefined' && areasAtuacao.hof && typeof hofCarregar === 'function'){ try{ await hofCarregar(true); }catch(e){} if(currentPatient !== p) return; }
     setSegAn(anSegAtual);
   }
 

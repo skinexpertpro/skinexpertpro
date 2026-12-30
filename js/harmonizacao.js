@@ -98,9 +98,15 @@
     return h;
   }
 
-  /* ==================== PÁGINA DA PROFISSIONAL ==================== */
-  const hofSt = { pid: null, seq: 0, registros: [], mostrandoId: null, dados: {}, origem: null, proc: 'tox', urls: {}, link: null, salvando: false };
+  /* ==================== PROFISSIONAL ====================
+     Anamnese de Harmonização (queixa, procedimentos anteriores, saúde): aba Anamneses, 4º card.
+     Sessão (avaliação, mapa, registro, fotos): aba Harmonização Facial.
+     Registros em anamneses_especificas (tipo 'hof'): dados.parte = 'anamnese' | 'sessao'; dados.origem = 'cliente' | 'profissional'. */
+  const HOF_CHAVES_AN = ['queixa', 'areas', 'naturalidade', 'evento', 'satisfacao', 'consentimento'].concat(...HOF_ANT.concat(HOF_SAU).map(q => [q[0], q[0] + '_qual']));
+  const hofSt = { pid: null, seq: 0, registros: [], link: null, anReg: null, sessaoId: null, dados: {}, proc: 'tox', urls: {}, salvando: false };
   const hofVazio = () => ({ areas: [], mapa: { sexo: 'f', pontos: {}, produtos: {} }, fotos: [] });
+  const hofEhAnamnese = r => { const d = (r && r.dados) || {}; return d.origem === 'cliente' || d.parte === 'anamnese' || (!d.parte && !Object.keys((d.mapa || {}).pontos || {}).length); };
+  const hofEhSessao = r => { const d = (r && r.dados) || {}; return d.parte === 'sessao' || (!d.parte && d.origem !== 'cliente' && (Object.keys((d.mapa || {}).pontos || {}).length || d.plano)); };
   function hofNormalizar(d){
     d = JSON.parse(JSON.stringify(d || {}));
     if(!Array.isArray(d.areas)) d.areas = [];
@@ -110,14 +116,13 @@
     if(!Array.isArray(d.fotos)) d.fotos = [];
     return d;
   }
+  const $h = id => document.getElementById(id);
 
-  function hofMontarPainel(){
-    const painel = document.getElementById('panel-hof');
-    if(!painel) return;
-    painel.innerHTML = `
-      <div class="comanda-aviso" id="hofAviso" style="display:none;"></div>
-      <div class="anamnese-card hof-card-link" id="hofCardLink"></div>
-
+  /* ---------- Montagem das duas telas (uma vez) ---------- */
+  function hofMontar(){
+    const bloco = $h('anHofBloco'), painel = $h('panel-hof');
+    if(!bloco || !painel || $h('hofQueixa')) return;
+    bloco.innerHTML = `
       <div class="anamnese-card">
         <div class="hof-cab"><div class="anamnese-title">Queixa e objetivos</div><span class="hof-tag" id="hofTagQueixa" hidden></span></div>
         <div class="hof-queixa">
@@ -133,27 +138,28 @@
           </div>
         </div>
       </div>
-
       <div class="anamnese-card">
         <div class="hof-cab"><div class="anamnese-title">Procedimentos anteriores</div><span class="hof-tag" id="hofTagAnt" hidden></span></div>
         <div class="hof-sn-grade" id="hofAnt"></div>
         <div class="form-field" style="margin-top:12px;"><label for="hofSatisfacao">Como se sentiu com os resultados anteriores</label><input type="text" class="anamnese-select" id="hofSatisfacao"></div>
       </div>
-
       <div class="anamnese-card">
         <div class="hof-cab"><div class="anamnese-title">Saúde e contraindicações</div><span class="hof-tag" id="hofTagSaude" hidden></span></div>
         <div class="hof-sn-grade" id="hofSaude"></div>
       </div>
+      <div class="hof-alertas" id="hofAlertasAn" hidden></div>
+      <div class="anamnese-footer"><button type="button" class="btn-save" id="hofSalvarAn">Salvar Anamnese de Harmonização</button></div>`;
 
+    painel.innerHTML = `
+      <div class="comanda-aviso" id="hofAviso" style="display:none;"></div>
+      <div class="anamnese-card hof-resumo" id="hofResumo"></div>
       <div class="hof-alertas" id="hofAlertas" hidden></div>
-
       <div class="anamnese-card">
         <div class="anamnese-title">Avaliação da profissional</div>
         <div class="form-field" style="margin-top:12px;"><label for="hofAssimetrias">Assimetrias e observações da face</label><textarea class="anamnese-textarea" id="hofAssimetrias" rows="2"></textarea></div>
         <label class="checkbox-item" style="margin-top:10px;"><input type="checkbox" id="hofTermo"> Termo de consentimento assinado</label>
         <div class="hof-nota">O plano (áreas, produtos e unidades) fica no mapa logo abaixo.</div>
       </div>
-
       <div class="hof-sessao">
         <div class="anamnese-card hof-mapa-card">
           <div class="anamnese-title">Mapa da sessão</div>
@@ -183,93 +189,89 @@
         </div>
       </div>`;
 
-    const $ = id => document.getElementById(id);
-    // Campos de texto: só atualizam os dados (sem redesenhar, para não perder o foco)
     [['hofQueixa', 'queixa'], ['hofEvento', 'evento'], ['hofSatisfacao', 'satisfacao'], ['hofAssimetrias', 'assimetrias'], ['hofRetorno', 'retorno'], ['hofObs', 'observacoes']]
-      .forEach(([id, k]) => $(id).addEventListener('input', e => { hofSt.dados[k] = e.target.value; }));
-    $('hofTermo').addEventListener('change', e => { hofSt.dados.termo_assinado = e.target.checked; });
-
-    $('hofRostoQueixa').addEventListener('click', e => {
+      .forEach(([id, k]) => $h(id).addEventListener('input', e => { hofSt.dados[k] = e.target.value; }));
+    $h('hofTermo').addEventListener('change', e => { hofSt.dados.termo_assinado = e.target.checked; });
+    $h('hofRostoQueixa').addEventListener('click', e => {
       const b = e.target.closest('[data-area]'); if(!b) return;
       const a = b.dataset.area, l = hofSt.dados.areas;
       hofSt.dados.areas = l.includes(a) ? l.filter(x => x !== a) : l.concat(a);
-      hofRenderQueixa(); hofRenderMapa();
+      hofRenderQueixa(); hofRenderMapa(); hofRenderResumo();
     });
-    $('hofResultado').addEventListener('click', e => { const b = e.target.closest('[data-res]'); if(!b) return; hofSt.dados.naturalidade = b.dataset.res; hofRenderResultado(); });
+    $h('hofResultado').addEventListener('click', e => { const b = e.target.closest('[data-res]'); if(!b) return; hofSt.dados.naturalidade = b.dataset.res; hofRenderResultado(); });
     ['hofAnt', 'hofSaude'].forEach(id => {
-      $(id).addEventListener('click', e => {
-        const b = e.target.closest('[data-sn]'); if(!b) return;
-        hofSt.dados[b.dataset.sn] = b.dataset.v;
-        hofRenderSN(); hofRenderAlertas();
-      });
-      $(id).addEventListener('input', e => { const q = e.target.closest('[data-qual]'); if(q) hofSt.dados[q.dataset.qual + '_qual'] = q.value; });
+      $h(id).addEventListener('click', e => { const b = e.target.closest('[data-sn]'); if(!b) return; hofSt.dados[b.dataset.sn] = b.dataset.v; hofRenderSN(); hofRenderAlertas(); });
+      $h(id).addEventListener('input', e => { const q = e.target.closest('[data-qual]'); if(q) hofSt.dados[q.dataset.qual + '_qual'] = q.value; });
     });
-    $('hofProcs').addEventListener('click', e => { const b = e.target.closest('[data-proc]'); if(!b) return; hofSt.proc = b.dataset.proc; hofRenderMapa(); });
-    $('hofSexo').addEventListener('click', e => { const b = e.target.closest('[data-sexo]'); if(!b) return; hofSt.dados.mapa.sexo = b.dataset.sexo; hofRenderMapa(); });
-    $('hofMapa').addEventListener('click', e => {
+    $h('hofSalvarAn').addEventListener('click', hofSalvarAnamnese);
+    $h('hofProcs').addEventListener('click', e => { const b = e.target.closest('[data-proc]'); if(!b) return; hofSt.proc = b.dataset.proc; hofRenderMapa(); });
+    $h('hofSexo').addEventListener('click', e => { const b = e.target.closest('[data-sexo]'); if(!b) return; hofSt.dados.mapa.sexo = b.dataset.sexo; hofRenderMapa(); hofRenderQueixa(); });
+    $h('hofMapa').addEventListener('click', e => {
       const b = e.target.closest('[data-pt]'); if(!b) return;
       const id = b.dataset.pt, pts = hofSt.dados.mapa.pontos, d = HOF_PTS.find(x => x[0] === id);
       if(pts[id] != null) delete pts[id]; else pts[id] = d[5];
       hofRenderMapa(); hofRenderRegistro();
     });
-    $('hofLimparMapa').addEventListener('click', () => { hofSt.dados.mapa.pontos = {}; hofRenderMapa(); hofRenderRegistro(); });
-    $('hofRegistro').addEventListener('click', e => {
+    $h('hofLimparMapa').addEventListener('click', () => { hofSt.dados.mapa.pontos = {}; hofRenderMapa(); hofRenderRegistro(); });
+    $h('hofRegistro').addEventListener('click', e => {
       const b = e.target.closest('[data-passo]'); if(!b) return;
       const id = b.dataset.pt, pts = hofSt.dados.mapa.pontos, d = HOF_PTS.find(x => x[0] === id), pr = HOF_PROCS[d[1]];
       if(b.dataset.passo === 'x'){ delete pts[id]; }
       else { const nv = Math.round((pts[id] + Number(b.dataset.passo) * pr.passo) * 10) / 10; if(nv <= 0) delete pts[id]; else pts[id] = nv; }
       hofRenderMapa(); hofRenderRegistro();
     });
-    $('hofRegistro').addEventListener('input', e => {
+    $h('hofRegistro').addEventListener('input', e => {
       const f = e.target.closest('[data-prod]'); if(!f) return;
       const p = hofSt.dados.mapa.produtos; p[f.dataset.prod] = p[f.dataset.prod] || {}; p[f.dataset.prod][f.dataset.campo] = f.value;
     });
-    $('hofFotos').addEventListener('click', e => {
+    $h('hofFotos').addEventListener('click', e => {
       const add = e.target.closest('[data-add-foto]');
-      if(add){ hofSt.fotoTipo = add.dataset.addFoto; $('hofFotoInput').click(); return; }
+      if(add){ hofSt.fotoTipo = add.dataset.addFoto; $h('hofFotoInput').click(); return; }
       const tira = e.target.closest('[data-tirar-foto]');
       if(tira){ hofSt.dados.fotos.splice(Number(tira.dataset.tirarFoto), 1); hofRenderFotos(); }
     });
-    $('hofFotoInput').addEventListener('change', hofEnviarFoto);
-    $('hofNova').addEventListener('click', hofNovaSessao);
-    $('hofImprimir').addEventListener('click', hofImprimir);
-    $('hofSalvar').addEventListener('click', hofSalvar);
-    $('hofCardLink').addEventListener('click', hofCliqueCardLink);
+    $h('hofFotoInput').addEventListener('change', hofEnviarFoto);
+    $h('hofNova').addEventListener('click', () => { hofNovaSessao(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $h('hofImprimir').addEventListener('click', hofImprimir);
+    $h('hofSalvar').addEventListener('click', hofSalvar);
+    $h('hofResumo').addEventListener('click', e => { if(e.target.closest('[data-ir-anamnese]')) hofIrParaAnamnese(); });
     hofRenderTudo();
   }
 
-  function hofRenderTudo(){
-    if(!document.getElementById('hofQueixa')) return;
-    if(!hofSt.dados || !hofSt.dados.mapa) hofSt.dados = hofNormalizar(hofSt.dados || hofVazio());
-    const d = hofSt.dados;
-    const val = (id, v) => { const el = document.getElementById(id); if(el) el.value = v == null ? '' : v; };
-    val('hofQueixa', d.queixa); val('hofEvento', d.evento); val('hofSatisfacao', d.satisfacao); val('hofAssimetrias', d.assimetrias);
-    val('hofRetorno', d.retorno); val('hofObs', d.observacoes);
-    document.getElementById('hofTermo').checked = !!d.termo_assinado;
-    const r = hofSt.registros.find(x => x.id === hofSt.mostrandoId);
-    document.getElementById('hofDataSessao').textContent = r ? hofData(r.created_at) : new Date().toLocaleDateString('pt-BR');
-    const tag = hofSt.origem ? `Respondido pela cliente · ${hofData(hofSt.origem)} · confira` : (hofSt.daUltima ? `Da ficha de ${hofData(hofSt.daUltima)} · confira` : '');
-    ['hofTagQueixa', 'hofTagAnt', 'hofTagSaude'].forEach((id, i) => {
-      const el = document.getElementById(id);
-      const mostra = i === 0 ? !!hofSt.origem : !!tag;
-      el.hidden = !mostra; el.textContent = i === 0 ? `Respondido pela cliente · ${hofData(hofSt.origem)} · confira` : tag;
-    });
-    const av = document.getElementById('hofAviso');
-    if(r && (r.dados || {}).origem !== 'cliente'){ av.textContent = `Mostrando a sessão de ${hofData(r.created_at)}. Para atender hoje, clique em "Nova sessão".`; av.style.display = 'block'; }
-    else av.style.display = 'none';
-    hofRenderQueixa(); hofRenderResultado(); hofRenderSN(); hofRenderAlertas(); hofRenderMapa(); hofRenderRegistro(); hofRenderFotos(); hofRenderCardLink();
+  function hofIrParaAnamnese(){
+    if(typeof switchRegistroTab === 'function') switchRegistroTab('anamnese');
+    setTimeout(() => { try{ setSegAn('hof'); }catch(e){} const b = $h('anHofBloco'); if(b) b.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
   }
 
-  function hofRenderQueixa(){
+  /* ---------- Desenho ---------- */
+  function hofRenderTudo(){
+    if(!$h('hofQueixa')) return;
+    if(!hofSt.dados || !hofSt.dados.mapa) hofSt.dados = hofNormalizar(hofSt.dados || hofVazio());
     const d = hofSt.dados;
-    document.getElementById('hofRostoQueixa').innerHTML = hofRostoAreasHTML(d.mapa.sexo, d.areas, true);
+    const val = (id, v) => { const el = $h(id); if(el) el.value = v == null ? '' : v; };
+    val('hofQueixa', d.queixa); val('hofEvento', d.evento); val('hofSatisfacao', d.satisfacao); val('hofAssimetrias', d.assimetrias);
+    val('hofRetorno', d.retorno); val('hofObs', d.observacoes);
+    $h('hofTermo').checked = !!d.termo_assinado;
+    const sessao = hofSt.registros.find(x => x.id === hofSt.sessaoId);
+    $h('hofDataSessao').textContent = sessao ? hofData(sessao.created_at) : new Date().toLocaleDateString('pt-BR');
+    const an = hofSt.anReg, cli = an && (an.dados || {}).origem === 'cliente';
+    const tag = an ? (cli ? `Respondido pela cliente · ${hofData(an.created_at)} · confira` : `Preenchido em ${hofData(an.created_at)}`) : '';
+    ['hofTagQueixa', 'hofTagAnt', 'hofTagSaude'].forEach(id => { const el = $h(id); el.hidden = !tag; el.textContent = tag; });
+    const av = $h('hofAviso');
+    if(sessao){ av.textContent = `Mostrando a sessão de ${hofData(sessao.created_at)}. Para atender hoje, clique em "Nova sessão".`; av.style.display = 'block'; }
+    else av.style.display = 'none';
+    hofRenderQueixa(); hofRenderResultado(); hofRenderSN(); hofRenderAlertas(); hofRenderResumo(); hofRenderMapa(); hofRenderRegistro(); hofRenderFotos();
+  }
+  function hofRenderQueixa(){
+    const d = hofSt.dados, cli = hofSt.anReg && (hofSt.anReg.dados || {}).origem === 'cliente';
+    $h('hofRostoQueixa').innerHTML = hofRostoAreasHTML(d.mapa.sexo, d.areas, true);
     const lista = d.areas.map(n => hofArea(n)).filter(Boolean);
-    document.getElementById('hofAreasLista').innerHTML = lista.length
-      ? lista.map(a => `<div class="hof-area-item"><b>${hofEsc(a[0].split(' (')[0])}</b><span>${hofSt.origem ? 'ela chamou de' : 'para a cliente:'} “${hofEsc(a[1])}”</span></div>`).join('')
+    $h('hofAreasLista').innerHTML = lista.length
+      ? lista.map(a => `<div class="hof-area-item"><b>${hofEsc(a[0].split(' (')[0])}</b><span>${cli ? 'ela chamou de' : 'para a cliente:'} “${hofEsc(a[1])}”</span></div>`).join('')
       : '<div class="hof-nota">Nenhuma área marcada. Toque no rosto ao lado.</div>';
   }
   function hofRenderResultado(){
-    document.getElementById('hofResultado').innerHTML = HOF_RES.map(([v, n, desc]) =>
+    $h('hofResultado').innerHTML = HOF_RES.map(([v, n, desc]) =>
       `<button type="button" class="hof-res${hofSt.dados.naturalidade === v ? ' on' : ''}" data-res="${hofEsc(v)}" aria-pressed="${hofSt.dados.naturalidade === v}"><b>${n}</b><span>${desc}</span></button>`).join('');
   }
   function hofLinhaSN(q){
@@ -281,23 +283,46 @@
     </div>`;
   }
   function hofRenderSN(){
-    document.getElementById('hofAnt').innerHTML = HOF_ANT.map(hofLinhaSN).join('');
-    document.getElementById('hofSaude').innerHTML = HOF_SAU.map(hofLinhaSN).join('');
+    $h('hofAnt').innerHTML = HOF_ANT.map(hofLinhaSN).join('');
+    $h('hofSaude').innerHTML = HOF_SAU.map(hofLinhaSN).join('');
   }
-  function hofAlertas(d){ return HOF_ANT.concat(HOF_SAU).filter(q => d[q[0]] === 'Sim' && q[4]).map(q => q[4]); }
+  function hofAlertas(d){ return HOF_ANT.concat(HOF_SAU).filter(q => d[q[0]] === 'Sim' && q[4]).map(q => q[4] + (d[q[0] + '_qual'] ? ` (${d[q[0] + '_qual']})` : '')); }
   function hofRenderAlertas(){
-    const box = document.getElementById('hofAlertas'), l = hofAlertas(hofSt.dados);
-    box.hidden = !l.length;
-    box.innerHTML = l.length ? `<div class="hof-alertas-tit">⚠ Atenção antes de aplicar</div>${l.map(t => `<div>• ${hofEsc(t)}</div>`).join('')}` : '';
+    const l = hofAlertas(hofSt.dados);
+    ['hofAlertas', 'hofAlertasAn'].forEach(id => {
+      const box = $h(id); if(!box) return;
+      box.hidden = !l.length;
+      box.innerHTML = l.length ? `<div class="hof-alertas-tit">⚠ Atenção antes de aplicar</div>${l.map(t => `<div>• ${hofEsc(t)}</div>`).join('')}` : '';
+    });
   }
-
+  // Resumo da anamnese no topo da aba Harmonização Facial
+  function hofRenderResumo(){
+    const box = $h('hofResumo'); if(!box) return;
+    const d = hofSt.dados, an = hofSt.anReg;
+    if(!an && !d.queixa && !d.areas.length){
+      box.innerHTML = `<div class="hof-resumo-vazio"><div><b>Anamnese de Harmonização</b><span>Ainda não preenchida. Envie o link para a cliente ou preencha na aba Anamneses.</span></div><button type="button" class="btn-outline" data-ir-anamnese>Ir para a anamnese</button></div>`;
+      return;
+    }
+    const cli = an && (an.dados || {}).origem === 'cliente';
+    const res = HOF_RES.find(x => x[0] === d.naturalidade);
+    box.innerHTML = `<div class="hof-resumo-grade">
+        <div class="hof-rosto hof-rosto-resumo">${hofRostoAreasHTML(d.mapa.sexo, d.areas, false)}</div>
+        <div class="hof-resumo-txt">
+          <div class="hof-cab"><b class="hof-resumo-tit">Anamnese de Harmonização</b><span class="hof-tag">${an ? (cli ? 'Respondida pela cliente · ' : 'Preenchida em ') + hofData(an.created_at) : 'Não salva'}</span></div>
+          ${d.queixa ? `<div class="hof-citacao">“${hofEsc(d.queixa)}”</div>` : ''}
+          ${d.areas.length ? `<div><span class="hof-rotulo-inline">Áreas:</span> ${d.areas.map(a => hofEsc(a.split(' (')[0])).join(', ')}</div>` : ''}
+          ${res || d.evento ? `<div>${res ? `<span class="hof-rotulo-inline">Resultado:</span> ${res[1]}` : ''}${res && d.evento ? ' · ' : ''}${d.evento ? `<span class="hof-rotulo-inline">Evento:</span> ${hofEsc(d.evento)}` : ''}</div>` : ''}
+          <button type="button" class="hof-link-txtbtn" data-ir-anamnese>Ver anamnese completa →</button>
+        </div>
+      </div>`;
+  }
   function hofRenderMapa(){
     const d = hofSt.dados, sexo = d.mapa.sexo, pts = d.mapa.pontos;
-    document.getElementById('hofProcs').innerHTML = Object.keys(HOF_PROCS).map(k => {
+    $h('hofProcs').innerHTML = Object.keys(HOF_PROCS).map(k => {
       const pr = HOF_PROCS[k], on = hofSt.proc === k;
       return `<button type="button" class="hof-proc${on ? ' on' : ''}" data-proc="${k}" aria-pressed="${on}" style="${on ? `background:${pr.cor};border-color:${pr.cor};` : ''}"><i style="background:${on ? '#fff' : pr.cor}"></i>${pr.nome}</button>`;
     }).join('');
-    document.getElementById('hofSexo').innerHTML = [['f', 'Feminino'], ['m', 'Masculino']].map(([k, n]) => `<button type="button" data-sexo="${k}" class="${sexo === k ? 'on' : ''}" aria-pressed="${sexo === k}">${n}</button>`).join('');
+    $h('hofSexo').innerHTML = [['f', 'Feminino'], ['m', 'Masculino']].map(([k, n]) => `<button type="button" data-sexo="${k}" class="${sexo === k ? 'on' : ''}" aria-pressed="${sexo === k}">${n}</button>`).join('');
     let h = `<img src="${HOF_FOTOS[sexo]}" alt="Rosto de frente" draggable="false">`;
     d.areas.forEach(n => { const a = hofArea(n); if(!a) return; [a[3]].concat(a[7] ? [a[7]] : []).forEach(x => { h += `<span class="hof-zona" style="left:${hofX(sexo, x)}%;top:${hofY(sexo, a[4])}%;width:${a[5] * 3.2 / 12}%;height:${a[6] * 3.4 / 13.1}%;"></span>`; }); });
     HOF_PTS.filter(p => p[1] === hofSt.proc || pts[p[0]] != null).forEach(p => {
@@ -305,8 +330,8 @@
       const cls = 'hof-pt' + (on ? ' on' : '') + (zona ? ' zona' : '') + (p[1] !== hofSt.proc ? ' outro' : '');
       h += `<button type="button" class="${cls}" data-pt="${p[0]}" style="left:${hofX(sexo, p[3])}%;top:${hofY(sexo, p[4])}%;--cor:${pr.cor};" aria-label="${on ? 'Tirar' : 'Marcar'} ${hofEsc(p[2])} · ${pr.nome}" title="${hofEsc(p[2])}">${on ? hofNum(pts[p[0]], pr.un) : ''}</button>`;
     });
-    document.getElementById('hofMapa').innerHTML = h;
-    document.getElementById('hofLegenda').textContent = `Tracejados: onde dá para aplicar ${HOF_PROCS[hofSt.proc].nome.toLowerCase()}. Cheios: marcados. Rosa claro: áreas que a cliente quer melhorar.`;
+    $h('hofMapa').innerHTML = h;
+    $h('hofLegenda').textContent = `Tracejados: onde dá para aplicar ${HOF_PROCS[hofSt.proc].nome.toLowerCase()}. Cheios: marcados. Rosa claro: áreas que a cliente quer melhorar.`;
   }
   function hofGrupos(d){
     const pts = d.mapa.pontos;
@@ -319,7 +344,7 @@
   }
   function hofRenderRegistro(){
     const d = hofSt.dados, grupos = hofGrupos(d), prods = d.mapa.produtos;
-    document.getElementById('hofRegistro').innerHTML = grupos.length ? grupos.map(g => {
+    $h('hofRegistro').innerHTML = grupos.length ? grupos.map(g => {
       const pd = prods[g.k] || {};
       return `<div class="hof-grupo" style="border-left-color:${g.pr.cor}">
         <div class="hof-grupo-cab"><b style="color:${g.pr.cor}">${g.pr.nome}</b><span>${g.linhas.length} ${g.linhas.length === 1 ? 'ponto' : 'pontos'} · ${hofNum(g.soma, g.pr.un)} ${g.pr.un}</span></div>
@@ -345,7 +370,7 @@
     return '';
   }
   function hofRenderFotos(){
-    const box = document.getElementById('hofFotos'), fotos = hofSt.dados.fotos;
+    const box = $h('hofFotos'), fotos = hofSt.dados.fotos;
     box.innerHTML = fotos.map((f, i) => `<div class="hof-foto"><img alt="Foto ${hofEsc(f.tipo || '')}" data-foto-i="${i}"><span>${hofEsc(f.tipo || '')}</span><button type="button" data-tirar-foto="${i}" aria-label="Tirar foto">✕</button></div>`).join('')
       + `<button type="button" class="hof-foto-add" data-add-foto="Antes">📷<span>Antes</span></button><button type="button" class="hof-foto-add" data-add-foto="Depois">📷<span>Depois</span></button>`;
     fotos.forEach(async (f, i) => { const url = await hofUrlFoto(f); const img = box.querySelector(`[data-foto-i="${i}"]`); if(img && url) img.src = url; });
@@ -376,67 +401,52 @@
     }catch(err){ showToast('Não foi possível usar esta foto.'); }
   }
 
-  /* Card do topo: link para a cliente responder antes */
-  function hofRenderCardLink(){
-    const box = document.getElementById('hofCardLink');
-    if(!box) return;
-    const cli = hofSt.registros.find(r => (r.dados || {}).origem === 'cliente');
-    let selo = '<span class="hof-selo">Ainda não respondida</span>';
-    if(hofSt.link && (!cli || new Date(hofSt.link.created_at) > new Date(cli.created_at))) selo = `<span class="hof-selo pendente">Link enviado · ${hofData(hofSt.link.created_at)}</span>`;
-    else if(cli) selo = `<span class="hof-selo ok">Respondida pela cliente · ${hofData(cli.created_at)}</span>`;
-    box.innerHTML = `<div class="hof-link-topo">
-        <div class="hof-link-ic"><svg width="40" height="40" viewBox="0 0 100 100" fill="none" stroke="#4a1524" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(-45 50 50)"><path d="M10 50h12"/><path d="M22 45h6v10h-6z"/><rect x="28" y="39" width="38" height="22" rx="3"/><path d="M66 31v38M66 50h14M80 40v20"/></g><path d="M12 88c0 3 2 5 4.5 5s4.5-2 4.5-5-4.5-8-4.5-8-4.5 5-4.5 8z"/></svg></div>
-        <div class="hof-link-txt"><b>Anamnese de Harmonização</b><span>Queixa, procedimentos anteriores e saúde · a cliente responde no celular</span></div>
-        ${selo}
-      </div>
-      <div class="hof-link-botoes">
-        ${cli ? `<button type="button" class="btn-outline" data-hof="ver">Ver respostas</button>` : ''}
-        <button type="button" class="btn-save" data-hof="gerar">🔗 Gerar link</button>
-      </div>
-      <div id="hofLinkBox"></div>`;
+  /* ---------- Card da aba Anamneses ---------- */
+  // Estado para o 4º card: { estado: 'respondida'|'pendente', em, porCliente, token }
+  function hofStatusAnamnese(){
+    const an = hofSt.anReg, l = hofSt.link;
+    if(l && (!an || new Date(l.created_at) > new Date(an.created_at))) return { estado: 'pendente', em: new Date(l.created_at), token: l.token };
+    if(an) return { estado: 'respondida', em: new Date(an.created_at), porCliente: (an.dados || {}).origem === 'cliente' };
+    return null;
   }
-  async function hofCliqueCardLink(e){
-    const b = e.target.closest('[data-hof]'); if(!b) return;
-    if(b.dataset.hof === 'ver'){
-      const cli = hofSt.registros.find(r => (r.dados || {}).origem === 'cliente');
-      if(cli) hofAbrirRegistro(cli);
-      return;
+  async function hofGerarLink(){
+    const p = currentPatient;
+    if(!p) return;
+    const { data: u } = await supabaseClient.auth.getUser();
+    if(!u || !u.user || !isPacienteReal(p)){ showToast('Faça login com uma conta real (fora do modo demonstração) para gerar o link.'); return; }
+    const { data, error } = await supabaseClient.from('links_anamnese').insert({ paciente_id: p.id, paciente_nome: p.name, profissional_id: u.user.id, blocos: ['hof'] }).select().single();
+    if(error){ showToast('Não foi possível gerar o link: ' + error.message); return; }
+    hofSt.link = data;
+    hofMostrarLink(data.token, true);
+    try{ renderResumoCardsAn(); }catch(e){}
+  }
+  function hofMostrarLink(token, comWhats){
+    const p = currentPatient, link = enderecoPublico() + '?harmonizacao=' + token;
+    if(comWhats && p){
+      try{ abrirEnvioMensagem({ paciente: p, modelo: 'enviar_anamnese', link }); return; }catch(e){}
     }
-    if(b.dataset.hof === 'gerar'){
-      const p = currentPatient;
-      if(!p) return;
-      const { data: u } = await supabaseClient.auth.getUser();
-      if(!u || !u.user || !isPacienteReal(p)){ showToast('Faça login com uma conta real (fora do modo demonstração) para gerar o link.'); return; }
-      b.disabled = true;
-      const { data, error } = await supabaseClient.from('links_anamnese').insert({ paciente_id: p.id, paciente_nome: p.name, profissional_id: u.user.id, blocos: ['hof'] }).select().single();
-      b.disabled = false;
-      if(error){ showToast('Não foi possível gerar o link: ' + error.message); return; }
-      hofSt.link = data;
-      const link = enderecoPublico() + '?harmonizacao=' + data.token;
-      hofRenderCardLink();
-      document.getElementById('hofLinkBox').innerHTML = `<div class="hof-link-box">
-        <div class="hof-rotulo">Link para ${hofEsc(String(p.name || '').split(' ')[0])} responder antes da sessão</div>
-        <div class="hof-link-linha"><input type="text" class="anamnese-select" readonly value="${hofEsc(link)}" id="hofLinkInput" aria-label="Link">
-          <button type="button" class="btn-outline" id="hofLinkCopiar">Copiar</button><button type="button" class="btn-save" id="hofLinkWhats">Enviar no WhatsApp</button></div>
-        <div class="hof-nota">Ela responde no celular. As respostas aparecem aqui, prontas para você conferir.</div></div>`;
-      document.getElementById('hofLinkCopiar').addEventListener('click', () => {
-        const i = document.getElementById('hofLinkInput'); i.select();
-        let ok = false; try{ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(i.value); ok = true; } }catch(err){}
-        if(!ok){ try{ ok = document.execCommand('copy'); }catch(err){} }
-        showToast(ok ? 'Link copiado!' : 'Selecione e copie o link.');
-      });
-      document.getElementById('hofLinkWhats').addEventListener('click', () => { try{ abrirEnvioMensagem({ paciente: p, modelo: 'enviar_anamnese', link }); }catch(err){ showToast('Copie o link e envie para a cliente.'); } });
-    }
+    document.getElementById('linkGeradoInput').value = link;
+    document.getElementById('modalLinkGeradoOverlay').classList.add('open');
   }
 
-  /* Carregar, abrir, limpar e salvar */
-  function hofAbrirRegistro(r){
-    hofSt.mostrandoId = r ? r.id : null;
-    hofSt.dados = hofNormalizar(r ? r.dados : hofVazio());
-    hofSt.origem = r && (r.dados || {}).origem === 'cliente' ? r.created_at : null;
-    hofSt.daUltima = null;
+  /* ---------- Carregar, abrir, salvar ---------- */
+  const hofSoAnamnese = d => { const o = {}; HOF_CHAVES_AN.forEach(k => { if(d[k] != null && d[k] !== '') o[k] = d[k]; }); return o; };
+  function hofAplicar(anReg, sessaoReg){
+    hofSt.anReg = anReg || null;
+    hofSt.sessaoId = sessaoReg ? sessaoReg.id : null;
+    const base = sessaoReg ? JSON.parse(JSON.stringify(sessaoReg.dados || {})) : hofVazio();
+    if(anReg && !sessaoReg){ Object.assign(base, hofSoAnamnese(anReg.dados || {})); base.mapa = { ...(base.mapa || {}), sexo: ((anReg.dados || {}).mapa || {}).sexo }; }
+    hofSt.dados = hofNormalizar(base);
     hofRenderTudo();
     hofCompletarDaClinica();
+  }
+  function hofNovaSessao(){
+    const ultimaAn = hofSt.registros.find(hofEhAnamnese) || null;
+    hofAplicar(ultimaAn, null);
+  }
+  function hofAbrirRegistro(r){
+    if(hofEhSessao(r)){ hofAplicar(hofSt.anReg, r); if(typeof switchRegistroTab === 'function') switchRegistroTab('hof'); }
+    else { hofAplicar(r, null); hofIrParaAnamnese(); }
   }
   async function hofCompletarDaClinica(){
     // Gestação e alergias: se não vieram na ficha de harmonização, puxa da Anamnese Clínica
@@ -451,23 +461,11 @@
       hofRenderSN(); hofRenderAlertas();
     }catch(e){}
   }
-  function hofNovaSessao(){
-    const ant = hofSt.dados, base = hofVazio();
-    // O que não muda de uma sessão para outra vem junto, para conferir
-    HOF_ANT.concat(HOF_SAU).forEach(q => { if(ant[q[0]]){ base[q[0]] = ant[q[0]]; if(ant[q[0] + '_qual']) base[q[0] + '_qual'] = ant[q[0] + '_qual']; } });
-    if(ant.satisfacao) base.satisfacao = ant.satisfacao;
-    base.mapa.sexo = (ant.mapa || {}).sexo || 'f';
-    const r = hofSt.registros.find(x => x.id === hofSt.mostrandoId);
-    hofSt.mostrandoId = null; hofSt.origem = null; hofSt.daUltima = r ? r.created_at : null;
-    hofSt.dados = hofNormalizar(base);
-    hofRenderTudo();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  async function hofCarregar(){
+  async function hofCarregar(forcar){
     const p = currentPatient;
     if(!p) return;
-    if(!document.getElementById('hofQueixa')) hofMontarPainel();
-    if(hofSt.pid === String(p.id)) return;
+    hofMontar();
+    if(!forcar && hofSt.pid === String(p.id)) return;
     const minha = ++hofSt.seq;
     let regs = [], link = null;
     if(isPacienteReal(p)){
@@ -484,13 +482,23 @@
       regs = ((demoEspecificas[p.id] || {}).hof || []).slice();
     }
     if(minha !== hofSt.seq || !currentPatient || String(currentPatient.id) !== String(p.id)) return;
-    hofSt.pid = String(p.id); hofSt.registros = regs; hofSt.link = link; hofSt.urls = {};
-    hofAbrirRegistro(regs[0] || null);
+    const mesma = hofSt.pid === String(p.id);
+    hofSt.pid = String(p.id); hofSt.registros = regs; hofSt.link = link;
+    if(!mesma){ hofSt.urls = {}; hofNovaSessao(); return; }
+    // Mesma cliente (ex.: voltou à aba Anamneses): não apaga o que está sendo feito na sessão;
+    // só traz a anamnese nova, se chegou outra resposta.
+    const ultimaAn = regs.find(hofEhAnamnese) || null;
+    if(ultimaAn && (!hofSt.anReg || ultimaAn.id !== hofSt.anReg.id)){
+      hofSt.anReg = ultimaAn;
+      Object.assign(hofSt.dados, hofSoAnamnese(ultimaAn.dados || {}));
+      hofSt.dados.areas = (hofSt.dados.areas || []).map(a => (hofArea(a) || [a])[0]);
+      hofRenderTudo();
+    }
   }
   function hofLimpar(){
-    hofSt.pid = null; hofSt.registros = []; hofSt.link = null; hofSt.mostrandoId = null; hofSt.origem = null; hofSt.daUltima = null; hofSt.seq++;
+    hofSt.pid = null; hofSt.registros = []; hofSt.link = null; hofSt.anReg = null; hofSt.sessaoId = null; hofSt.seq++;
     hofSt.dados = hofNormalizar(hofVazio());
-    if(document.getElementById('hofQueixa')) hofRenderTudo();
+    if($h('hofQueixa')) hofRenderTudo();
   }
   function hofPlanoTexto(d){
     return hofGrupos(d).map(g => {
@@ -501,40 +509,59 @@
       return `${g.pr.nome}: ${Object.keys(porArea).map(a => a + ' ' + hofNum(porArea[a], g.pr.un) + ' ' + g.pr.un).join('; ')} (total ${hofNum(g.soma, g.pr.un)} ${g.pr.un})${extra ? ' · ' + extra : ''}`;
     }).join('\n');
   }
-  async function hofSalvar(){
+  async function hofInserir(dados){
     const p = currentPatient;
-    if(!p){ showToast('Nenhuma cliente selecionada.'); return; }
+    let novo;
+    if(isPacienteReal(p)){
+      const usuario = await usuarioParaSalvar();
+      if(!usuario) return null;
+      const { data, error } = await supabaseClient.from('anamneses_especificas').insert({ profissional_id: usuario.id, paciente_id: p.id, tipo: 'hof', dados, consentimento_em: (dados.termo_assinado || dados.consentimento) ? new Date().toISOString() : null }).select().single();
+      if(error){ showToast('Erro ao salvar: ' + error.message); return null; }
+      novo = data;
+    } else {
+      novo = { id: 'demo-' + Date.now(), tipo: 'hof', dados, created_at: new Date().toISOString() };
+      demoEspecificas[p.id] = demoEspecificas[p.id] || {};
+      (demoEspecificas[p.id].hof = demoEspecificas[p.id].hof || []).unshift(novo);
+    }
+    if(!novo.created_at) novo.created_at = new Date().toISOString();
+    hofSt.registros = [novo].concat(hofSt.registros.filter(r => r.id !== novo.id));
+    return novo;
+  }
+  async function hofSalvarAnamnese(){
+    if(!currentPatient){ showToast('Nenhuma cliente selecionada.'); return; }
+    if(hofSt.salvando) return;
+    const d = hofSoAnamnese(hofSt.dados);
+    if(!Object.keys(d).length){ showToast('Preencha alguma parte antes de salvar.'); return; }
+    d.parte = 'anamnese'; d.origem = 'profissional'; d.mapa = { sexo: hofSt.dados.mapa.sexo };
+    hofSt.salvando = true; const btn = $h('hofSalvarAn'); btn.disabled = true;
+    try{
+      const novo = await hofInserir(d);
+      if(!novo) return;
+      hofSt.anReg = novo;
+      hofRenderTudo();
+      try{ renderResumoCardsAn(); }catch(e){}
+      showToast('Anamnese de Harmonização salva!');
+    } finally { hofSt.salvando = false; btn.disabled = false; }
+  }
+  async function hofSalvar(){
+    if(!currentPatient){ showToast('Nenhuma cliente selecionada.'); return; }
     if(hofSt.salvando) return;
     const d = JSON.parse(JSON.stringify(hofSt.dados));
-    d.origem = 'profissional';
-    if(hofSt.origem) d.cliente_respondeu_em = hofSt.origem;
+    d.parte = 'sessao'; d.origem = 'profissional';
+    if(hofSt.anReg) d.anamnese_id = hofSt.anReg.id;
     d.plano = hofPlanoTexto(d);
-    if(d.areas.length === 0 && !d.queixa && !d.plano && !d.assimetrias && !Object.keys(d.mapa.pontos).length){ showToast('Preencha alguma parte antes de salvar.'); return; }
-    hofSt.salvando = true;
-    const btn = document.getElementById('hofSalvar'); btn.disabled = true;
+    if(!Object.keys(d.mapa.pontos).length && !d.assimetrias && !d.observacoes && !d.fotos.length){ showToast('Marque os pontos ou preencha a avaliação antes de salvar.'); return; }
+    hofSt.salvando = true; const btn = $h('hofSalvar'); btn.disabled = true;
     try{
-      let novo;
-      if(isPacienteReal(p)){
-        const usuario = await usuarioParaSalvar();
-        if(!usuario) return;
-        const { data, error } = await supabaseClient.from('anamneses_especificas').insert({ profissional_id: usuario.id, paciente_id: p.id, tipo: 'hof', dados: d, consentimento_em: d.termo_assinado ? new Date().toISOString() : null }).select().single();
-        if(error){ showToast('Erro ao salvar: ' + error.message); return; }
-        novo = data;
-      } else {
-        novo = { id: 'demo-' + Date.now(), tipo: 'hof', dados: d, created_at: new Date().toISOString() };
-        demoEspecificas[p.id] = demoEspecificas[p.id] || {};
-        (demoEspecificas[p.id].hof = demoEspecificas[p.id].hof || []).unshift(novo);
-      }
-      if(!novo.created_at) novo.created_at = new Date().toISOString();
-      hofSt.registros = [novo].concat(hofSt.registros.filter(r => r.id !== novo.id));
-      hofSt.mostrandoId = novo.id; hofSt.origem = null; hofSt.daUltima = null;
+      const novo = await hofInserir(d);
+      if(!novo) return;
+      hofSt.sessaoId = novo.id;
       hofRenderTudo();
-      document.getElementById('hofAviso').style.display = 'none';
       showToast('Sessão de harmonização salva! Ela aparece no Histórico da cliente.');
     } finally { hofSt.salvando = false; btn.disabled = false; }
   }
   function hofTabelaHTML(d){
-    const linhas = espLinhas('hof', d).filter(([k]) => k !== 'Plano proposto (produtos, áreas, quantidade ou unidades)');
+    const linhas = espLinhas('hof', d).filter(([k]) => !/^Plano proposto/.test(k) && !/^Áreas de interesse/.test(k));
     if(d.areas && d.areas.length) linhas.unshift(['Áreas que incomodam', d.areas.map(a => a.split(' (')[0]).join(', ')]);
     if(d.plano) linhas.push(['Plano da sessão', d.plano]);
     if(d.termo_assinado) linhas.push(['Termo de consentimento', 'Assinado']);
@@ -544,9 +571,9 @@
     const p = currentPatient;
     if(!p) return;
     const d = hofSt.dados;
-    const r = hofSt.registros.find(x => x.id === hofSt.mostrandoId);
+    const r = hofSt.registros.find(x => x.id === hofSt.sessaoId);
     const prof = (typeof perfilProfissional !== 'undefined' && perfilProfissional && perfilProfissional.nome) || '';
-    const mapa = document.getElementById('hofMapa').cloneNode(true);
+    const mapa = $h('hofMapa').cloneNode(true);
     mapa.querySelectorAll('.hof-pt:not(.on)').forEach(x => x.remove());
     const img = mapa.querySelector('img'); if(img) img.src = new URL(img.getAttribute('src'), window.location.href).href;
     const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Harmonização Facial - ${hofEsc(String(p.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim())}</title>
@@ -560,7 +587,7 @@
       <h1>Harmonização Facial</h1>
       <p class="meta">Cliente: <b>${hofEsc(p.name)}</b> · ${r ? 'Sessão de ' + hofData(r.created_at) : new Date().toLocaleDateString('pt-BR')}${prof ? ' · Profissional: ' + hofEsc(prof) : ''}</p>
       ${mapa.querySelectorAll('.hof-pt').length ? mapa.outerHTML.replace('hof-rosto hof-rosto-mapa', 'hof-rosto') : ''}
-      ${hofTabelaHTML(d)}
+      ${hofTabelaHTML(Object.assign({}, d, { plano: hofPlanoTexto(d) }))}
       <p style="font-size:12.5px;margin-top:22px;">Declaro que as informações acima são verdadeiras e que informei a profissional sobre minha saúde e procedimentos anteriores.</p>
       <div class="ass"><div>Assinatura da cliente</div><div>Assinatura da profissional</div></div>
       <script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>`;
@@ -569,9 +596,9 @@
     w.document.open(); w.document.write(html); w.document.close();
   }
 
-  /* Histórico da cliente: cada ficha de harmonização entra na linha do tempo */
+  /* Histórico da cliente: cada anamnese e cada sessão de harmonização entram na linha do tempo */
   async function renderHofHistorico(){
-    const box = document.getElementById('hofHistoricoContainer');
+    const box = $h('hofHistoricoContainer');
     if(!box) return;
     box.innerHTML = '';
     const p = currentPatient;
@@ -582,22 +609,23 @@
       regs = data || [];
     } else regs = ((demoEspecificas[p.id] || {}).hof || []).slice();
     regs.forEach(r => {
-      const d = hofNormalizar(r.dados), cli = d.origem === 'cliente', dt = new Date(r.created_at);
+      const d = hofNormalizar(r.dados), cli = d.origem === 'cliente', sessao = hofEhSessao(r), dt = new Date(r.created_at);
+      const titulo = sessao ? 'Harmonização Facial · sessão' : cli ? 'Anamnese de Harmonização · respondida pela cliente' : 'Anamnese de Harmonização';
       const el = document.createElement('details');
       el.className = 'historico-entry';
       el.style.order = String(-Math.floor((dt.getTime() || 0) / 60000));
       el.innerHTML = `<summary>
           <div class="historico-entry-icon"><svg width="17" height="17" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 50 50)"><path d="M10 50h12"/><path d="M22 45h6v10h-6z"/><rect x="28" y="39" width="38" height="22" rx="3"/><path d="M66 31v38M66 50h14M80 40v20"/></g></svg></div>
-          <div><div class="historico-entry-title">${cli ? 'Anamnese de Harmonização · respondida pela cliente' : 'Harmonização Facial · sessão'}</div><div class="historico-entry-date">${hofData(r.created_at)}</div></div>
+          <div><div class="historico-entry-title">${titulo}</div><div class="historico-entry-date">${hofData(r.created_at)}</div></div>
           <div class="historico-entry-spacer"></div>
           <button class="historico-pdf-btn" type="button" data-abrir>Abrir</button>
           <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
         <div class="historico-entry-body hof-hist">${Object.keys(d.mapa.pontos).length || d.areas.length ? `<div class="hof-rosto hof-rosto-mini">${hofMiniMapa(d)}</div>` : ''}${hofTabelaHTML(d)}</div>`;
-      el.querySelector('[data-abrir]').addEventListener('click', ev => {
+      el.querySelector('[data-abrir]').addEventListener('click', async ev => {
         ev.preventDefault(); ev.stopPropagation();
-        if(typeof switchRegistroTab === 'function') switchRegistroTab('hof');
-        setTimeout(() => { const reg = hofSt.registros.find(x => x.id === r.id) || r; hofAbrirRegistro(reg); }, 300);
+        await hofCarregar();
+        hofAbrirRegistro(hofSt.registros.find(x => x.id === r.id) || r);
       });
       box.appendChild(el);
     });
@@ -608,6 +636,7 @@
     HOF_PTS.filter(p => pts[p[0]] != null).forEach(p => { h += `<span class="hof-pt on${p[6] ? ' zona' : ''}" style="left:${hofX(sexo, p[3])}%;top:${hofY(sexo, p[4])}%;--cor:${HOF_PROCS[p[1]].cor};"></span>`; });
     return h;
   }
+  if(!hofToken) hofMontar();
 
   /* ==================== LINK DA CLIENTE (?harmonizacao=) ==================== */
   if(hofToken){
