@@ -174,9 +174,6 @@
         <div class="anamnese-card hof-registro-card">
           <div class="hof-cab"><div class="anamnese-title">Registro da sessão</div><span class="hof-nota" id="hofDataSessao"></span></div>
           <div id="hofRegistro"></div>
-          <div class="hof-rotulo" style="margin-top:14px;">Fotos da sessão</div>
-          <div class="hof-fotos" id="hofFotos"></div>
-          <input type="file" id="hofFotoInput" accept="image/*" hidden>
           <div class="hof-linha2">
             <div class="form-field"><label for="hofRetorno">Retorno</label><input type="date" class="anamnese-select" id="hofRetorno"></div>
             <div class="form-field"><label for="hofObs">Observações</label><input type="text" class="anamnese-select" id="hofObs"></div>
@@ -224,13 +221,6 @@
       const f = e.target.closest('[data-prod]'); if(!f) return;
       const p = hofSt.dados.mapa.produtos; p[f.dataset.prod] = p[f.dataset.prod] || {}; p[f.dataset.prod][f.dataset.campo] = f.value;
     });
-    $h('hofFotos').addEventListener('click', e => {
-      const add = e.target.closest('[data-add-foto]');
-      if(add){ hofSt.fotoTipo = add.dataset.addFoto; $h('hofFotoInput').click(); return; }
-      const tira = e.target.closest('[data-tirar-foto]');
-      if(tira){ hofSt.dados.fotos.splice(Number(tira.dataset.tirarFoto), 1); hofRenderFotos(); }
-    });
-    $h('hofFotoInput').addEventListener('change', hofEnviarFoto);
     $h('hofNova').addEventListener('click', () => { hofNovaSessao(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $h('hofImprimir').addEventListener('click', hofImprimir);
     $h('hofSalvar').addEventListener('click', hofSalvar);
@@ -371,6 +361,7 @@
   }
   function hofRenderFotos(){
     const box = $h('hofFotos'), fotos = hofSt.dados.fotos;
+    if(!box) return; // as fotos ficam em Acompanhamento e Evolução
     box.innerHTML = fotos.map((f, i) => `<div class="hof-foto"><img alt="Foto ${hofEsc(f.tipo || '')}" data-foto-i="${i}"><span>${hofEsc(f.tipo || '')}</span><button type="button" data-tirar-foto="${i}" aria-label="Tirar foto">✕</button></div>`).join('')
       + `<button type="button" class="hof-foto-add" data-add-foto="Antes">📷<span>Antes</span></button><button type="button" class="hof-foto-add" data-add-foto="Depois">📷<span>Depois</span></button>`;
     fotos.forEach(async (f, i) => { const url = await hofUrlFoto(f); const img = box.querySelector(`[data-foto-i="${i}"]`); if(img && url) img.src = url; });
@@ -550,7 +541,7 @@
     d.parte = 'sessao'; d.origem = 'profissional';
     if(hofSt.anReg) d.anamnese_id = hofSt.anReg.id;
     d.plano = hofPlanoTexto(d);
-    if(!Object.keys(d.mapa.pontos).length && !d.assimetrias && !d.observacoes && !d.fotos.length){ showToast('Marque os pontos ou preencha a avaliação antes de salvar.'); return; }
+    if(!Object.keys(d.mapa.pontos).length && !d.assimetrias && !d.observacoes){ showToast('Marque os pontos ou preencha a avaliação antes de salvar.'); return; }
     hofSt.salvando = true; const btn = $h('hofSalvar'); btn.disabled = true;
     try{
       const novo = await hofInserir(d);
