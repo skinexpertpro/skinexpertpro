@@ -692,7 +692,7 @@
   }
 
   function updateHistoricoCountBadge(){
-    const total = document.querySelectorAll('#anamnesesRespondidasContainer .historico-entry, #planosSkincareHistoricoContainer .historico-entry, #avaliacoesHistoricoContainer .historico-entry').length;
+    const total = document.querySelectorAll('#anamnesesRespondidasContainer .historico-entry, #planosSkincareHistoricoContainer .historico-entry, #avaliacoesHistoricoContainer .historico-entry, #hofHistoricoContainer .historico-entry').length;
     const badge = document.getElementById('historicoCountBadge');
     if(badge) badge.textContent = total + (total === 1 ? ' registro' : ' registros');
   }

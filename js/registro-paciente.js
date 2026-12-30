@@ -207,6 +207,7 @@
       renderAnamnesesRespondidas().then(updateHistoricoCountBadge);
       renderPlanosSkincareHistorico().then(updateHistoricoCountBadge);
       renderAvaliacoesHistorico().then(updateHistoricoCountBadge);
+      try{ renderHofHistorico().then(updateHistoricoCountBadge); }catch(e){}
       try{ renderMensagensDaPaciente(); }catch(e){} // mensagens de WhatsApp enviadas para esta paciente
     }
   }

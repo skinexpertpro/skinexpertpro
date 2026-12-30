@@ -144,6 +144,7 @@
   }
 
   function montarPainelEspecifico(tipo){
+    if(tipo === 'hof') return; // a Harmonização Facial tem página própria (harmonizacao.js)
     const esp = ESPECIALIDADES[tipo];
     const painel = document.getElementById('panel-' + tipo);
     if(!painel || !esp) return;
@@ -237,6 +238,7 @@
     if(tipo === 'corporal') atualizarImc();
   }
   function limparEspecificas(){
+    try{ if(typeof hofLimpar === 'function') hofLimpar(); }catch(e){}
     Object.keys(ESPECIALIDADES).forEach(tipo => {
       if(!document.getElementById(`esp-${tipo}-salvar`)) return;
       espEstado[tipo] = { registros: [], mostrandoId: null, seq: ((espEstado[tipo] || {}).seq || 0) + 1, carregadoDe: null };
@@ -269,6 +271,7 @@
     });
   }
   async function carregarEspecifica(tipo){
+    if(tipo === 'hof' && typeof hofCarregar === 'function') return hofCarregar();
     const p = currentPatient;
     if(!p) return;
     const st = espEstado[tipo] = espEstado[tipo] || { registros: [] };

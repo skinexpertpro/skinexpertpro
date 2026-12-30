@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="css/pacientes.css?v=20261127b">
 <link rel="stylesheet" href="css/agenda.css?v=20261127b">
 <link rel="stylesheet" href="css/registro-paciente.css?v=20261230c">
+<link rel="stylesheet" href="css/harmonizacao.css?v=20261230a">
 <link rel="stylesheet" href="css/avaliacao.css?v=20261209a">
 <link rel="stylesheet" href="css/avaliacao-pdf.css?v=20261209a">
 <link rel="stylesheet" href="css/historico-visual.css?v=20261209b">
@@ -178,6 +179,7 @@
   </div>
 </div>
 
+<div class="public-screen" id="publicHofScreen" style="display:none;"><div class="hof-pub" id="hofPub"></div></div>
 <div class="public-screen" id="publicAnamneseScreen" style="display:none;">
   <div class="public-container">
     <div class="public-header">
@@ -1980,6 +1982,7 @@
             <div id="anamnesesRespondidasContainer"></div>
             <div id="planosSkincareHistoricoContainer"></div>
             <div id="avaliacoesHistoricoContainer"></div>
+            <div id="hofHistoricoContainer"></div>
           </div>
           <div id="mensagensPacienteContainer"></div>
         </div>
@@ -3787,10 +3790,10 @@
 <script src="js/pacientes.js?v=20261202a"></script>
 <script src="js/rotina-skincare.js?v=20261204a"></script>
 <script src="js/historico-visual.js?v=20261218z"></script>
-<script src="js/registro-paciente.js?v=20261230c"></script>
+<script src="js/registro-paciente.js?v=20261230d"></script>
 <script src="js/avaliacao.js?v=20261202c"></script>
 <script src="js/evolucao.js?v=20261215a"></script>
-<script src="js/plano-skincare.js?v=20261230c"></script>
+<script src="js/plano-skincare.js?v=20261230d"></script>
 <script src="js/catalogo.js?v=20261218za"></script>
 <script src="js/planos.js?v=20261126c"></script>
 <script src="js/agenda.js?v=20261222b"></script>
@@ -3809,14 +3812,15 @@
 <script src="js/login.js?v=20261204a"></script>
 <script src="js/assinatura.js?v=20261127a"></script>
 <script src="js/lgpd.js?v=20261204a"></script>
-<script src="js/anamneses-especificas.js?v=20261218f"></script>
+<script src="js/anamneses-especificas.js?v=20261230a"></script>
+<script src="js/harmonizacao.js?v=20261230a"></script>
 <script src="js/termos.js?v=20261216a"></script>
 <script src="js/plano-cliente.js?v=20261218z"></script>
 <script src="js/paginacao.js?v=20261112a"></script>
 <script src="js/anamnese-form.js?v=20261203a"></script>
 <script src="js/dados-cliente.js?v=20261216d"></script>
 <script src="js/primeiros-passos.js?v=20261129c"></script>
-<script src="js/celular.js?v=20261129a"></script>
+<script src="js/celular.js?v=20261230a"></script>
 
 <!-- Vercel Speed Insights: mede a velocidade das telas (sem cookies). Tira tudo depois do "?" do endereço antes de enviar, para não levar links de pacientes. -->
 <script>
