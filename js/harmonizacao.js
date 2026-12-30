@@ -630,15 +630,16 @@
     return `<table>${linhas.map(([k, v]) => `<tr><th>${hofEsc(k)}</th><td>${hofEsc(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
   }
   function hofImprimir(){
+    const r = hofSt.registros.find(x => x.id === hofSt.sessaoId);
+    hofImprimirDados(hofSt.dados, r ? 'Sessão de ' + hofData(r.created_at) : new Date().toLocaleDateString('pt-BR'), 'Harmonização Facial');
+  }
+  function hofImprimirDados(d, rotuloData, titulo){
     const p = currentPatient;
     if(!p) return;
-    const d = hofSt.dados;
-    const r = hofSt.registros.find(x => x.id === hofSt.sessaoId);
     const prof = (typeof perfilProfissional !== 'undefined' && perfilProfissional && perfilProfissional.nome) || '';
-    const mapa = $h('hofMapa').cloneNode(true);
-    mapa.querySelectorAll('.hof-captura, .hof-rascunho').forEach(x => x.remove());
-    const img = mapa.querySelector('img'); if(img) img.src = new URL(img.getAttribute('src'), window.location.href).href;
-    const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Harmonização Facial - ${hofEsc(String(p.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim())}</title>
+    const fotoAbs = new URL(HOF_FOTOS[d.mapa.sexo] || HOF_FOTOS.f, window.location.href).href;
+    const mapaHTML = `<div class="hof-rosto"><img src="${fotoAbs}" alt="">${hofDesenhoMarcas(d.mapa.marcas, false)}</div>`;
+    const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${hofEsc(titulo)} - ${hofEsc(String(p.name || '').replace(/[\\/:*?"<>|]+/g, ' ').trim())}</title>
       <style>body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2a30;max-width:780px;margin:0 auto;padding:28px 18px;line-height:1.45}
       h1{font-size:20px;margin:0 0 4px}.meta{font-size:13px;color:#555;margin:0 0 18px;border-bottom:2px solid #c9a46a;padding-bottom:12px}
       table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #eee}th{width:38%;color:#444;font-weight:600}
@@ -646,9 +647,9 @@
       .hof-svg{position:absolute;inset:0;width:100%;height:100%}.hof-ponto{position:absolute;transform:translate(-6px,-50%);display:flex;align-items:center;gap:3px;border:none;background:none;padding:0}
       .hof-ponto i{width:11px;height:11px;border-radius:50%;background:var(--cor);border:1.5px solid #fff;box-sizing:border-box}.hof-ponto b{font-size:10px;text-shadow:0 0 3px #fff,0 0 3px #fff}
       .ass{margin-top:46px;display:flex;gap:40px}.ass div{flex:1;border-top:1px solid #333;padding-top:6px;font-size:12px;text-align:center}@media print{button{display:none}}</style></head><body>
-      <h1>Harmonização Facial</h1>
-      <p class="meta">Cliente: <b>${hofEsc(p.name)}</b> · ${r ? 'Sessão de ' + hofData(r.created_at) : new Date().toLocaleDateString('pt-BR')}${prof ? ' · Profissional: ' + hofEsc(prof) : ''}</p>
-      ${hofSt.dados.mapa.marcas.length ? mapa.outerHTML.replace('hof-rosto hof-rosto-mapa', 'hof-rosto') : ''}
+      <h1>${hofEsc(titulo)}</h1>
+      <p class="meta">Cliente: <b>${hofEsc(p.name)}</b> · ${hofEsc(rotuloData)}${prof ? ' · Profissional: ' + hofEsc(prof) : ''}</p>
+      ${d.mapa.marcas.length ? mapaHTML : ''}
       ${hofTabelaHTML(Object.assign({}, d, { plano: hofPlanoTexto(d) }))}
       <p style="font-size:12.5px;margin-top:22px;">Declaro que as informações acima são verdadeiras e que informei a profissional sobre minha saúde e procedimentos anteriores.</p>
       <div class="ass"><div>Assinatura da cliente</div><div>Assinatura da profissional</div></div>
@@ -672,18 +673,40 @@
     } else regs = ((demoEspecificas[p.id] || {}).hof || []).slice();
     regs.forEach(r => {
       const d = hofNormalizar(r.dados), cli = d.origem === 'cliente', sessao = hofEhSessao(r), dt = new Date(r.created_at);
+      const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+      const dataTxt = isNaN(dt) ? '' : `${dt.getDate()} de ${MESES[dt.getMonth()]}, ${dt.getFullYear()} às ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
       const titulo = sessao ? 'Harmonização Facial · sessão' : cli ? 'Anamnese de Procedimentos Injetáveis · respondida pela cliente' : 'Anamnese de Procedimentos Injetáveis';
       const el = document.createElement('details');
       el.className = 'historico-entry';
       el.style.order = String(-Math.floor((dt.getTime() || 0) / 60000));
       el.innerHTML = `<summary>
           <div class="historico-entry-icon"><svg width="17" height="17" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(-45 50 50)"><path d="M10 50h12"/><path d="M22 45h6v10h-6z"/><rect x="28" y="39" width="38" height="22" rx="3"/><path d="M66 31v38M66 50h14M80 40v20"/></g></svg></div>
-          <div><div class="historico-entry-title">${titulo}</div><div class="historico-entry-date">${hofData(r.created_at)}</div></div>
+          <div><div class="historico-entry-title">${titulo}</div><div class="historico-entry-date">${dataTxt}</div></div>
           <div class="historico-entry-spacer"></div>
-          <button class="historico-pdf-btn" type="button" data-abrir>Abrir</button>
+          <button class="historico-pdf-btn" type="button" data-pdf><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Baixar PDF</button>
+          <button class="historico-excluir-btn" type="button" data-excluir title="Excluir" aria-label="Excluir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg></button>
           <svg class="historico-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
         </summary>
-        <div class="historico-entry-body hof-hist">${d.mapa.marcas.length || d.areas.length ? `<div class="hof-rosto hof-rosto-mini">${hofMiniMapa(d)}</div>` : ''}${hofTabelaHTML(d)}</div>`;
+        <div class="historico-entry-body"><div class="hof-hist">${d.mapa.marcas.length || d.areas.length ? `<div class="hof-rosto hof-rosto-mini">${hofMiniMapa(d)}</div>` : ''}${hofTabelaHTML(d)}</div>
+          <div class="hof-hist-acoes"><button type="button" class="btn-outline" data-abrir>${sessao ? 'Abrir na aba Harmonização Facial' : 'Abrir na aba Anamneses'}</button></div></div>`;
+      el.querySelector('[data-pdf]').addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        hofImprimirDados(d, dataTxt, sessao ? 'Harmonização Facial' : 'Anamnese de Procedimentos Injetáveis');
+      });
+      el.querySelector('[data-excluir]').addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const nome = (currentPatient && currentPatient.name) || 'esta cliente', oque = sessao ? 'a sessão de harmonização facial' : 'a anamnese de procedimentos injetáveis';
+        abrirExcluirRegistro({
+          titulo: sessao ? 'Excluir sessão de harmonização' : 'Excluir anamnese de procedimentos injetáveis',
+          resumo: `Você vai excluir ${oque} de ${nome} feita em ${dataTxt}. Ela some do Histórico. Esta ação não pode ser desfeita.`,
+          ciente: `Estou ciente de que estou excluindo ${oque} de ${nome}.`,
+          botao: 'Excluir',
+          tabela: 'anamneses_especificas', ids: [r.id],
+          sucesso: sessao ? 'Sessão excluída.' : 'Anamnese excluída.',
+          demo: () => { const l = (demoEspecificas[currentPatient.id] || {}).hof; if(l){ const i = l.findIndex(x => x.id === r.id); if(i >= 0) l.splice(i, 1); } },
+          depois: async () => { hofSt.pid = null; await renderHofHistorico(); try{ updateHistoricoCountBadge(); }catch(e){} try{ await hofCarregar(true); renderResumoCardsAn(); }catch(e){} },
+        });
+      });
       el.querySelector('[data-abrir]').addEventListener('click', async ev => {
         ev.preventDefault(); ev.stopPropagation();
         await hofCarregar();

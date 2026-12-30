@@ -168,3 +168,4 @@
 .hof-ponto b{ font-size:11px; font-weight:700; color:#2B1A1F; white-space:nowrap; text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; }
 .hof-rosto-mini .hof-ponto i{ width:7px; height:7px; border-width:1px; }
 .hof-rosto-mini .hof-ponto b{ display:none; }
+.hof-hist-acoes{ display:flex; justify-content:flex-end; margin-top:12px; }
