@@ -140,7 +140,7 @@
       oleosa: /oleosa/i.test(av.tipoPele || ''),
       alergia: (sist && sist.alergias === 'Sim') ? String(sist.alergia_tipo || '').trim() : '',
     };
-    try{ if(typeof renderSkcProdutosEncontrados === 'function') renderSkcProdutosEncontrados(); }catch(e){}
+    try{ skcPreencherQueixas(p.id, av); }catch(e){}
 
     const pais = String(p.pais || '').trim();
     if(pais) itens.push({ txt: 'Mora ' + (/brasil|brazil/i.test(pais) ? 'no Brasil' : 'em ' + pais) });
@@ -152,9 +152,12 @@
     box.innerHTML = `
       <div class="skc-resumo-titulo">Buscando para ${escHTML(p.name || 'a cliente')}</div>
       ${itens.length ? `<div class="skc-resumo-itens">${itens.map(i => `<span class="skc-resumo-item ${i.cls || ''}">${i.rot ? `<b>${escHTML(i.rot)}:</b>` : ''}${escHTML(i.txt)}</span>`).join('')}</div>` : ''}
+      <div id="skcQueixas" class="skc-queixas"></div>
       ${(gestante || lactante) ? '<div class="skc-resumo-nota">Filtro de gestante/lactante ligado: só aparecem ativos liberados para ela.</div>' : ''}
       ${faltando.length ? `<div class="skc-resumo-nota">Sem ${faltando.join(' nem ')} preenchida${faltando.length > 1 ? 's' : ''} ainda: o resumo fica mais completo quando ${faltando.length > 1 ? 'elas forem preenchidas' : 'ela for preenchida'}.</div>` : ''}
     `;
+
+    try{ renderSkcAtivosDesejadosChips(); }catch(e){ console.warn('Busca guiada (assistente):', e); }
 
     // Liga o filtro de gestante/lactante automaticamente uma vez por paciente
     // (se a profissional desligar depois, o app respeita a escolha dela).
@@ -198,15 +201,80 @@
     renderJornada();
   }
 
+  // Ativos que pedem a noite (ácidos esfoliantes e retinoides)
+  const SKC_ATIVOS_NOTURNOS = ['acido-glicolico', 'acido-salicilico', 'acido-latico', 'acido-mandelico', 'lha', 'retinol', 'retinal'];
+  function produtoTemAtivoNoturno(p){ return (p.ativos || []).some(id => SKC_ATIVOS_NOTURNOS.includes(id)); }
+
+  // Alertas de combinação da rotina montada
+  function alertasDaRotina(){
+    const lista = [];
+    const doPeriodo = per => routineEntries.filter(e => e.period === per);
+    const etapas = (per, f) => new Set(doPeriodo(per).filter(e => f(e)).map(e => etapaDoProduto(e.category)));
+    const manha = doPeriodo('manha'), noite = doPeriodo('noite');
+    const ehProtetor = e => etapaDoProduto(e.category) === 'Protetor Solar';
+    const ehLimpeza = e => ['Limpador', 'Demaquilante'].includes(etapaDoProduto(e.category));
+    const ehHidratante = e => etapaDoProduto(e.category) === 'Hidratante';
+    const noturno = e => produtoTemAtivoNoturno(e.product);
+    if(manha.length && !manha.some(ehProtetor)) lista.push({ nivel: 'erro', texto: 'Falta o protetor solar na manhã.' });
+    if(manha.some(noturno)) lista.push({ nivel: 'aviso', texto: 'Ácido ou retinoide de manhã: prefira à noite.' });
+    if(noite.some(ehProtetor)) lista.push({ nivel: 'aviso', texto: 'Protetor solar à noite não é necessário.' });
+    if(etapas('noite', noturno).size > 1) lista.push({ nivel: 'aviso', texto: 'Dois ativos fortes na mesma noite: alterne os dias.' });
+    if(noite.some(noturno) && !noite.some(ehHidratante)) lista.push({ nivel: 'aviso', texto: 'Com ácido ou retinoide à noite, inclua um hidratante.' });
+    if(manha.length && !manha.some(ehLimpeza)) lista.push({ nivel: 'aviso', texto: 'Falta a limpeza na manhã.' });
+    if(noite.length && !noite.some(ehLimpeza)) lista.push({ nivel: 'aviso', texto: 'Falta a limpeza na noite.' });
+    return lista;
+  }
+
+  // Orçamento estimado: soma, etapa por etapa, da opção mais barata à mais cara (na moeda da cliente)
+  function orcamentoDaRotina(){
+    const usados = [...new Map(routineEntries.map(e => [e.product.id, e.product])).values()].filter(p => Number(p.price) > 0);
+    if(!usados.length) return '';
+    const moeda = (typeof moedaAnamnesePaciente === 'function') ? moedaAnamnesePaciente() : 'BRL';
+    const conv = v => moeda === 'EUR' ? v / 5.4 : moeda === 'USD' ? v / 5 : v;
+    const porEtapa = new Map();
+    usados.forEach(p => { const et = etapaDoProduto(p.category); porEtapa.set(et, (porEtapa.get(et) || []).concat(conv(Number(p.price)))); });
+    let min = 0, max = 0;
+    porEtapa.forEach(v => { min += Math.min(...v); max += Math.max(...v); });
+    const fmt = v => moeda === 'EUR' ? Math.round(v) + ' €' : moeda === 'USD' ? '$ ' + Math.round(v) : 'R$ ' + Math.round(v);
+    return Math.round(min) === Math.round(max) ? '≈ ' + fmt(min) : fmt(min) + ' a ' + fmt(max);
+  }
+
   function renderJornada(){
     const container = document.getElementById('jornadaContainer');
     container.innerHTML = '';
+    const alertasBox = document.getElementById('skcAlertas');
+    const orcBox = document.getElementById('skcOrcamento');
     if(routineEntries.length === 0){
-      container.innerHTML = '<div class="routine-empty">Nenhum produto adicionado ainda. Escolha produtos ao lado para montar a rotina.</div>';
+      container.innerHTML = '<div class="routine-empty">Nenhum produto adicionado ainda. Toque em ☀ Manhã ou ☾ Noite nos produtos acima para montar a rotina.</div>';
+      if(alertasBox) alertasBox.innerHTML = '';
+      if(orcBox){ orcBox.hidden = true; orcBox.innerHTML = ''; }
       return;
     }
+    if(alertasBox){
+      const al = alertasDaRotina();
+      alertasBox.innerHTML = al.length
+        ? al.map(x => `<span class="skc-alerta ${x.nivel}">${escHTML(x.texto)}</span>`).join('')
+        : '<span class="skc-alerta ok">Nenhum alerta. Rotina equilibrada.</span>';
+    }
+    if(orcBox){
+      const orc = orcamentoDaRotina();
+      orcBox.hidden = !orc;
+      orcBox.innerHTML = orc ? `Orçamento estimado: <b>${escHTML(orc)}</b>` : '';
+    }
 
-    routineEntries.forEach(entry => {
+    const colunas = document.createElement('div');
+    colunas.className = 'skc-jornada-colunas';
+    colunas.innerHTML = `
+      <div class="skc-jornada-col manha"><div class="skc-jornada-col-titulo">☀ Manhã</div><div class="skc-jornada-lista" data-periodo="manha"></div></div>
+      <div class="skc-jornada-col noite"><div class="skc-jornada-col-titulo">☾ Noite</div><div class="skc-jornada-lista" data-periodo="noite"></div></div>`;
+    container.appendChild(colunas);
+    const ordemEtapa = e => { const i = skincareCategories.indexOf(etapaDoProduto(e.category)); return i < 0 ? 99 : i; };
+
+    ['manha', 'noite'].forEach(periodo => {
+      const lista = colunas.querySelector(`[data-periodo="${periodo}"]`);
+      const doPeriodo = routineEntries.filter(e => e.period === periodo).slice().sort((x, y) => ordemEtapa(x) - ordemEtapa(y));
+      if(!doPeriodo.length){ lista.innerHTML = '<div class="skc-jornada-vazia">Nenhum produto ainda.</div>'; return; }
+      doPeriodo.forEach(entry => {
       const card = document.createElement('div');
       card.className = 'routine-entry' + (entry.expanded ? ' expanded' : '');
 
@@ -220,8 +288,7 @@
       card.innerHTML = `
         <div class="routine-entry-head">
           <div class="routine-entry-title">
-            <span class="routine-period-pill ${entry.period}">${entry.period === 'manha' ? 'Manhã' : 'Noite'}</span>
-            ${entry.product.name} <span style="color:var(--text-muted); font-weight:500;">— ${entry.category}</span>
+            ${entry.product.image ? `<img class="routine-thumb" src="${escHTML(entry.product.image)}" alt="">` : ''}<span class="routine-nome"><span class="routine-etapa">${escHTML(etapaDoProduto(entry.category))}</span>${entry.product.name}</span>
             ${opcaoHTML}
           </div>
           <button class="routine-remove-btn" title="Remover">
@@ -280,7 +347,8 @@
       cupomInput.addEventListener('click', (e) => e.stopPropagation());
       cupomInput.addEventListener('input', () => { entry.cupom = cupomInput.value; });
 
-      container.appendChild(card);
+      lista.appendChild(card);
+      });
     });
   }
 

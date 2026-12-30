@@ -685,3 +685,83 @@
 .product-detail-card.compat-evitar{ opacity:.72; }
 
 .chip-aviso-gestante{ font-size:11px; font-weight:600; color:#8a4b00; }
+
+  /* ---------- Plano de SkinCare: Assistente por classes e ativos (dez/2026) ---------- */
+  .skc-assistente-topo{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .skc-assistente-sub{ font-size:13px; color: var(--text-muted); margin:6px 0 0; }
+  .skc-btn-assistente{ border:none; border-radius:999px; padding:11px 20px; min-height:44px; font-size:14px; font-weight:600; background: var(--pink); color:#fff; cursor:pointer; font-family:inherit; }
+  .skc-btn-assistente:hover{ filter: brightness(1.08); }
+  .skc-btn-assistente.aberto{ background:#fff; color: var(--pink); border:1px solid var(--border); }
+  #skcAssistentePanel{ margin-top:16px; }
+  .skc-queixas{ margin-top:10px; }
+  .skc-queixas-linha{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .skc-queixas-rot{ font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color: var(--text-muted); margin-right:4px; }
+  .skc-queixa-chip{ display:inline-flex; align-items:center; gap:7px; border:none; border-radius:999px; padding:6px 10px 6px 13px; min-height:34px; font-size:13px; font-weight:600; background: var(--pink); color:#fff; cursor:pointer; font-family:inherit; }
+  .skc-queixa-chip span{ opacity:.8; }
+  .skc-queixa-mais, .skc-classe-mais{ border:1px dashed var(--border); border-radius:999px; padding:6px 13px; min-height:34px; font-size:13px; font-weight:600; background:#fff; color: var(--pink); cursor:pointer; font-family:inherit; }
+  .skc-queixas-opcoes{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; padding:10px; background:#fff; border-radius:10px; }
+  .skc-passo{ margin-top:14px; padding:16px 18px; border:1px solid var(--border); border-radius:12px; background:#fdfaf6; }
+  .skc-passo-topo{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+  .skc-passo-topo-entre{ justify-content:space-between; align-items:center; }
+  .skc-passo-titulo{ margin:0; font-family:'Inter', sans-serif; font-size:16px; font-weight:700; color: var(--pink); display:inline; margin-right:10px; }
+  .skc-passo-dica{ font-size:12.5px; color: var(--text-muted); }
+  .skc-gestante{ display:flex; align-items:center; gap:12px; font-size:13px; color: var(--text-dark); background:#fff; border:1px solid var(--border); border-radius:10px; padding:8px 12px; cursor:pointer; }
+  .skc-classes-linha, .skc-classes-outras{ display:flex; flex-wrap:wrap; gap:7px; }
+  .skc-classes-outras{ margin-top:10px; padding:12px; background: var(--bg); border-radius:10px; }
+  .skc-classe-chip{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); border-radius:999px; padding:7px 13px; min-height:36px; font-size:13px; font-weight:600; background:#fff; color: var(--text-dark); cursor:pointer; font-family:inherit; }
+  .skc-classe-chip.on{ background: var(--pink-light); border-color: var(--pink); color: var(--pink); }
+  .skc-classe-tag{ font-size:10.5px; font-weight:700; border-radius:999px; padding:2px 7px; background: var(--tag-bg); color: var(--tag-text); }
+  .skc-escolhidos{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:10px 12px; background:#fff; border:1px solid var(--border); border-radius:10px; margin-bottom:6px; }
+  .skc-escolhidos-rot{ font-size:12.5px; font-weight:700; color: var(--pink); margin-right:4px; }
+  .skc-escolhidos-vazio{ font-size:12.5px; color: var(--text-muted); }
+  .skc-escolhido{ display:inline-flex; align-items:center; gap:6px; border:1px solid var(--pink); border-radius:999px; padding:4px 9px 4px 12px; min-height:30px; font-size:12.5px; font-weight:600; background: var(--pink-light); color: var(--pink); cursor:pointer; font-family:inherit; }
+  .skc-limite{ flex-basis:100%; font-size:12.5px; color:#8a4b00; background:#fff4e5; border-radius:8px; padding:7px 10px; margin-top:4px; }
+  .skc-limpar-ativos{ display:inline-flex; align-items:center; gap:6px; border:none; background:none; color: var(--pink); font-size:12.5px; font-weight:600; padding:4px 0; margin-bottom:6px; cursor:pointer; font-family:inherit; }
+  .skc-limpar-ativos[hidden]{ display:none; }
+  .skc-grupo{ margin-top:12px; }
+  .skc-grupo-nome{ font-size:13px; font-weight:700; color: var(--text-dark); margin-bottom:7px; }
+  .skc-ativos-grade{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
+  .skc-ativo-card{ text-align:left; display:flex; flex-direction:column; gap:5px; border:1px solid var(--border); border-radius:11px; padding:11px 13px; min-height:44px; background:#fff; color: var(--text-dark); cursor:pointer; font-family:inherit; }
+  .skc-ativo-card:hover{ border-color: var(--pink); }
+  .skc-ativo-card.on{ background: var(--pink-light); border:1.5px solid var(--pink); }
+  .skc-ativo-card.bloq{ opacity:.55; cursor:not-allowed; }
+  .skc-ativo-nome{ font-size:13.5px; font-weight:700; }
+  .skc-ativo-desc{ font-size:12px; color: var(--text-muted); line-height:1.4; }
+  .skc-ativo-rodape{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:auto; }
+  .skc-ativo-compat{ font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; }
+  .skc-ativo-compat.ok{ background: var(--green-bg); color: var(--green-text); }
+  .skc-ativo-compat.atencao{ background:#fff4e5; color:#8a4b00; }
+  .skc-ativo-nprod{ font-size:11px; color: var(--text-muted); }
+  .skc-ver-todos{ border:none; background:none; color: var(--pink); font-size:12.5px; font-weight:600; padding:8px 0 0; cursor:pointer; font-family:inherit; }
+  .skc-vazio{ font-size:13px; color: var(--text-muted); }
+  .skc-tem-ativos{ background: var(--pink-light); color: var(--pink); border-radius:9px; padding:7px 10px; font-size:12px; line-height:1.4; margin-top:6px; }
+  .product-detail-actions .noite-btn.on{ background: var(--pink); border-color: var(--pink); color:#fff; }
+
+  /* Jornada da Rotina: manhã e noite lado a lado */
+  .skc-jornada-topo{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .skc-orcamento{ font-size:13.5px; color: var(--text-muted); }
+  .skc-orcamento b{ color: var(--text-dark); }
+  .skc-orcamento[hidden]{ display:none; }
+  .skc-alertas{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+  .skc-alertas:empty{ display:none; }
+  .skc-alerta{ font-size:12.5px; font-weight:500; border-radius:999px; padding:6px 12px; }
+  .skc-alerta.erro{ background:#fdecec; color:#a12a2a; }
+  .skc-alerta.aviso{ background:#fff4e5; color:#8a4b00; }
+  .skc-alerta.ok{ background: var(--green-bg); color: var(--green-text); }
+  .skc-jornada-colunas{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  .skc-jornada-col{ border-radius:13px; padding:12px; }
+  .skc-jornada-col.manha{ background: var(--gold-light); }
+  .skc-jornada-col.noite{ background: var(--pink-light); }
+  .skc-jornada-col-titulo{ font-size:14px; font-weight:700; margin-bottom:10px; }
+  .skc-jornada-col.manha .skc-jornada-col-titulo{ color: var(--gold-dark); }
+  .skc-jornada-col.noite .skc-jornada-col-titulo{ color: var(--pink); }
+  .skc-jornada-lista .routine-entry{ background:#fff; margin-bottom:8px; }
+  .skc-jornada-lista .routine-entry:last-child{ margin-bottom:0; }
+  .skc-jornada-vazia{ font-size:13px; color: var(--text-muted); }
+  .routine-thumb{ width:34px; height:34px; object-fit:contain; border-radius:7px; background:#fff; flex:0 0 auto; }
+  .routine-nome{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .routine-etapa{ font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color: var(--text-muted); }
+  @media (max-width: 900px){
+    .skc-ativos-grade{ grid-template-columns:1fr; }
+    .skc-jornada-colunas{ grid-template-columns:1fr; }
+  }

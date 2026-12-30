@@ -252,27 +252,265 @@
 
   document.getElementById('ativosSearch').addEventListener('input', renderAtivosFormulacoes);
 
-  /* ---------- Assistente de Busca Guiada por Ativos (Plano de SkinCare) ---------- */
+  /* ---------- Assistente de Busca Guiada por Ativos (Plano de SkinCare) ----------
+     Caminho: queixas da cliente → classes de ativos → ativos (os 3 que mais combinam
+     com ela em cada classe) → produtos. Começa fechado: só abre se a profissional quiser. */
   const skcAtivosDesejados = new Set();
+  const SKC_LIMITE_ATIVOS = 8;
+  const SKC_QUEIXAS = [
+    { id:'acne', nome:'Acne', classes:['Antiacneicos','Seborreguladores'],
+      termos:['acne','acneica','cravo','cravos','espinha','espinhas','comedao','comedoes','foliculite'] },
+    { id:'manchas', nome:'Manchas', classes:['Despigmentantes','Antioxidantes'],
+      termos:['mancha','manchas','hiperpigmentacao','melasma','melanose','tom desigual','uniformizar o tom'] },
+    { id:'oleosidade', nome:'Oleosidade', classes:['Seborreguladores','Queratolíticos'],
+      termos:['oleosidade','oleosa','oleoso','brilho excessivo'] },
+    { id:'poros', nome:'Poros dilatados', classes:['Queratolíticos','Esfoliantes'],
+      termos:['poro','poros','textura irregular','textura'] },
+    { id:'sensibilidade', nome:'Sensibilidade', classes:['Calmantes','Reparadores de barreira'],
+      termos:['sensivel','sensibilizada','sensibilidade','vermelhidao','irritacao','irritada','reativa'] },
+    { id:'rosacea', nome:'Rosácea', classes:['Calmantes','Vasoprotetores'], termos:['rosacea','couperose'] },
+    { id:'desidratacao', nome:'Desidratação', classes:['Umectantes','Reparadores de barreira'],
+      termos:['desidratada','desidratacao','ressecamento','ressecada','pele seca','hidratacao','hidratar'] },
+    { id:'rugas', nome:'Rugas e linhas', classes:['Retinoides','Antioxidantes'],
+      termos:['ruga','rugas','linha fina','linhas finas','linhas de expressao','envelhecimento','anti-idade','antiidade','pele madura','rejuvenescimento'] },
+    { id:'flacidez', nome:'Flacidez', classes:['Firmadores','Peptídeos'],
+      termos:['flacidez','firmeza','colageno','elasticidade','sustentacao'] },
+    { id:'olheiras', nome:'Olheiras', classes:['Vasoprotetores','Despigmentantes'], termos:['olheira','olheiras'] },
+  ];
+  const skcQueixas = new Set();          // ids de SKC_QUEIXAS
+  const skcClassesOff = new Set();       // classes sugeridas que a profissional desmarcou
+  const skcClassesExtra = new Set();     // classes que ela marcou por conta própria
+  const skcClassesVerTodos = new Set();  // classes com "ver todos os ativos" aberto
+  let skcVerQueixas = false, skcVerOutrasClasses = false;
+  let skcQueixasAutoPara = null, skcAutoSelPara = null;
 
+  function skcAssistenteAberto(){ return document.getElementById('skcAssistentePanel').style.display !== 'none'; }
+  function skcAtualizarBotaoAssistente(){
+    const aberto = skcAssistenteAberto();
+    const btn = document.getElementById('skcBtnToggleAssistente');
+    btn.textContent = aberto ? 'Fechar o assistente' : 'Abrir o assistente';
+    btn.classList.toggle('aberto', aberto);
+    btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+    const sub = document.getElementById('skcAssistenteSub');
+    if(sub) sub.textContent = aberto
+      ? 'Escolha as classes e os ativos e veja quais produtos do Catálogo combinam com a cliente.'
+      : 'Opcional. Abra para escolher classes e ativos e filtrar os produtos por eles.';
+  }
   document.getElementById('skcBtnToggleAssistente').addEventListener('click', () => {
     const panel = document.getElementById('skcAssistentePanel');
-    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-    atualizarProdutosSeAntigo();
+    panel.style.display = skcAssistenteAberto() ? 'none' : 'block';
+    skcAtualizarBotaoAssistente();
+    if(skcAssistenteAberto()) skcAutoSelecionar();
+    renderSkcAtivosDesejadosChips();
   });
 
-  const skcClassesContainer = document.getElementById('skcAssistClasses');
-  classesDisponiveis.forEach(c => {
-    const chip = document.createElement('div');
-    chip.className = 'chip';
-    chip.dataset.classe = c;
-    chip.textContent = c;
-    chip.addEventListener('click', () => { chip.classList.toggle('selected'); renderSkcAtivosDesejadosChips(); });
-    skcClassesContainer.appendChild(chip);
-  });
+  // Queixas que já se sabem da cliente: condições da avaliação, tipo de pele e o objetivo escrito
+  function skcQueixasDoTexto(texto){
+    const t = prepararParaBusca(texto || '');
+    return SKC_QUEIXAS.filter(q => q.termos.some(termo => t.includes(prepararParaBusca(termo)))).map(q => q.id);
+  }
+  function skcPreencherQueixas(pid, av){
+    if(skcQueixasAutoPara === pid) return;
+    skcQueixasAutoPara = pid;
+    const achadas = [];
+    const por = id => { if(!achadas.includes(id)) achadas.push(id); };
+    (av.condicoes || []).forEach(c => {
+      if(/^Acne/.test(c)) por('acne');
+      else if(c === 'Rosácea') por('rosacea');
+      else if(c === 'Manchas') por('manchas');
+      else if(c === 'Olheiras') por('olheiras');
+    });
+    skcQueixasDoTexto((document.getElementById('skincareObjetivo') || {}).value).forEach(por);
+    if(/sens[ií]vel/i.test(av.tipoPele || '')) por('sensibilidade');
+    if(/oleosa/i.test(av.tipoPele || '')) por('oleosidade');
+    if(/desidrat/i.test(av.hidratacao || '')) por('desidratacao');
+    skcQueixas.clear();
+    achadas.slice(0, 3).forEach(id => skcQueixas.add(id));
+  }
+
+  function skcClassesSugeridas(){
+    const prim = new Map(), sec = new Map();
+    const nome = id => SKC_QUEIXAS.find(q => q.id === id).nome.split(' ')[0];
+    skcQueixas.forEach(id => {
+      const q = SKC_QUEIXAS.find(x => x.id === id); if(!q) return;
+      const [c1, c2] = q.classes;
+      if(c1) prim.set(c1, (prim.get(c1) || []).concat(nome(id)));
+      if(c2) sec.set(c2, (sec.get(c2) || []).concat(nome(id)));
+    });
+    sec.forEach((v, c) => { if(prim.has(c)){ prim.set(c, [...new Set(prim.get(c).concat(v))]); sec.delete(c); } });
+    return { prim, sec };
+  }
+  function skcClassesMarcadas(){
+    const { prim } = skcClassesSugeridas();
+    const lista = [...prim.keys()].filter(c => !skcClassesOff.has(c));
+    skcClassesExtra.forEach(c => { if(!lista.includes(c)) lista.push(c); });
+    return lista;
+  }
+
+  // Quantos produtos do Catálogo (vendidos no país da cliente) têm cada ativo
+  let skcProdPorAtivoCache = { ref: null, mapa: new Map() };
+  function skcProdutosComAtivo(a){
+    if(skcProdPorAtivoCache.ref !== ativosData){ skcProdPorAtivoCache = { ref: ativosData, mapa: new Map() }; }
+    if(!skcProdPorAtivoCache.mapa.has(a.id)) skcProdPorAtivoCache.mapa.set(a.id, produtosQueContemAtivo(a));
+    const noBrasil = skcClienteNoBrasil();
+    return skcProdPorAtivoCache.mapa.get(a.id).filter(p => noBrasil ? !p.apenasEuropa : !p.apenasBrasil);
+  }
+  function skcClienteNoBrasil(){
+    const pais = String((currentPatient && currentPatient.pais) || '').trim();
+    return pais ? /brasil|brazil/i.test(pais) : moedaAnamnesePaciente() === 'BRL';
+  }
+
+  // Compatibilidade do ATIVO com a cliente (o dos produtos fica em compatibilidadeComCliente)
+  function skcCompatAtivo(a){
+    const perf = perfilDaClienteAtual();
+    const gest = document.getElementById('skcAssistGestante').checked || !!(perf && (perf.gestante || perf.lactante));
+    const nivel = nivelGestantes(a);
+    if(gest && nivel === 'nao') return { nivel:'evitar', ordem:3, texto:'Contraindicado na gestação/lactação' };
+    if(gest && nivel === 'sem_estudos') return { nivel:'atencao', ordem:1, texto:'Sem estudos na gestação' };
+    if(perf && (perf.sensivel || perf.rosacea) && ATIVOS_IRRITANTES.includes(a.id))
+      return { nivel:'atencao', ordem:1, texto: perf.rosacea ? 'Usar com atenção na rosácea' : 'Usar com atenção na pele sensível' };
+    return { nivel:'ok', ordem:0, texto:'Combina com a cliente' };
+  }
+
+  // Os ativos de uma classe, dos que mais combinam com a cliente para os que menos
+  function skcAtivosDaClasse(c, marcadas){
+    return ativosData.filter(a => (a.classe || []).includes(c)).map(a => {
+      const compat = skcCompatAtivo(a);
+      const nProd = skcProdutosComAtivo(a).length;
+      const outras = (a.classe || []).filter(x => x !== c && marcadas.includes(x)).length;
+      // Mais produtos no Catálogo pesa mais (é o que a cliente vai conseguir comprar); "usar com atenção" desce um pouco
+      return { a, compat, nProd, peso: compat.ordem * 3 + (nProd ? 0 : 8) - outras * 1.5 - Math.min(nProd, 40) / 4 };
+    }).filter(x => x.compat.nivel !== 'evitar')
+      .sort((x, y) => (x.peso - y.peso) || x.a.nome.localeCompare(y.a.nome, 'pt-BR'));
+  }
+
+  // Ao abrir o assistente pela 1.ª vez para a cliente: já escolhe os 2 primeiros de cada classe marcada
+  function skcAutoSelecionar(){
+    const pid = currentPatient ? currentPatient.id : null;
+    if(skcAutoSelPara === pid || skcAtivosDesejados.size) return;
+    skcAutoSelPara = pid;
+    const marcadas = skcClassesMarcadas();
+    marcadas.forEach(c => skcAtivosDaClasse(c, marcadas).filter(x => x.compat.nivel === 'ok').slice(0, 2)
+      .forEach(x => { if(skcAtivosDesejados.size < 6) skcAtivosDesejados.add(x.a.id); }));
+  }
+
+  function skcResetAssistente(){
+    skcAtivosDesejados.clear(); skcQueixas.clear(); skcClassesOff.clear(); skcClassesExtra.clear(); skcClassesVerTodos.clear();
+    skcVerQueixas = false; skcVerOutrasClasses = false; skcQueixasAutoPara = null; skcAutoSelPara = null;
+    document.getElementById('skcAssistentePanel').style.display = 'none';
+    skcAtualizarBotaoAssistente();
+  }
+
+  const escSkc = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const nomeCurtoAtivo = a => String(a.nome || '').split(' (')[0];
+  function resumoMecanismo(a){
+    const t = String(a.mecanismo || '').replace(/\s+/g, ' ').trim();
+    if(!t) return '';
+    const m = t.match(/^.*?[.!?](?=\s|$)/); const frase = m ? m[0] : t;
+    return frase.length > 110 ? frase.slice(0, 107).replace(/\s+\S*$/, '') + '…' : frase;
+  }
+
+  // Queixas: ficam no quadro "Buscando para", logo abaixo do resumo da cliente
+  function renderSkcQueixas(){
+    const box = document.getElementById('skcQueixas');
+    if(!box) return;
+    const on = SKC_QUEIXAS.filter(q => skcQueixas.has(q.id));
+    const off = SKC_QUEIXAS.filter(q => !skcQueixas.has(q.id));
+    box.innerHTML = `
+      <div class="skc-queixas-linha">
+        <span class="skc-queixas-rot">Queixas</span>
+        ${on.map(q => `<button type="button" class="skc-queixa-chip" data-tirar="${q.id}" aria-label="Tirar a queixa ${escSkc(q.nome)}">${escSkc(q.nome)} <span aria-hidden="true">✕</span></button>`).join('')}
+        <button type="button" class="skc-queixa-mais" data-abrir aria-expanded="${skcVerQueixas}">+ queixa</button>
+      </div>
+      ${skcVerQueixas ? `<div class="skc-queixas-opcoes">${off.map(q => `<button type="button" class="chip" data-por="${q.id}">+ ${escSkc(q.nome)}</button>`).join('')}</div>` : ''}
+      <div class="skc-resumo-nota">${on.length ? 'Vêm da avaliação e do objetivo. Tire ou some uma queixa se a cliente falar de outra coisa na consulta.' : 'Nenhuma queixa ainda: some as queixas da cliente para o assistente sugerir as classes.'}</div>`;
+    box.querySelectorAll('[data-tirar]').forEach(b => b.addEventListener('click', () => { skcQueixas.delete(b.dataset.tirar); renderSkcAtivosDesejadosChips(); }));
+    box.querySelectorAll('[data-por]').forEach(b => b.addEventListener('click', () => { skcQueixas.add(b.dataset.por); skcVerQueixas = false; renderSkcAtivosDesejadosChips(); }));
+    box.querySelector('[data-abrir]').addEventListener('click', () => { skcVerQueixas = !skcVerQueixas; renderSkcQueixas(); });
+  }
+
+  // Desenha o assistente inteiro (queixas, classes e ativos) e depois os produtos
+  function renderSkcAtivosDesejadosChips(){
+    renderSkcQueixas();
+    const { prim, sec } = skcClassesSugeridas();
+    const marcadas = skcClassesMarcadas();
+    const sugeridas = [...prim.keys(), ...sec.keys()];
+
+    // Classes
+    const cls = document.getElementById('skcAssistClasses');
+    const chipClasse = (c, tag) => {
+      const on = marcadas.includes(c);
+      return `<button type="button" class="skc-classe-chip${on ? ' on' : ''}" data-classe="${escSkc(c)}" aria-pressed="${on}">${on ? '✓' : '+'} ${escSkc(c)}${tag ? ` <span class="skc-classe-tag">${escSkc(tag)}</span>` : ''}</button>`;
+    };
+    const outras = classesDisponiveis.filter(c => !sugeridas.includes(c) && ativosData.some(a => (a.classe || []).includes(c)));
+    cls.innerHTML = `
+      <div class="skc-classes-linha">
+        ${sugeridas.map(c => chipClasse(c, (prim.get(c) || sec.get(c) || []).join(' + '))).join('')}
+        <button type="button" class="skc-classe-mais" data-outras aria-expanded="${skcVerOutrasClasses}">${skcVerOutrasClasses ? '− Menos classes' : `+ Outras ${outras.length} classes`}</button>
+      </div>
+      ${skcVerOutrasClasses ? `<div class="skc-classes-outras">${outras.map(c => chipClasse(c, '')).join('')}</div>` : ''}`;
+    cls.querySelectorAll('[data-classe]').forEach(b => b.addEventListener('click', () => {
+      const c = b.dataset.classe, on = marcadas.includes(c);
+      if(prim.has(c)){ if(on) skcClassesOff.add(c); else skcClassesOff.delete(c); }
+      else { if(on) skcClassesExtra.delete(c); else skcClassesExtra.add(c); }
+      renderSkcAtivosDesejadosChips();
+    }));
+    cls.querySelector('[data-outras]').addEventListener('click', () => { skcVerOutrasClasses = !skcVerOutrasClasses; renderSkcAtivosDesejadosChips(); });
+
+    // Ativos escolhidos (com ✕) e limite
+    const noLimite = skcAtivosDesejados.size >= SKC_LIMITE_ATIVOS;
+    const escolhidos = [...skcAtivosDesejados].map(id => ativosData.find(a => a.id === id)).filter(Boolean);
+    const esc = document.getElementById('skcAtivosEscolhidos');
+    esc.innerHTML = `
+      <span class="skc-escolhidos-rot">Escolhidos · ${skcAtivosDesejados.size} de ${SKC_LIMITE_ATIVOS}</span>
+      ${escolhidos.length ? escolhidos.map(a => `<button type="button" class="skc-escolhido" data-tirar="${escSkc(a.id)}" aria-label="Tirar ${escSkc(nomeCurtoAtivo(a))}">${escSkc(nomeCurtoAtivo(a))} <span aria-hidden="true">✕</span></button>`).join('')
+        : '<span class="skc-escolhidos-vazio">Toque nos ativos abaixo para escolher.</span>'}
+      ${noLimite ? '<div class="skc-limite">Limite de 8 ativos. Tire um para escolher outro.</div>' : ''}`;
+    esc.querySelectorAll('[data-tirar]').forEach(b => b.addEventListener('click', () => { skcAtivosDesejados.delete(b.dataset.tirar); renderSkcAtivosDesejadosChips(); }));
+    document.getElementById('skcBtnLimparAtivos').hidden = skcAtivosDesejados.size === 0;
+
+    // Ativos por classe marcada: os 3 que mais combinam (+ "ver todos")
+    const grupos = document.getElementById('skcAtivosDesejadosChips');
+    if(!marcadas.length){
+      grupos.innerHTML = '<div class="skc-vazio">Marque uma classe para ver os ativos.</div>';
+    } else {
+      grupos.innerHTML = marcadas.map(c => {
+        const lista = skcAtivosDaClasse(c, marcadas);
+        if(!lista.length) return '';
+        const todos = skcClassesVerTodos.has(c);
+        const mostrar = todos ? lista : lista.slice(0, 3);
+        return `<div class="skc-grupo">
+          <div class="skc-grupo-nome">${escSkc(c)}</div>
+          <div class="skc-ativos-grade">
+            ${mostrar.map(({ a, compat, nProd }) => {
+              const on = skcAtivosDesejados.has(a.id), bloq = !on && noLimite;
+              return `<button type="button" class="skc-ativo-card${on ? ' on' : ''}${bloq ? ' bloq' : ''}" data-ativo="${escSkc(a.id)}" aria-pressed="${on}">
+                <span class="skc-ativo-nome">${on ? '✓' : '+'} ${escSkc(nomeCurtoAtivo(a))}</span>
+                ${resumoMecanismo(a) ? `<span class="skc-ativo-desc">${escSkc(resumoMecanismo(a))}</span>` : ''}
+                <span class="skc-ativo-rodape"><span class="skc-ativo-compat ${compat.nivel}">${escSkc(compat.texto)}</span><span class="skc-ativo-nprod">${nProd ? nProd + ' produto' + (nProd > 1 ? 's' : '') : 'Sem produto no Catálogo'}</span></span>
+              </button>`;
+            }).join('')}
+          </div>
+          ${lista.length > 3 ? `<button type="button" class="skc-ver-todos" data-vertodos="${escSkc(c)}">${todos ? '− Ver só os 3 primeiros' : `+ Ver todos os ${lista.length} ativos de ${escSkc(c)}`}</button>` : ''}
+        </div>`;
+      }).join('') || '<div class="skc-vazio">Nenhum ativo nessas classes combina com a cliente.</div>';
+      grupos.querySelectorAll('[data-ativo]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.ativo;
+        if(skcAtivosDesejados.has(id)) skcAtivosDesejados.delete(id);
+        else if(skcAtivosDesejados.size >= SKC_LIMITE_ATIVOS){ showToast('Limite de 8 ativos. Tire um para escolher outro.'); return; }
+        else skcAtivosDesejados.add(id);
+        renderSkcAtivosDesejadosChips();
+      }));
+      grupos.querySelectorAll('[data-vertodos]').forEach(b => b.addEventListener('click', () => {
+        const c = b.dataset.vertodos;
+        if(skcClassesVerTodos.has(c)) skcClassesVerTodos.delete(c); else skcClassesVerTodos.add(c);
+        renderSkcAtivosDesejadosChips();
+      }));
+    }
+    renderSkcProdutosEncontrados();
+  }
 
   const skcFuncaoContainer = document.getElementById('skcFuncaoExterno');
-
   skincareCategories.forEach(cat => {
     const chip = document.createElement('div');
     chip.className = 'chip';
@@ -283,71 +521,12 @@
   });
 
   document.getElementById('skcAssistGestante').addEventListener('change', renderSkcAtivosDesejadosChips);
-
-  document.getElementById('skcBtnLimparFiltros').addEventListener('click', () => {
-    document.getElementById('skcAssistGestante').checked = false;
-    skcClassesContainer.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-    renderSkcAtivosDesejadosChips();
-    showToast('Filtros limpos');
-  });
-  document.getElementById('skcBtnAplicarFiltros').addEventListener('click', () => {
-    renderSkcAtivosDesejadosChips();
-    document.getElementById('skcAssistentePanel').style.display = 'none';
-    showToast('Filtros aplicados!');
-  });
-
-  function renderSkcAtivosDesejadosChips(){
-    const gestante = document.getElementById('skcAssistGestante').checked;
-    const classesAtivas = Array.from(skcClassesContainer.querySelectorAll('.chip.selected')).map(c => c.dataset.classe);
-
-    const filtered = ativosData.filter(a => {
-      if(gestante && nivelGestantes(a) === 'nao') return false; // "sem estudos" aparece, com aviso
-      if(classesAtivas.length > 0 && !classesAtivas.some(c => a.classe.includes(c))) return false;
-      return true;
-    }).sort((a,b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-
-    const wrap = document.getElementById('skcAtivosDesejadosChips');
-    wrap.innerHTML = '';
-    if(filtered.length === 0){
-      wrap.innerHTML = '<div style="font-size:13px; color:var(--text-muted);">Nenhum ativo encontrado com esses critérios.</div>';
-    }
-    filtered.forEach(a => {
-      const chip = document.createElement('div');
-      chip.className = 'chip' + (skcAtivosDesejados.has(a.id) ? ' selected' : '');
-      chip.textContent = a.nome;
-      if(gestante && nivelGestantes(a) === 'sem_estudos'){
-        const av = document.createElement('span');
-        av.className = 'chip-aviso-gestante';
-        av.textContent = ' · sem estudos na gestação';
-        chip.title = 'Sem estudos de segurança na gestação/lactação: usar com orientação médica.';
-        chip.appendChild(av);
-      }
-      chip.addEventListener('click', () => {
-        if(skcAtivosDesejados.has(a.id)) skcAtivosDesejados.delete(a.id);
-        else skcAtivosDesejados.add(a.id);
-        chip.classList.toggle('selected');
-        atualizarLimparAtivos();
-        renderSkcProdutosEncontrados();
-      });
-      wrap.appendChild(chip);
-    });
-    atualizarLimparAtivos();
-    renderSkcProdutosEncontrados();
-  }
-
-  // "Limpar ativos": só aparece quando há ativo marcado; mostra quantos estão escolhidos
-  function atualizarLimparAtivos(){
-    const n = skcAtivosDesejados.size;
-    const btn = document.getElementById('skcBtnLimparAtivos');
-    const cont = document.getElementById('skcAtivosContagem');
-    if(btn) btn.hidden = n === 0;
-    if(cont) cont.textContent = n ? `· ${n} ${n === 1 ? 'escolhido' : 'escolhidos'}` : '';
-  }
   document.getElementById('skcBtnLimparAtivos').addEventListener('click', () => {
     skcAtivosDesejados.clear();
     renderSkcAtivosDesejadosChips();
     showToast('Ativos limpos');
   });
+  skcAtualizarBotaoAssistente();
 
   /* ---------- Alerta de contraindicações (medicamentos/suplementos e outras doenças) ---------- */
   const mapaContraindicacoes = [
@@ -479,28 +658,22 @@
     return classes;
   }
 
+  // "✨ Sugerir": lê o objetivo, soma as queixas que ele cita e abre o assistente com as classes e os ativos sugeridos
   document.getElementById('btnSugerirAtivosObjetivo').addEventListener('click', () => {
     const texto = document.getElementById('skincareObjetivo').value.trim();
     if(!texto){ showToast('Descreva o objetivo do plano primeiro.'); return; }
-
-    const classesSugeridas = sugerirClassesPorObjetivo(texto);
-    if(classesSugeridas.size === 0){
-      showToast('Não encontrei ativos relacionados a esse objetivo. Tente descrever com outras palavras (ex: oleosidade, manchas, rugas).');
+    const achadas = skcQueixasDoTexto(texto);
+    if(achadas.length === 0){
+      showToast('Não encontrei queixas nesse objetivo. Tente descrever com outras palavras (ex: acne, manchas, oleosidade, rugas).');
       return;
     }
-
-    skcClassesContainer.querySelectorAll('.chip').forEach(chip => {
-      chip.classList.toggle('selected', classesSugeridas.has(chip.dataset.classe));
-    });
-
+    achadas.forEach(id => skcQueixas.add(id));
+    skcClassesOff.clear();
     document.getElementById('skcAssistentePanel').style.display = 'block';
+    skcAtualizarBotaoAssistente();
+    skcAutoSelPara = null;
+    skcAutoSelecionar();
     renderSkcAtivosDesejadosChips();
-
-    // pré-seleciona automaticamente todos os ativos que caíram no filtro sugerido
-    ativosData.filter(a => a.classe && a.classe.some(c => classesSugeridas.has(c)))
-      .forEach(a => skcAtivosDesejados.add(a.id));
-    renderSkcAtivosDesejadosChips();
-
     showToast('Sugestões aplicadas com base no objetivo!');
   });
 
@@ -653,7 +826,7 @@
       card.className = 'product-detail-card' + (compat && compat.nivel === 'evitar' ? ' compat-evitar' : '');
       const imgSrc = prod.image || 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2216%22%20fill%3D%22%23f4ede8%22/%3E%3Cpath%20d%3D%22M40%2028h20v9l7%207v42a5%205%200%2001-5%205H38a5%205%200%2001-5-5V44l7-7z%22%20fill%3D%22none%22%20stroke%3D%22%238a7060%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Cline%20x1%3D%2240%22%20y1%3D%2250%22%20x2%3D%2260%22%20y2%3D%2250%22%20stroke%3D%22%238a7060%22%20stroke-width%3D%224%22/%3E%3C/svg%3E';
 
-      const whyItems = ativosMatch.map(a => `<div class="product-detail-why-item"><b>${a.nome}:</b> ${a.mecanismo || 'Ativo relacionado ao objetivo informado.'}</div>`).join('');
+      const nomesMatch = ativosMatch.map(a => String(a.nome || '').split(' (')[0]);
 
       card.innerHTML = `
         <img class="product-detail-thumb" src="${imgSrc}" alt="${prod.name}">
@@ -666,14 +839,10 @@
           </div>
           ${compat ? `<div class="compat ${compat.nivel}"><span aria-hidden="true">${compat.icone}</span><span>${compat.texto}</span></div>` : ''}
           ${prod.func ? `<div class="product-detail-func">${prod.func}</div>` : ''}
-          ${ativosMatch.length > 0 ? `
-          <div class="product-detail-why">
-            <div class="product-detail-why-title">Por que foi sugerido</div>
-            ${whyItems}
-          </div>` : ''}
+          ${ativosMatch.length > 0 ? `<div class="skc-tem-ativos"><b>Tem ${ativosMatch.length} dos ativos escolhidos:</b> ${nomesMatch.map(n => escHTML(n)).join(', ')}</div>` : ''}
           <div class="product-detail-actions">
             <button class="period-btn manha-btn ${onManha ? 'on' : ''}">☀ Manhã</button>
-            <button class="period-btn noite-btn ${onNoite ? 'on' : ''}">🌙 Noite</button>
+            <button class="period-btn noite-btn ${onNoite ? 'on' : ''}">☾ Noite</button>
           </div>
         </div>
       `;
