@@ -5,7 +5,7 @@
 
 /* ---------- Cartões numerados ---------- */
 #panel-anamnese .anamnese-card{ border-radius:20px; padding:24px; }
-#panel-anamnese .anamnese-title{ font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:20px; gap:14px; }
+#panel-anamnese .anamnese-title{ font-family:'Outfit', sans-serif; font-weight:600; font-size:17px; gap:14px; }
 .an-num{
   width:32px; height:32px; flex:none; border-radius:50%; background: var(--pink-light); color: var(--pink);
   display:inline-flex; align-items:center; justify-content:center; font-size:15px; font-weight:600;
@@ -46,7 +46,7 @@
 /* ---------- Celular e telas estreitas: perguntas curtas em 2 colunas ---------- */
 @media (max-width: 760px){
   #panel-anamnese .anamnese-card{ padding:18px 16px; }
-  #panel-anamnese .anamnese-title{ font-size:19px; }
+  #panel-anamnese .anamnese-title{ font-size:17px; }
   #panel-anamnese .anamnese-card-head .btn-link-outline{ width:100%; justify-content:center; height:46px; }
   #panel-anamnese #btnSalvarAnamnese{ width:100%; }
   #panel-anamnese .anamnese-footer{ display:block; }
