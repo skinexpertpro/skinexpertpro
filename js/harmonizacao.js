@@ -161,12 +161,6 @@
       <div class="comanda-aviso" id="hofAviso" style="display:none;"></div>
       <div class="anamnese-card hof-resumo" id="hofResumo"></div>
       <div class="hof-alertas" id="hofAlertas" hidden></div>
-      <div class="anamnese-card">
-        <div class="anamnese-title">Avaliação da profissional</div>
-        <div class="form-field" style="margin-top:12px;"><label for="hofAssimetrias">Assimetrias e observações da face</label><textarea class="anamnese-textarea" id="hofAssimetrias" rows="2"></textarea></div>
-        <label class="checkbox-item" style="margin-top:10px;"><input type="checkbox" id="hofTermo"> Termo de consentimento assinado</label>
-        <div class="hof-nota">O plano (áreas, produtos e unidades) fica no mapa logo abaixo.</div>
-      </div>
       <div class="hof-sessao">
         <div class="anamnese-card hof-mapa-card">
           <div class="anamnese-title">Mapa da sessão</div>
@@ -191,11 +185,14 @@
             <button type="button" class="btn-save" id="hofSalvar">Salvar sessão</button>
           </div>
         </div>
+      </div>
+      <div class="anamnese-card">
+        <div class="anamnese-title">Avaliação da profissional</div>
+        <div class="form-field" style="margin-top:12px;"><label for="hofAssimetrias">Assimetrias e observações da face</label><textarea class="anamnese-textarea" id="hofAssimetrias" rows="3"></textarea></div>
       </div>`;
 
     [['hofQueixa', 'queixa'], ['hofEvento', 'evento'], ['hofSatisfacao', 'satisfacao'], ['hofAssimetrias', 'assimetrias'], ['hofRetorno', 'retorno'], ['hofObs', 'observacoes']]
       .forEach(([id, k]) => $h(id).addEventListener('input', e => { hofSt.dados[k] = e.target.value; }));
-    $h('hofTermo').addEventListener('change', e => { hofSt.dados.termo_assinado = e.target.checked; });
     $h('hofRostoQueixa').addEventListener('click', e => {
       const b = e.target.closest('[data-area]'); if(!b) return;
       const a = b.dataset.area, l = hofSt.dados.areas;
@@ -243,7 +240,6 @@
     const val = (id, v) => { const el = $h(id); if(el) el.value = v == null ? '' : v; };
     val('hofQueixa', d.queixa); val('hofEvento', d.evento); val('hofSatisfacao', d.satisfacao); val('hofAssimetrias', d.assimetrias);
     val('hofRetorno', d.retorno); val('hofObs', d.observacoes);
-    $h('hofTermo').checked = !!d.termo_assinado;
     const sessao = hofSt.registros.find(x => x.id === hofSt.sessaoId);
     $h('hofDataSessao').textContent = sessao ? hofData(sessao.created_at) : new Date().toLocaleDateString('pt-BR');
     const an = hofSt.anReg, cli = an && (an.dados || {}).origem === 'cliente';

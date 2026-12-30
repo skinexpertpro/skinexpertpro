@@ -38,6 +38,7 @@
 .hof-seg button.on{ background:#4B1A26; color:#fff; }
 .hof-alertas{ background:#FFF4E0; border:1px solid #F0D3A0; border-radius:18px; padding:16px 20px; margin-bottom:18px; color:#5E3A00; font-size:14px; display:flex; flex-direction:column; gap:6px; }
 .hof-alertas-tit{ font-family:'Outfit', sans-serif; font-size:17px; font-weight:600; color:#7A4A00; }
+.hof-alertas[hidden]{ display:none !important; }
 
 /* Mapa e registro */
 .hof-sessao{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; }
