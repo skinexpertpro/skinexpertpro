@@ -9,7 +9,7 @@
   width:32px; height:32px; flex:none; border-radius:50%; background: var(--pink-light); color: var(--pink);
   display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:600;
 }
-#panel-dados .dd-card-titulo{ margin:0; font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size:20px; font-weight:600; color: var(--text-dark); }
+#panel-dados .dd-card-titulo{ margin:0; font-family:'Outfit', sans-serif; font-size:17px; font-weight:600; color: var(--text-dark); }
 #panel-dados .photo-status-row{ margin-bottom:20px; align-items:center; }
 #panel-dados .photo-upload-title{ font-weight:600; }
 #panel-dados .dd-largo{ grid-column:1 / -1; }
