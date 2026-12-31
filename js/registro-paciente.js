@@ -287,7 +287,7 @@
   const SUB_AN = { saude: 'Saúde e estilo de vida', facial: 'Descobrindo a sua pele, rotina de skincare e investimento', corporal: 'Incômodos, dores, retenção, cirurgias e pressão', hof: 'Queixa, procedimentos anteriores e saúde' };
   const SEG_BLOCO = { clinica: 'saude', facial: 'facial', corporal: 'corporal', hof: 'hof' };
   const BLOCO_SEG = { saude: 'clinica', facial: 'facial', corporal: 'corporal', hof: 'hof' };
-  const MIN_AN = { saude: 4, facial: 5, corporal: 2 };
+  const MIN_AN = { saude: 4, facial: 5, corporal: 2, hof: 5 };
   const ICONE_AN = {
     saude: '<path d="M12 21s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.5-7 10-7 10z"/>',
     facial: '<circle cx="12" cy="12" r="8"/><path d="M9 14c1.5 1.2 4.5 1.2 6 0M9.5 10h.01M14.5 10h.01"/>',
@@ -511,9 +511,9 @@
 
   /* ---------- Janela de envio: uma anamnese (alvo) ou várias ---------- */
   let envAnPaciente = null;
-  const ENV_IDS = { saude: 'envAnSaude', facial: 'envAnFacial', corporal: 'envAnCorporal' };
-  const CAP_AN = { saude: 'Saude', facial: 'Facial', corporal: 'Corporal' };
-  const blocosMarcadosEnvio = () => ['saude', 'facial', 'corporal'].filter(b => { const el = document.getElementById(ENV_IDS[b]); return el.checked && !el.closest('label').hidden; });
+  const ENV_IDS = { saude: 'envAnSaude', facial: 'envAnFacial', corporal: 'envAnCorporal', hof: 'envAnHof' };
+  const CAP_AN = { saude: 'Saude', facial: 'Facial', corporal: 'Corporal', hof: 'Hof' };
+  const blocosMarcadosEnvio = () => ['saude', 'facial', 'corporal', 'hof'].filter(b => { const el = document.getElementById(ENV_IDS[b]); return el.checked && !el.closest('label').hidden; });
   function atualizarTempoEnvioAn(){
     const bl = blocosMarcadosEnvio();
     const min = Math.max(1, Math.round(bl.reduce((t, b) => t + MIN_AN[b] + perguntasAtivas(b).length * 0.4, 0)));
@@ -529,7 +529,9 @@
     const p = currentPatient;
     envAnPaciente = p;
     await carregarPerguntasAn();
-    const status = anStatusCache.pid === p.id ? anStatusCache.status : await statusBlocosAnamnese(p);
+    const status = Object.assign({}, anStatusCache.pid === p.id ? anStatusCache.status : await statusBlocosAnamnese(p));
+    const comHof = typeof areasAtuacao !== 'undefined' && !!areasAtuacao.hof;
+    if(comHof && typeof hofStatusAnamnese === 'function'){ try{ const h = hofStatusAnamnese(); if(h) status.hof = h; else delete status.hof; }catch(e){} }
     const respondida = b => status[b] && status[b].estado === 'respondida';
     const alvo = opts.alvo || null;
     let marcar = [], porServico = {}, nota = '';
@@ -552,10 +554,10 @@
       if(!respondida('saude')) marcar.push('saude');
       document.getElementById('envAnSub').innerHTML = `Para <b>${escHTML(p.name)}</b>${quando || ' · sem atendimento agendado'}.`;
     }
-    ['saude', 'facial', 'corporal'].forEach(b => {
+    ['saude', 'facial', 'corporal', 'hof'].forEach(b => {
       const cb = document.getElementById(ENV_IDS[b]), item = cb.closest('label');
       const fixo = alvo === b;
-      item.hidden = !!alvo && !fixo && !(b === 'saude');
+      item.hidden = (!!alvo && !fixo && !(b === 'saude')) || (b === 'hof' && !comHof);
       if(alvo === 'saude' && b !== 'saude') item.hidden = true;
       cb.checked = marcar.includes(b);
       cb.disabled = fixo;
@@ -592,7 +594,8 @@
       .select().single();
     if(error){ showToast('Não foi possível gerar o link: ' + error.message); return null; }
     renderBlocosAnamnese();
-    return enderecoPublico() + '?anamnese=' + data.token;
+    if(blocos.includes('hof') && typeof hofCarregar === 'function'){ try{ hofCarregar(true); }catch(e){} }
+    return enderecoPublico() + (blocos.length === 1 && blocos[0] === 'hof' ? '?harmonizacao=' : '?anamnese=') + data.token;
   }
   document.getElementById('envAnCopiar').addEventListener('click', async (e) => {
     const btn = e.currentTarget; btn.disabled = true;

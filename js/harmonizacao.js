@@ -734,7 +734,7 @@
         ${v === 'Sim' && q[3] ? `<input type="text" data-qual="${q[0]}" placeholder="${hofEsc(q[3])}" aria-label="${hofEsc(q[3])}" value="${hofEsc(pub.dados[q[0] + '_qual'] || '')}">` : ''}</div>`;
     }
     function pubRender(){
-      const d = pub.dados, cab = `<div class="hof-pub-cab"><h1>Antes do seu procedimento</h1><p>${pub.nome ? 'Olá, ' + hofEsc(pub.nome) + '! ' : ''}Responda com calma. Leva uns 5 minutos e ajuda a planejar a sua sessão com segurança.</p></div>`;
+      const d = pub.dados, cab = `<div class="hof-pub-cab"><h1>Antes do seu procedimento</h1><p>${pub.nome ? 'Olá, ' + hofEsc(pub.nome) + '! ' : ''}${pub.combinado ? 'Recebemos a primeira parte. Falta só esta, sobre o procedimento.' : 'Responda com calma. Leva uns 5 minutos e ajuda a planejar a sua sessão com segurança.'}</p></div>`;
       if(pub.passo === 4){
         raiz.innerHTML = cab + `<div class="hof-pub-card hof-pub-ok"><div class="hof-pub-check">✓</div><h2>Obrigada${pub.nome ? ', ' + hofEsc(pub.nome) : ''}!</h2><p>As suas respostas foram enviadas. Na consulta, a profissional confirma tudo com você.</p></div>`;
         return;
@@ -801,6 +801,13 @@
         raiz.innerHTML = '<div class="hof-pub-card hof-pub-ok"><h2>Link indisponível</h2><p>Este link já foi respondido ou não é mais válido. Peça um novo link à sua profissional.</p></div>';
         return;
       }
+      const outras = link.blocos.some(x => x === 'saude' || x === 'facial' || x === 'corporal');
+      if(outras && !link.parte_geral_feita){
+        // Link com mais de uma anamnese: ela começa pelas outras e volta para cá no fim.
+        window.location.replace(window.location.pathname + '?anamnese=' + encodeURIComponent(hofToken));
+        return;
+      }
+      pub.combinado = outras;
       pub.nome = String(link.paciente_nome || '').split(' ')[0];
       pubRender();
     })();

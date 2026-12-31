@@ -182,7 +182,9 @@
     const n = semAcento(String(nome || ''));
     const corpo = /(drenagem|massagem|massoterap|corporal|celulite|gordura|modelad|pos-operat|pos operat|reflexolog|ventosa|liberacao miofascial|pedra)/.test(n);
     const rosto = /(facial|face|rosto|olheira|papada|labio)/.test(n);
-    return corpo && !rosto ? ['corporal'] : ['facial'];
+    const base = corpo && !rosto ? ['corporal'] : ['facial'];
+    const injetavel = /(toxina|botox|botulin|preenchimento|acido hialuronico|hialuronico|bioestimulador|sculptra|radiesse|fios|pdo|harmonizacao|rinomodelacao|lipo de papada|enzima)/.test(n);
+    return injetavel && typeof areasAtuacao !== 'undefined' && areasAtuacao.hof ? ['hof'] : base;
   }
   function blocosAnamneseDoServico(s){
     if(s && Array.isArray(s.anamneseBlocos)) return s.anamneseBlocos;
@@ -192,11 +194,14 @@
   function marcarBlocosServico(blocos){
     document.getElementById('servAnFacial').checked = blocos.includes('facial');
     document.getElementById('servAnCorporal').checked = blocos.includes('corporal');
+    const comHof = typeof areasAtuacao !== 'undefined' && !!areasAtuacao.hof;
+    document.getElementById('servAnItemHof').hidden = !comHof;
+    document.getElementById('servAnHof').checked = comHof && blocos.includes('hof');
   }
   document.getElementById('servNome').addEventListener('input', () => {
     if(editingServicoIndex < 0 && !servAnTocado) marcarBlocosServico(blocosAnamnesePeloNome(document.getElementById('servNome').value));
   });
-  ['servAnFacial', 'servAnCorporal'].forEach(id => document.getElementById(id).addEventListener('change', () => { servAnTocado = true; }));
+  ['servAnFacial', 'servAnCorporal', 'servAnHof'].forEach(id => document.getElementById(id).addEventListener('change', () => { servAnTocado = true; }));
 
   function openServicoModal(idx){
     editingServicoIndex = idx;
@@ -245,7 +250,7 @@
       moeda: document.getElementById('servMoeda').value,
       preco: parseFloat(precoRaw) || 0,
       duracao: document.getElementById('servDuracao').value,
-      anamnese_blocos: ['facial', 'corporal'].filter(b => document.getElementById(b === 'facial' ? 'servAnFacial' : 'servAnCorporal').checked),
+      anamnese_blocos: [['facial', 'servAnFacial'], ['corporal', 'servAnCorporal'], ['hof', 'servAnHof']].filter(([b, id]) => document.getElementById(id).checked && !document.getElementById(id).closest('label').hidden).map(([b]) => b),
     };
 
     const usuarioReal = await usuarioParaSalvar();

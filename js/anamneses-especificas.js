@@ -591,6 +591,13 @@
         return;
       }
 
+      // Link com a Anamnese de Procedimentos Injetáveis: essa parte tem a página própria (com o rosto para tocar).
+      const temHof = Array.isArray(linkRow.blocos) && linkRow.blocos.includes('hof');
+      const soHof = temHof && !linkRow.blocos.some(x => x === 'saude' || x === 'facial' || x === 'corporal');
+      if(soHof || (temHof && linkRow.parte_geral_feita)){
+        window.location.replace(window.location.pathname + '?harmonizacao=' + encodeURIComponent(anamneseToken));
+        return;
+      }
       const primeiroNome = (linkRow.paciente_nome || '').split(' ')[0];
       document.getElementById('publicPacienteSaudacao').textContent = primeiroNome
         ? `Oi, ${primeiroNome}! Preencha com calma — suas respostas vão direto para a sua profissional.`
@@ -765,6 +772,11 @@
           }
         }
 
+        if(temHof){
+          // Segue para a parte de procedimentos injetáveis, no mesmo link.
+          window.location.replace(window.location.pathname + '?harmonizacao=' + encodeURIComponent(anamneseToken));
+          return;
+        }
         document.getElementById('publicFormContent').style.display = 'none';
         document.getElementById('publicSubmittedMsg').style.display = 'block';
         window.scrollTo(0, 0);
