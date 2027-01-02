@@ -373,3 +373,45 @@
   @media (max-width:700px){ .na-box .na-fechar{ width:44px; height:44px; } }
   .na-box .modal-field input[type="text"]{ height:48px; }
   #naLocalSlot:empty, #naLocalSlot:has(> .ec-local[hidden]:only-child){ display:none; }
+
+  /* ===== Serviço: material e "Quanto sobra para você" ===== */
+  #modalServicoOverlay .modal-box{ width:920px; max-height:calc(100vh - 32px); overflow-y:auto; }
+  .serv-grade{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:22px; align-items:start; }
+  .serv-col{ min-width:0; }
+  .serv-mat-topo{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .serv-mat-topo label{ margin:0 !important; }
+  .serv-mat-topo .cm-seg button{ padding:6px 11px; font-size:12.5px; }
+  .serv-mat-unico{ display:flex; align-items:center; gap:8px; border:1px solid var(--border); border-radius:10px; padding:0 12px; background:#fff; }
+  .serv-mat-unico .serv-mat-simb{ color:var(--text-muted); font-size:14px; }
+  #modalServicoOverlay .serv-mat-unico input{ border:0 !important; padding:10px 0 !important; box-shadow:none !important; flex:1; min-width:0; }
+  .serv-mat-unico:focus-within{ border-color:#7a1f3d; }
+  .serv-mat-unico[hidden], .serv-mat-lista[hidden]{ display:none; }
+  .serv-mat-lista{ border:1px solid #eadfce; border-radius:14px; overflow:hidden; }
+  .serv-mat-item{ display:flex; align-items:center; gap:10px; padding:9px 12px; border-bottom:1px solid #f0e8de; font-size:13.5px; }
+  .serv-mat-item .nome{ flex:1; min-width:0; }
+  .serv-mat-item small{ color:var(--text-muted); font-size:12px; }
+  .serv-mat-item button{ width:28px; height:28px; border:0; background:transparent; color:var(--text-muted); font-size:17px; cursor:pointer; border-radius:8px; }
+  .serv-mat-item button:hover{ color:#b42318; background:#fff5f5; }
+  .serv-mat-vazio{ padding:10px 12px; font-size:12.5px; color:var(--text-muted); border-bottom:1px solid #f0e8de; line-height:1.4; }
+  .serv-mat-add{ display:flex; gap:6px; padding:8px 10px; background:#fcfaf7; border-bottom:1px solid #f0e8de; }
+  #modalServicoOverlay .serv-mat-add input{ min-width:0; padding:8px 9px !important; font-size:13px !important; }
+  .serv-mat-add #servMatNome{ flex:2 1 0; } .serv-mat-add #servMatPreco{ flex:1 1 0; } .serv-mat-add #servMatRende{ flex:.8 1 0; }
+  .serv-mat-add .btn-outline{ padding:0 10px; font-size:13px; white-space:nowrap; }
+  .serv-mat-total{ display:flex; justify-content:space-between; padding:9px 12px; font-size:13.5px; }
+  .serv-lucro{ display:flex; flex-direction:column; gap:12px; padding:18px; border-radius:18px; background:#faf6f1; position:sticky; top:0; }
+  .serv-lucro-tit{ display:flex; align-items:center; gap:9px; font-family:'Outfit', sans-serif; font-size:17px; font-weight:600; color:var(--text-dark); }
+  .serv-lucro-linhas{ display:flex; flex-direction:column; gap:8px; font-size:14px; }
+  .serv-lucro-linhas > div{ display:flex; justify-content:space-between; gap:10px; font-variant-numeric:tabular-nums; }
+  .serv-lucro-linhas > div > span:first-child{ color:#5c4a3f; }
+  .serv-lucro-linhas small{ font-size:11.5px; }
+  .serv-lucro-total{ border-top:1px solid #eadfce; padding-top:10px; margin-top:2px; align-items:baseline; }
+  .serv-lucro-total b{ font-size:15px; color:var(--text-dark); }
+  .serv-lucro-linhas .serv-lucro-total > span{ font-family:'Outfit', sans-serif; font-size:28px; font-weight:700; color:#1f6b3e !important; }
+  .serv-lucro-linhas .serv-lucro-total > span.neg{ color:#b42318 !important; }
+  .serv-lucro-barra .trilho{ height:12px; border-radius:999px; background:#eadfce; overflow:hidden; display:flex; }
+  .serv-lucro-barra .m{ background:#c9a9b3; } .serv-lucro-barra .t{ background:#b9a08c; } .serv-lucro-barra .x{ background:#8a7566; } .serv-lucro-barra .l{ background:#2f8a52; }
+  .serv-lucro-barra .legenda{ display:flex; justify-content:space-between; margin-top:6px; font-size:12px; color:#5c4a3f; }
+  .serv-lucro-barra .nivel{ font-weight:700; } .serv-lucro-barra .nivel.boa{ color:#1f6b3e; } .serv-lucro-barra .nivel.media{ color:#8a5a16; } .serv-lucro-barra .nivel.baixa{ color:#b42318; }
+  .serv-lucro-nota{ padding:11px 13px; border-radius:12px; background:#fff; font-size:12.5px; line-height:1.45; color:#4a3a32; }
+  .serv-lucro-nota.alerta{ background:#fdf3e4; color:#6b4510; }
+  @media (max-width:760px){ .serv-grade{ grid-template-columns:minmax(0, 1fr); } .serv-lucro{ position:static; } }

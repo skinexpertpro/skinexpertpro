@@ -286,3 +286,60 @@
   .cm-formas{ grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); }
   .cm-formas button{ white-space:normal; line-height:1.2; min-height:40px; height:auto; padding:6px 8px; }
   .cm-box .comanda-pagar .cm-moeda #comandaPagValor{ width:100%; text-align:left; }
+
+  /* ===== Custo da sua hora ===== */
+  .ch-grade{ display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:20px; align-items:start; }
+  .ch-card{ padding:22px 24px; display:flex; flex-direction:column; gap:14px; }
+  .ch-cab{ display:flex; flex-direction:column; gap:4px; }
+  .ch-modo{ align-self:flex-start; flex-wrap:wrap; }
+  .ch-lista{ border:1px solid #eadfce; border-radius:16px; overflow:hidden; }
+  .ch-item{ display:flex; align-items:center; gap:10px; padding:11px 14px; border-bottom:1px solid #f0e8de; font-size:14px; }
+  .ch-item-nome{ flex:1; min-width:0; }
+  .ch-item-val{ font-weight:700; font-variant-numeric:tabular-nums; }
+  .ch-item button{ width:30px; height:30px; border:0; background:transparent; color:var(--text-muted); font-size:18px; cursor:pointer; border-radius:8px; }
+  .ch-item button:hover{ color:#b42318; background:#fff5f5; }
+  .ch-vazio{ padding:12px 14px; font-size:13.5px; color:var(--text-muted); border-bottom:1px solid #f0e8de; }
+  .ch-add{ display:flex; align-items:center; gap:8px; padding:9px 14px; background:#fcfaf7; border-bottom:1px solid #f0e8de; }
+  .ch-add svg{ flex:none; }
+  .ch-add #chNovoNome{ flex:1 1 auto; min-width:0; border:0; background:transparent; font:inherit; font-size:14px; padding:8px 0; }
+  .ch-add #chNovoNome:focus{ outline:none; }
+  .ch-add #chNovoValor{ width:92px; height:36px; box-sizing:border-box; border:1px solid #eadfce; border-radius:10px; padding:0 10px; text-align:right; font:inherit; font-size:14px; background:#fff; }
+  .ch-add .btn-outline{ height:36px; border-radius:10px; background:#fff; white-space:nowrap; }
+  .ch-total{ display:flex; justify-content:space-between; padding:11px 14px; font-size:14px; }
+  .ch-media{ font-size:14.5px; padding:12px 14px; border-radius:14px; background:#faf6f1; }
+  .ch-horas{ margin:0; }
+  .ch-horas > label{ font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#7a6556; }
+  .ch-horas-linha{ display:flex; align-items:center; gap:8px; }
+  .ch-horas-linha input{ width:110px; height:44px; box-sizing:border-box; border:1px solid #eadfce; border-radius:12px; padding:0 12px; font:inherit; font-size:15px; font-weight:700; }
+  .ch-lado{ display:flex; flex-direction:column; gap:16px; }
+  .ch-rot{ font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#7a6556; }
+  .ch-valor{ font-family:'Outfit', sans-serif; font-size:42px; font-weight:700; color:#7a1f3d; line-height:1; }
+  .ch-conta{ font-size:14px; color:var(--text-dark); }
+  .ch-taxa{ display:flex; justify-content:space-between; font-size:14px; padding:2px 0; }
+  .forma-taxa{ display:flex; align-items:center; gap:6px; font-size:12.5px; color:var(--text-muted); }
+  .forma-taxa input{ width:58px; padding:6px 8px; border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13.5px; text-align:right; }
+  @media (max-width:860px){ .ch-grade{ grid-template-columns:minmax(0, 1fr); } }
+
+  /* ===== Relatórios › Lucro por serviço ===== */
+  .rel-lucro-aviso{ margin-bottom:12px; padding:10px 14px; border-radius:12px; background:#fdf3e4; color:#6b4510; font-size:13.5px; }
+  .rel-lucro-cards{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-bottom:16px; }
+  .rel-lucro-cards > div{ display:flex; flex-direction:column; gap:3px; padding:12px 14px; border-radius:14px; background:#faf6f1; }
+  .rel-lucro-cards span{ font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#7a6556; }
+  .rel-lucro-cards b{ font-family:'Outfit', sans-serif; font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .rel-lucro-cards .destaque{ background:#1f6b3e; }
+  .rel-lucro-cards .destaque span{ color:#d8efe0; } .rel-lucro-cards .destaque b{ color:#fff; }
+  .rel-lucro-lista{ display:flex; flex-direction:column; gap:10px; }
+  .rel-lucro-linha{ display:grid; grid-template-columns:minmax(120px, 220px) minmax(0, 1fr) auto; gap:14px; align-items:center; font-size:14px; }
+  .rel-lucro-linha .nome{ font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rel-lucro-linha .trilho{ height:20px; }
+  .rel-lucro-linha .barra{ display:block; height:100%; border-radius:6px; background:#2f8a52; }
+  .rel-lucro-linha .barra.media{ background:#c98a2a; } .rel-lucro-linha .barra.baixa{ background:#b94a48; } .rel-lucro-linha .barra.neutra{ background:#b8aa9c; }
+  .rel-lucro-linha .num{ white-space:nowrap; font-variant-numeric:tabular-nums; color:#4a3a32; }
+  .rel-lucro-dica{ margin-top:14px; padding:11px 14px; border-radius:12px; background:#faf6f1; font-size:13.5px; line-height:1.5; }
+  @media (max-width:760px){
+    .rel-lucro-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .rel-lucro-linha{ grid-template-columns:minmax(0, 1fr) auto; }
+    .rel-lucro-linha .trilho{ grid-column:1 / -1; grid-row:2; height:12px; }
+  }
+  #finpanel-custos #chHoras{ width:110px; flex:none; }
+  #finpanel-custos .ch-horas{ margin:0; }

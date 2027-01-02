@@ -106,8 +106,17 @@
       const row = document.createElement('div');
       row.className = 'forma-item';
       row.innerHTML = `<label><input type="checkbox" ${f.ativa ? 'checked' : ''}> ${escHTML(f.nome)}</label>` +
+        `<span class="forma-taxa"><input type="text" inputmode="decimal" value="${String(Number(f.taxa) || 0).replace('.', ',')}" aria-label="Taxa de ${escHTML(f.nome)} em %"><span>% de taxa</span></span>` +
         (padrao.includes(f.nome) ? '' : '<button type="button">Remover</button>');
-      row.querySelector('input').addEventListener('change', (e) => {
+      row.querySelector('.forma-taxa input').addEventListener('change', (e) => {
+        const t = lerValor(e.target.value);
+        if(t < 0 || t > 30){ showToast('A taxa vai de 0 a 30%.'); e.target.value = String(Number(f.taxa) || 0).replace('.', ','); return; }
+        formasPagamento = listaFormas().map(x => ({ ...x }));
+        formasPagamento[i].taxa = t;
+        salvarConfig('formas_pagamento', formasPagamento);
+        if(typeof renderCustoHora === 'function') renderCustoHora();
+      });
+      row.querySelector('label input').addEventListener('change', (e) => {
         formasPagamento = listaFormas().map(x => ({ ...x }));
         formasPagamento[i].ativa = e.target.checked;
         salvarConfig('formas_pagamento', formasPagamento);
@@ -1031,7 +1040,8 @@
       try{ localStorage.setItem('skinExpertMoeda', moedaSalva); }catch(e){}
       const selM = document.getElementById('cfgMoeda'); if(selM) selM.value = moedaSalva;
     }
-    if(Array.isArray(formasSalvas) && formasSalvas.length) formasPagamento = formasSalvas.filter(f => f && f.nome).map(f => ({ nome: String(f.nome), ativa: f.ativa !== false }));
+    if(Array.isArray(formasSalvas) && formasSalvas.length) formasPagamento = formasSalvas.filter(f => f && f.nome).map(f => ({ nome: String(f.nome), ativa: f.ativa !== false, taxa: Number(f.taxa) || 0 }));
+    if(typeof carregarCustoHora === 'function') carregarCustoHora();
     const pais = await lerConfig('pais_atuacao');
     if(typeof pais === 'string' && pais){
       try{ localStorage.setItem('skinExpertPaisAtuacao', pais); }catch(e){}
@@ -1519,6 +1529,7 @@
     renderControleFinanceiro();
     renderContas();
     renderFormas();
+    if(typeof renderCustoHora === 'function') renderCustoHora();
   }
   renderFinanceiro();
 

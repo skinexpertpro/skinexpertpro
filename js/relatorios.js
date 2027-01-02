@@ -156,6 +156,62 @@
     graf.addEventListener('mouseleave', esconder);
   }
 
+  /* ---------- Lucro por serviço (contas em js/custos.js) ---------- */
+  function lucroPorServico(comandas){
+    const mapa = new Map();
+    const taxaMedia = typeof taxaMediaPagamentos === 'function' ? taxaMediaPagamentos() : 0;
+    comandas.forEach(c => {
+      const fator = c.subtotal > 0 ? c.valor / c.subtotal : 1;
+      const pags = c.pagamentos || [], totPag = soma(pags, x => x.valor);
+      const taxaPct = totPag > 0 ? soma(pags, x => (Number(x.valor) || 0) * taxaDaForma(x.forma)) / totPag : taxaMedia;
+      (c.itens || []).forEach(i => {
+        if(i.origem === 'pacote') return; // sessão de pacote não tem preço na comanda
+        const sv = (servicosData || []).find(s => semAcento(s.nome) === semAcento(i.nome));
+        if(!sv) return; // produtos e itens avulsos ficam de fora
+        const dur = duracaoServicoParaMinutos(sv.duracao) || 0;
+        const r = calcularLucroServico((Number(i.preco) || 0) * fator, dur, sv.custoMaterial || 0, taxaPct);
+        const g = mapa.get(sv.nome) || { nome: sv.nome, valor: 0, custos: 0, lucro: 0, qtd: 0, minutos: 0 };
+        g.valor += r.preco; g.custos += r.material + r.tempo + r.taxa; g.lucro += r.lucro; g.qtd++; g.minutos += dur;
+        mapa.set(sv.nome, g);
+      });
+    });
+    return [...mapa.values()].map(g => ({ ...g, porHora: g.minutos ? g.lucro / (g.minutos / 60) : null })).sort((a, b) => b.lucro - a.lucro);
+  }
+  function renderLucroServicos(n){
+    const lista = lucroPorServico(n.comandas);
+    const el = $('relLucroServicos');
+    if(!lista.length){ el.innerHTML = '<div class="rel-vazio">Nenhum serviço vendido em comanda neste período.</div>'; return; }
+    const fat = soma(lista, g => g.valor), custos = soma(lista, g => g.custos), lucro = soma(lista, g => g.lucro);
+    const ch = typeof custoHoraAtual === 'function' ? custoHoraAtual().valor : 0;
+    const semMaterial = !(servicosData || []).some(s => s.custoMaterial > 0);
+    const aviso = (!ch || semMaterial)
+      ? `<div class="rel-lucro-aviso">Para o lucro ficar certo, preencha ${!ch ? '<b>Financeiro › Custo da sua hora</b>' : ''}${!ch && semMaterial ? ' e ' : ''}${semMaterial ? 'o <b>material por sessão</b> dos serviços (Meu Negócio › Serviços)' : ''}.</div>` : '';
+    const max = Math.max(...lista.map(g => Math.abs(g.lucro)), 0.01);
+    const mostrar = lista.slice(0, 8);
+    const horaTxt = (g) => g.porHora === null ? '' : ` · ${fmtMoeda(g.porHora)}/h`;
+    let dica = '';
+    const comHora = lista.filter(g => g.porHora !== null && g.qtd >= 1);
+    if(comHora.length >= 2){
+      const melhor = comHora.reduce((a, b) => b.porHora > a.porHora ? b : a), pior = comHora.reduce((a, b) => b.porHora < a.porHora ? b : a);
+      if(melhor !== pior) dica = `<div class="rel-lucro-dica">Por hora de cabine, <b>${esc(melhor.nome)}</b> é o que mais rende (${fmtMoeda(melhor.porHora)}/h). <b>${esc(pior.nome)}</b> é o que menos rende (${fmtMoeda(pior.porHora)}/h).</div>`;
+    }
+    el.innerHTML = aviso + `<div class="rel-lucro-cards">
+        <div><span>Faturamento dos serviços</span><b>${fmtMoeda(fat)}</b></div>
+        <div><span>Custos dos serviços</span><b>${fmtMoeda(custos)}</b></div>
+        <div class="destaque"><span>Lucro</span><b>${fmtMoeda(lucro)}</b></div>
+        <div><span>Margem média</span><b>${fat ? Math.round(lucro / fat * 100) + '%' : '—'}</b></div>
+      </div>
+      <div class="rel-lucro-lista">` + mostrar.map(g => {
+        const m = g.valor ? g.lucro / g.valor * 100 : null;
+        const nv = nivelMargem(m);
+        return `<div class="rel-lucro-linha" title="${esc(g.nome)}: lucro ${fmtMoeda(g.lucro)} em ${g.qtd} ${g.qtd === 1 ? 'sessão' : 'sessões'}">
+          <span class="nome">${esc(g.nome)}</span>
+          <span class="trilho"><span class="barra ${nv.classe}" style="width:${Math.max(2, Math.abs(g.lucro) / max * 100)}%"></span></span>
+          <span class="num"><b>${fmtMoeda(g.lucro)}</b> · ${g.qtd} ${g.qtd === 1 ? 'sessão' : 'sessões'}${horaTxt(g)}</span>
+        </div>`;
+      }).join('') + '</div>' + dica;
+  }
+
   function renderRelatorio(){
     if(!painel.classList.contains('active')) return; // só desenha quando a aba está aberta
     const p = periodoEscolhido();
@@ -186,6 +242,7 @@
 
     $('relMensal').innerHTML = graficoMensal(p.ate);
     ligarTooltip();
+    try{ renderLucroServicos(n); }catch(e){ console.warn('Lucro por serviço:', e); }
 
     // Serviços e produtos vendidos (o desconto da comanda é dividido entre os itens)
     const itens = [];
@@ -297,6 +354,8 @@
 
       // 3 a 7
       const vendidos = agrupar(itens, i => i.nome, i => i.valor);
+      const lucroSv = lucroPorServico(n.comandas);
+      XLSX.utils.book_append_sheet(wb, aba('Lucro por serviço', ['Serviço', 'Sessões', 'Faturamento', 'Custos', 'Lucro', 'Lucro por hora'], lucroSv.map(g => [g.nome, g.qtd, g.valor, g.custos, g.lucro, g.porHora === null ? '' : g.porHora]), [2, 3, 4, 5], [40, 10, 16, 16, 16, 16]), 'Lucro por serviço');
       XLSX.utils.book_append_sheet(wb, aba('Serviços e produtos vendidos', ['Serviço ou produto', 'Quantidade', 'Valor', '% do total'], tabela(vendidos), [2], [40, 12, 16, 12]), 'Serviços e produtos');
       XLSX.utils.book_append_sheet(wb, aba('Faturamento por categoria', ['Categoria', 'Itens', 'Valor', '% do total'], tabela(agrupar(itens, categoriaDoItem, i => i.valor)), [2], [30, 10, 16, 12]), 'Por categoria');
       XLSX.utils.book_append_sheet(wb, aba('Recebimentos por forma de pagamento', ['Forma de pagamento', 'Lançamentos', 'Valor', '% do total'], tabela(agrupar(n.receitas, x => x.forma || 'Não informada', x => x.valor)), [2], [28, 13, 16, 12]), 'Formas de pagamento');

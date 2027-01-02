@@ -123,7 +123,7 @@
     }catch(e){}
     // Conta real: mostra só os serviços dela (lista vazia se ainda não cadastrou nenhum).
     // Os serviços de exemplo ficam só para o modo demonstração.
-    servicosData = (data || []).map(s => ({ id: s.id, nome: s.nome, categoria: s.categoria, moeda: s.moeda, preco: parseFloat(s.preco), duracao: s.duracao, anamneseBlocos: Array.isArray(s.anamnese_blocos) ? s.anamnese_blocos : null }));
+    servicosData = (data || []).map(s => ({ id: s.id, nome: s.nome, categoria: s.categoria, moeda: s.moeda, preco: parseFloat(s.preco), duracao: s.duracao, anamneseBlocos: Array.isArray(s.anamnese_blocos) ? s.anamnese_blocos : null, custoMaterial: Number(s.custo_material) || 0, materiais: Array.isArray(s.materiais) ? s.materiais : null }));
     renderServicos();
   }
 
@@ -203,6 +203,85 @@
   });
   ['servAnFacial', 'servAnCorporal', 'servAnHof'].forEach(id => document.getElementById(id).addEventListener('change', () => { servAnTocado = true; }));
 
+  /* ---------- Material por sessão e "Quanto sobra para você" (contas em js/custos.js) ---------- */
+  let servMat = { modo: 'unico', itens: [] };
+  const custoItemMat = (it) => (Number(it.rende) > 0 ? (Number(it.preco) || 0) / Number(it.rende) : 0);
+  function materialDoModal(){
+    return servMat.modo === 'lista'
+      ? servMat.itens.reduce((s, it) => s + custoItemMat(it), 0)
+      : (lerValor(document.getElementById('servMaterial').value) || 0);
+  }
+  function renderMaterialServico(){
+    document.querySelectorAll('#servMatModo button').forEach(b => {
+      const ativo = b.dataset.modo === servMat.modo;
+      b.classList.toggle('ativo', ativo); b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+    });
+    document.getElementById('servMatUnico').hidden = servMat.modo !== 'unico';
+    document.getElementById('servMatLista').hidden = servMat.modo !== 'lista';
+    document.querySelectorAll('#modalServicoOverlay .fin-moeda-simbolo').forEach(el => { el.textContent = simboloMoeda(); });
+    const box = document.getElementById('servMatItens');
+    box.innerHTML = servMat.itens.length ? '' : '<div class="serv-mat-vazio">Nenhum produto. Ex.: um frasco de 30,00 que rende 20 sessões custa 1,50 por sessão.</div>';
+    servMat.itens.forEach((it, i) => {
+      const row = document.createElement('div');
+      row.className = 'serv-mat-item';
+      row.innerHTML = `<span class="nome">${escHTML(it.nome)} <small>· ${fmtMoeda(it.preco)} rende ${it.rende}</small></span><b>${fmtMoeda(custoItemMat(it))}</b><button type="button" aria-label="Remover ${escHTML(it.nome)}">&times;</button>`;
+      row.querySelector('button').addEventListener('click', () => { servMat.itens.splice(i, 1); renderMaterialServico(); });
+      box.appendChild(row);
+    });
+    document.getElementById('servMatTotal').textContent = fmtMoeda(materialDoModal());
+    atualizarLucroServico();
+  }
+  function atualizarLucroServico(){
+    const preco = lerValor(document.getElementById('servPreco').value) || 0;
+    const dur = duracaoServicoParaMinutos(document.getElementById('servDuracao').value) || 0;
+    const taxaPct = typeof taxaMediaPagamentos === 'function' ? taxaMediaPagamentos() : 0;
+    const r = calcularLucroServico(preco, dur, materialDoModal(), taxaPct);
+    const ch = custoHoraAtual();
+    const pctTxt = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+    document.getElementById('servLucroLinhas').innerHTML = `
+      <div><span>Preço</span><b>${fmtMoeda(r.preco)}</b></div>
+      <div><span>Material</span><span>– ${fmtMoeda(r.material)}</span></div>
+      <div><span>Tempo de cabine <small>(${dur} min × ${fmtMoeda(ch.valor)}/h)</small></span><span>– ${fmtMoeda(r.tempo)}</span></div>
+      <div><span>Taxa de pagamento <small>(média ${pctTxt(taxaPct)}%)</small></span><span>– ${fmtMoeda(r.taxa)}</span></div>
+      <div class="serv-lucro-total"><b>Lucro por sessão</b><span class="${r.lucro < 0 ? 'neg' : ''}">${fmtMoeda(r.lucro)}</span></div>`;
+    const barra = document.getElementById('servLucroBarra');
+    if(r.preco > 0){
+      const p = (v) => Math.max(0, Math.min(100, v / r.preco * 100));
+      const nv = nivelMargem(r.margem);
+      barra.innerHTML = `<div class="trilho"><span class="m" style="width:${p(r.material)}%"></span><span class="t" style="width:${p(r.tempo)}%"></span><span class="x" style="width:${p(r.taxa)}%"></span><span class="l" style="width:${p(r.lucro)}%"></span></div>
+        <div class="legenda"><span>Custos ${Math.round(100 - Math.max(0, r.margem))}%</span><span class="nivel ${nv.classe}">Margem ${Math.round(r.margem)}% · ${nv.texto}</span></div>`;
+    } else barra.innerHTML = '';
+    const nota = document.getElementById('servLucroNota');
+    if(!ch.valor) nota.innerHTML = 'Preencha <b>Financeiro › Custo da sua hora</b> para o tempo de cabine entrar na conta.';
+    else if(r.preco > 0 && r.margem < 30) nota.innerHTML = '<b>Margem abaixo de 30%.</b> Vale rever o preço ou o material deste serviço.';
+    else nota.innerHTML = `O custo da hora (${fmtMoeda(ch.valor)}) vem de <b>Financeiro › Custo da sua hora</b>.`;
+    nota.classList.toggle('alerta', !!ch.valor && r.preco > 0 && r.margem < 30);
+  }
+  document.getElementById('servMatModo').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    servMat.modo = b.dataset.modo;
+    renderMaterialServico();
+  });
+  function adicionarMaterialServico(){
+    const nome = document.getElementById('servMatNome').value.trim();
+    const preco = lerValor(document.getElementById('servMatPreco').value);
+    const rende = parseInt(document.getElementById('servMatRende').value, 10);
+    if(!nome){ showToast('Informe o produto.'); return; }
+    if(!(preco > 0)){ showToast('Informe o preço do frasco ou pacote.'); return; }
+    if(!(rende > 0)){ showToast('Informe quantas sessões ele rende.'); return; }
+    servMat.itens.push({ nome, preco, rende });
+    ['servMatNome', 'servMatPreco', 'servMatRende'].forEach(id => { document.getElementById(id).value = ''; });
+    renderMaterialServico();
+    document.getElementById('servMatNome').focus();
+  }
+  document.getElementById('servMatAdd').addEventListener('click', adicionarMaterialServico);
+  ['servMatNome', 'servMatPreco', 'servMatRende'].forEach(id => document.getElementById(id).addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); adicionarMaterialServico(); } }));
+  ['servPreco', 'servMaterial'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+    if(id === 'servMaterial') document.getElementById('servMatTotal').textContent = fmtMoeda(materialDoModal());
+    atualizarLucroServico();
+  }));
+  document.getElementById('servDurPicker').addEventListener('durchange', atualizarLucroServico);
+
   function openServicoModal(idx){
     editingServicoIndex = idx;
     servAnTocado = false;
@@ -224,6 +303,8 @@
       document.getElementById('servPreco').value = String(s.preco).replace('.', ',');
       seletorDuracaoServico.definir(duracaoServicoParaMinutos(s.duracao) || 60);
       marcarBlocosServico(blocosAnamneseDoServico(s));
+      servMat = Array.isArray(s.materiais) && s.materiais.length ? { modo: 'lista', itens: s.materiais.map(x => ({ ...x })) } : { modo: 'unico', itens: [] };
+      document.getElementById('servMaterial').value = s.custoMaterial ? valorParaCampo(s.custoMaterial) : '';
     } else {
       modalServicoTitleEl.textContent = 'Novo Serviço';
       document.getElementById('servNome').value = '';
@@ -233,7 +314,11 @@
       document.getElementById('servPreco').value = '';
       seletorDuracaoServico.definir(60);
       marcarBlocosServico(['facial']);
+      servMat = { modo: 'unico', itens: [] };
+      document.getElementById('servMaterial').value = '';
     }
+    ['servMatNome', 'servMatPreco', 'servMatRende'].forEach(id => { document.getElementById(id).value = ''; });
+    renderMaterialServico();
     modalServicoOverlay.classList.add('open');
   }
 
@@ -250,6 +335,8 @@
       moeda: document.getElementById('servMoeda').value,
       preco: parseFloat(precoRaw) || 0,
       duracao: document.getElementById('servDuracao').value,
+      custo_material: Math.round(materialDoModal() * 100) / 100,
+      materiais: servMat.modo === 'lista' && servMat.itens.length ? servMat.itens.map(x => ({ nome: x.nome, preco: x.preco, rende: x.rende })) : null,
       anamnese_blocos: [['facial', 'servAnFacial'], ['corporal', 'servAnCorporal'], ['hof', 'servAnHof']].filter(([b, id]) => document.getElementById(id).checked && !document.getElementById(id).closest('label').hidden).map(([b]) => b),
     };
 
@@ -264,6 +351,7 @@
         dadosServico.id = existente.id;
       }
       dadosServico.anamneseBlocos = dadosServico.anamnese_blocos;
+      dadosServico.custoMaterial = dadosServico.custo_material;
       servicosData[editingServicoIndex] = dadosServico;
       showToast('Serviço atualizado com sucesso!');
     } else {
@@ -274,6 +362,7 @@
         dadosServico.id = data.id;
       }
       dadosServico.anamneseBlocos = dadosServico.anamnese_blocos;
+      dadosServico.custoMaterial = dadosServico.custo_material;
       servicosData.push(dadosServico);
       showToast('Serviço adicionado com sucesso!');
     }

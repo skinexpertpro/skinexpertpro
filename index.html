@@ -29,13 +29,13 @@
 <link rel="stylesheet" href="css/rotina-skincare.css?v=20261204b">
 <link rel="stylesheet" href="css/catalogo.css?v=20261218i">
 <link rel="stylesheet" href="css/planos.css?v=20261127b">
-<link rel="stylesheet" href="css/financeiro.css?v=20261222b">
+<link rel="stylesheet" href="css/financeiro.css?v=20270102b">
 <link rel="stylesheet" href="css/mensagens.css?v=20261122e">
 <link rel="stylesheet" href="css/login.css?v=20261127b">
 <link rel="stylesheet" href="css/meu-negocio.css?v=20261127b">
 <link rel="stylesheet" href="css/parcerias.css?v=20261127b">
 <link rel="stylesheet" href="css/tutoriais.css?v=20261127b">
-<link rel="stylesheet" href="css/modais.css?v=20261222i">
+<link rel="stylesheet" href="css/modais.css?v=20270102a">
 <link rel="stylesheet" href="css/assinatura.css?v=20261127b">
 <link rel="stylesheet" href="css/plano-cliente.css?v=20261127b">
 <link rel="stylesheet" href="css/celular.css?v=20261129a">
@@ -2515,6 +2515,7 @@
           <div class="fin-tab" data-fintab="controle">Controle Financeiro</div>
           <div class="fin-tab" data-fintab="contas">Contas a Pagar/Receber</div>
           <div class="fin-tab" data-fintab="formas">Formas de Pagamento</div>
+          <div class="fin-tab" data-fintab="custos">Custo da sua hora</div>
           <div class="fin-tab" data-fintab="relatorios">Relatórios</div>
         </div>
 
@@ -2675,6 +2676,11 @@
             <div class="rel-corpo" id="relMensal"></div>
           </div>
 
+          <div class="card-table rel-card">
+            <div class="card-head"><div class="card-title">Lucro por serviço</div><div class="fin-dica">Pelas comandas do período, já com desconto: preço − material − tempo de cabine − taxa de pagamento.</div></div>
+            <div class="rel-corpo" id="relLucroServicos"></div>
+          </div>
+
           <div class="rel-grade">
             <div class="card-table rel-card">
               <div class="card-head"><div class="card-title">Serviços e produtos vendidos</div><div class="fin-dica">Pelas comandas do período, já com desconto.</div></div>
@@ -2695,6 +2701,55 @@
             <div class="card-table rel-card">
               <div class="card-head"><div class="card-title">Clientes que mais compraram</div><div class="fin-dica">Valor das comandas no período.</div></div>
               <div class="rel-corpo" id="relClientes"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- CUSTO DA SUA HORA (js/custos.js) ---------- -->
+        <div class="fin-panel" id="finpanel-custos">
+          <div class="ch-grade">
+            <div class="card-table ch-card">
+              <div class="ch-cab">
+                <div class="card-title">Custos fixos do mês</div>
+                <div class="fin-dica">O que você paga todo mês, atendendo ou não.</div>
+              </div>
+              <div class="cm-seg ch-modo" id="chModo" role="group" aria-label="Como calcular os custos fixos">
+                <button type="button" data-modo="manual">Preencher aqui</button>
+                <button type="button" data-modo="despesas">Usar a média das despesas lançadas</button>
+              </div>
+              <div id="chManual">
+                <div class="ch-lista">
+                  <div id="chItens"></div>
+                  <div class="ch-add">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7a1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <input type="text" id="chNovoNome" placeholder="Adicionar custo (ex.: aluguel da sala)" maxlength="60" aria-label="Nome do custo">
+                    <input type="text" id="chNovoValor" inputmode="decimal" placeholder="0,00" aria-label="Valor por mês">
+                    <button type="button" class="btn-outline" id="chBtnAdd">Adicionar</button>
+                  </div>
+                  <div class="ch-total"><span>Total do mês</span><b id="chTotalItens">—</b></div>
+                </div>
+              </div>
+              <div id="chDespesas" hidden>
+                <div class="ch-media">Média das despesas pagas nos últimos 3 meses completos: <b id="chMediaDespesas">—</b></div>
+                <div class="fin-dica">Vem do Controle Financeiro. Lance as despesas fixas lá para o valor ficar certo.</div>
+              </div>
+              <div class="modal-field ch-horas">
+                <label for="chHoras">Horas de atendimento por mês</label>
+                <div class="ch-horas-linha"><input type="text" id="chHoras" inputmode="decimal" value="80"><span>h</span></div>
+              </div>
+            </div>
+            <div class="ch-lado">
+              <div class="card-table ch-card ch-resultado">
+                <span class="ch-rot">Custo da sua hora de cabine</span>
+                <span class="ch-valor" id="chValor">—</span>
+                <span class="ch-conta" id="chConta"></span>
+                <span class="fin-dica">Entra sozinho na conta de lucro de cada serviço, pela duração dele.</span>
+              </div>
+              <div class="card-table ch-card">
+                <span class="ch-rot">Taxas das formas de pagamento</span>
+                <div id="chTaxas"></div>
+                <span class="fin-dica">Você preenche em Formas de Pagamento.</span>
+              </div>
             </div>
           </div>
         </div>
@@ -3467,6 +3522,8 @@
 <div class="modal-overlay" id="modalServicoOverlay">
   <div class="modal-box">
     <h3 id="modalServicoTitle">Novo Serviço</h3>
+    <div class="serv-grade">
+    <div class="serv-col">
     <div class="modal-field">
       <label>Nome do Serviço</label>
       <input id="servNome" type="text" placeholder="Ex: Limpeza de Pele">
@@ -3496,6 +3553,37 @@
         <span class="dur-total"></span>
       </div>
       <input type="hidden" id="servDuracao" value="1h">
+    </div>
+    <div class="modal-field serv-material">
+      <div class="serv-mat-topo">
+        <label for="servMaterial">Material por sessão</label>
+        <div class="cm-seg" id="servMatModo" role="group" aria-label="Como informar o material">
+          <button type="button" data-modo="unico">Valor único</button>
+          <button type="button" data-modo="lista">Detalhar produtos</button>
+        </div>
+      </div>
+      <div id="servMatUnico" class="serv-mat-unico">
+        <span class="serv-mat-simb fin-moeda-simbolo" aria-hidden="true"></span>
+        <input id="servMaterial" type="text" inputmode="decimal" placeholder="0,00">
+      </div>
+      <div id="servMatLista" class="serv-mat-lista" hidden>
+        <div id="servMatItens"></div>
+        <div class="serv-mat-add">
+          <input type="text" id="servMatNome" placeholder="Produto (ex.: esfoliante)" maxlength="60" aria-label="Produto">
+          <input type="text" id="servMatPreco" inputmode="decimal" placeholder="Preço" aria-label="Preço do frasco ou pacote">
+          <input type="text" id="servMatRende" inputmode="numeric" placeholder="Rende" aria-label="Quantas sessões rende">
+          <button type="button" class="btn-outline" id="servMatAdd">Adicionar</button>
+        </div>
+        <div class="serv-mat-total"><span>Total por sessão</span><b id="servMatTotal">—</b></div>
+      </div>
+    </div>
+    </div>
+    <div class="serv-lucro" id="servLucro" aria-live="polite">
+      <div class="serv-lucro-tit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a1f3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Quanto sobra para você</div>
+      <div class="serv-lucro-linhas" id="servLucroLinhas"></div>
+      <div class="serv-lucro-barra" id="servLucroBarra" aria-hidden="true"></div>
+      <div class="serv-lucro-nota" id="servLucroNota"></div>
+    </div>
     </div>
     <div class="modal-field serv-anamnese">
       <label>Anamnese que este serviço pede</label>
@@ -3805,9 +3893,10 @@
 <script src="js/agenda-estudio.js?v=20261222a"></script>
 <script src="js/lembretes-mensagens.js?v=20261216b"></script>
 <script src="js/dashboard.js?v=20261127c"></script>
-<script src="js/financeiro.js?v=20261222a"></script>
-<script src="js/relatorios.js?v=20261218g"></script>
-<script src="js/meu-negocio.js?v=20261231a"></script>
+<script src="js/financeiro.js?v=20270102a"></script>
+<script src="js/custos.js?v=20270102a"></script>
+<script src="js/relatorios.js?v=20270102a"></script>
+<script src="js/meu-negocio.js?v=20270102a"></script>
 <script src="js/pacotes-paciente.js?v=20261126c"></script>
 <script src="js/parcerias.js?v=20261211a"></script>
 <script src="js/tutoriais.js?v=20261126c"></script>
